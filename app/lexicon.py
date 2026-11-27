@@ -119,4 +119,10 @@ AREAS = {
     "krishna nagar": (12.9729, 80.1383), "trisulam": (12.9800, 80.1630),
     "radha nagar": (12.9520, 80.1438), "zameen pallavaram": (12.9600, 80.1430),
     "airport": (12.9855, 80.1640), "chennai airport": (12.9855, 80.1640), "chitlapakkam": (12.9370, 80.1380),
+    "velachery": (12.9791, 80.2185), "velacheri": (12.9791, 80.2185),
+    "vijayanagar": (12.9756, 80.2210), "vijaya nagar": (12.9756, 80.2210),
+    "guindy": (13.0067, 80.2206), "adyar": (13.0012, 80.2565), "t nagar": (13.0418, 80.2341),
+    "bengaluru": (12.9716, 77.5946), "bangalore": (12.9716, 77.5946),
+    "koramangala": (12.9352, 77.6245), "indiranagar": (12.9784, 77.6408),
+    "mg road": (12.9756, 77.6066), "jayanagar": (12.9308, 77.5838),
 }
