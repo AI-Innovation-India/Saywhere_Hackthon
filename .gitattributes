@@ -1,0 +1,4 @@
+# Same line endings for everyone (stops Windows checkouts showing every line of a data file as changed)
+* text=auto
+*.png binary
+*.jpg binary

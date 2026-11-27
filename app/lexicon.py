@@ -102,6 +102,12 @@ GENERIC_NAME_WORDS = set(
 # filler words never treated as a landmark name
 STOPWORDS = set(
     "sree sri shri shree thiru arulmigu "            # honorifics are part of a name, never a landmark on their own
+    # everyday words that fuzzy-match shop names ("place" -> "Cake Palace") in a big map
+    "place places palace spot location area side corner way thing something somewhere anything nothing "
+    "home house trees tree field fields only just know "       # NOT road/street/main/cross: "MG Road" is a name
+    "think going coming came went come help please fast quick hurry hello sir madam anna akka "
+    "accident someone somebody people person man woman lady boy girl child father mother brother sister "
+    "bike car lorry truck "  # vehicles in the story (NOT bus/auto: "bus stop", "auto stand")
     "i am we are is the a an my our in at on to of and near opposite here there now please "
     "help come quickly fast sir madam anna akka amma appa thatha paati one that this it "
     "irukom irukken iruken irukkom irukkanga iruku inga anga oru romba seekiram vaanga "
@@ -112,6 +118,23 @@ STOPWORDS = set(
 )
 
 # known locality names for the demo zone (spoken area hint -> centre)
+# ---- cities. Each call searches ONE city's landmarks: mixing cities made common names ("Indian Oil", "SBI",
+# "Palace") collide across 300 km. The default city is SAYWHERE_CITY; a caller naming a Bengaluru area switches.
+CITY_CENTRES = {"chennai": (12.9559, 80.1420), "bengaluru": (12.9634, 77.6158)}
+CITY_WORDS = {
+    "bengaluru": ["bengaluru", "bangalore", "bengalooru", "koramangala", "indiranagar", "indira nagar", "jayanagar",
+                  "mg road", "brigade road", "residency road", "richmond road", "shivajinagar", "ulsoor", "halasuru",
+                  "domlur", "ejipura", "btm layout", "hsr layout", "madiwala", "wilson garden", "lalbagh",
+                  "cubbon park", "majestic", "basavanagudi", "frazer town", "cooke town", "commercial street"],
+    "chennai": ["chennai", "madras", "chromepet", "chrompet", "pallavaram", "pammal", "velachery", "guindy",
+                "tambaram", "hasthinapuram", "chitlapakkam", "adyar", "t nagar", "gst road"],
+}
+
+
+def city_of(lat: float, lon: float) -> str:
+    return "bengaluru" if lon < 78.5 else "chennai"
+
+
 AREAS = {
     "pallavaram": (12.9675, 80.1491), "chromepet": (12.9516, 80.1411),
     "chrompet": (12.9516, 80.1411), "pammal": (12.9745, 80.1340),

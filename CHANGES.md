@@ -1,61 +1,71 @@
-# SayWhere — Complete Change Log
+# SayWhere: Round 2 changes
 
-Repository: `https://github.com/AI-Innovation-India/Saywhere_Hackthon` (`main`)
+Everything below was built during the hackathon (Round 2, 24–30 Nov 2026), on top of the Round 1 prototype
+(town landmark locator for Pallavaram–Chromepet, read-back, one clarifying question).
+Numbers are from `python -m pytest -q` and `bench/run_benchmark.py --n 500 --seed 42 --city …`.
 
----
+## 1. Understanding real callers
+- **Tamil script input** (`app/translit.py`): Sarvam and Wispr Flow write Tamil in Tamil script, which the
+  engine could not read (0 of 5 real Wispr transcripts worked). Tamil script → Tanglish, English loanwords in
+  Tamil letters ("ரெயில்வே ஸ்டேஷன்"), number words in Tamil/English/Hindi ("பன்னெண்டு" = 12, "twenty" = 20),
+  and mid-sentence corrections ("illa illa, adhu illa, …" keeps what follows).
+- **Whole-word matching for Tamil**: "தீ" (fire) inside "பூதீஸ்வர்ண" no longer raises a false fire emergency.
+- **Misheard names**: phonetic matching ("Pothisvarna", "Puthisvarnamagal" = Pothys Swarna Mahal); a strong
+  name wins even when the caller's kind-of-place word differs.
+- **Everyday words are not shop names**: "place" no longer matches "Cake Palace".
+- **Hindi "gir gaya" = fall**; honorifics ("Sree", "Sri") stay part of a name; "SBI", "IOB" match their banks.
 
-## 1. Phone Call Screen UI, Accessibility & 2-Metre Operator Console
-- **Files**: `static/index.html`, `static/style.css`
-- **Caller Phone Panel**:
-  - Styled `#btn-call`, `#btn-mic`, and `#btn-end` as large circular call-screen buttons (`80px`/`88px` desktop, `68px`/`76px` laptop, `72px`/`80px` mobile).
-  - Added `.mic.listening` pulsing ring animation (`@keyframes mic-pulse`) and a `"Listening…"` CSS `::after` badge.
-- **2-Metre Operator Console**:
-  - Enlarged `.stat-card` typography (`clamp(18px, 1.6vw, 24px)` values, `12px` bold uppercase labels) with WCAG AA contrast via CSS variables in `:root`.
-  - Reserved red strictly for emergencies (`.stat-emergency`, `.eta` ambulance badge, active `#btn-end`), switching the header `.dot` to green and `.mic.listening` to blue.
-- **`Line: noisy` Amber Indicator**:
-  - Styled `#pill-line:not(.on)` in amber (`--amb`, `--amb-border`, `--amb-bg`) while `.pill.on` remains green.
-- **Responsive Layout & Overflow Fix**:
-  - Desktop (`1366×768` / `1366×650`): Locked `body`/`main`/`.phone` to `100vh` with `overflow: hidden` so `#chat` scrolls internally without clipping controls or bottom panels (`HEARD`, `TOP LOCATIONS`, `DISPATCH`).
-  - Mobile (`≤ 900px`): Stacked caller panel on top, operator console and map below, `2`-column `.stats` grid.
-- **Accessibility & Standards**:
-  - Semantic HTML5 (`<header>`, `<main>`, `<section>`, `<article>`, `<h1>`, `<h2>`, `<p>`), `aria-label`s, `aria-live="polite"`, `:focus-visible` outlines, 8px spacing grid, and `@media (prefers-reduced-motion: reduce)`.
+## 2. Asking like a human operator (`app/dialog.py`)
+- "Which bus stop? Tell me its name" for a landmark with no name; the answer is taken as that place's name.
+- "Which Pillayar Koil: the one in Chromepet, or the one in Pammal?" for the same name in two areas; the area
+  the caller names is used to pick the branch.
+- "Are you closer to A or B?" when two named landmarks are too far apart on the map to both be true.
+- Never asks about a kind of place the caller just named; the same place mapped twice counts as one.
+- An area inside the map ("Pallavaram flyover") → "Which shop, temple or bus stop is next to you?",
+  not highway questions. Outside the map (Porur, Perungalathur) → area read-back, ambulance to the area,
+  human operator for the exact spot.
+- A caller who names town landmarks while also saying "GST road" or "I was driving" stays on the street map.
+- After "no" to a highway pin: asks for another petrol bunk, km stone, bridge or toll.
+- **Two crew questions after the pin** (ambulance already sent): "What happened?" and "Is the person awake and
+  breathing?". Not breathing → human operator for CPR guidance, SMS marked CRITICAL, nearest full emergency
+  department. Chest/TB, mental-health and leprosy hospitals are never the default.
+- Duplicate-incident window 45 → 15 min; repeat callers are told an ambulance is already on its way.
 
----
+## 3. Never sure on thin evidence (`app/locate.py`)
+A pin is only read back as certain when at least one **named, distinctive** landmark (fewer than 3 in the
+city) fits. Chains ("HDFC opposite Kotak") and unnamed places always get one more question.
+Bengaluru confidently-wrong: 4.5% → 1.7%; Chennai 0.9% → 0.6%.
 
-## 2. Dark Vector Map, Animated A\* Search Tree & Map HUD
-- **Files**: `app/route.py`, `app/main.py`, `static/app.js`, `static/index.html`, `static/style.css`
-- **A\* Search Tree Export (`app/route.py`)**: `RoadGraph.astar()` returns `explored_edges` (up to `1,500` tree edges in exploration order).
-- **Offline Vector Street Grid (`app/main.py`, `static/app.js`)**: Added `GET /api/road_grid` serving all `4,338` local OpenStreetMap road polylines from `data/roads.json` so the dark street grid renders even without external map tiles.
-- **Dark Basemap & HUD (`static/app.js`, `static/index.html`, `static/style.css`)**:
-  - Set CARTO **Dark** as the default basemap (`Streets` and `Satellite` remain in the layer switcher).
-  - Added `animateSearchTree()` to progressively draw explored A\* road segments in glowing cyan (`#38bdf8`), highlight the optimal ambulance route in neon green (`#22c55e`), and display `#map-hud` (`A* JUNCTIONS`, `ROUTE`, and legend).
-  - Verified live **🚧 Report blocked road** mid-trip rerouting in Chrome.
+## 4. Map coverage: one city at a time
+- Named places from OpenStreetMap: shops, jewellers, textile shops, marriage halls, restaurants, parks
+  (`data/osm_named_places.txt`, `tools/merge_places.py`): 270 → 486 in Pallavaram–Chromepet.
+- **Velachery/Guindy** (216 places) and **central Bengaluru** (2,221 places); hospitals 459 → 775.
+- Each call searches **one city** (`SAYWHERE_CITY`, default `chennai`); naming a Bengaluru area switches the
+  call. Mixing all cities in one search made common names collide (confidently wrong 0.8% → 5.7%).
+- The map opens on the active city's centre. The highway engine runs only for Chennai.
 
----
+## 5. Voice in and out (`static/app.js`, `app/main.py`)
+- **Long speech**: the mic stays open through pauses; the message is sent after ~2.4 s of silence, longer when
+  the sentence is unfinished ("we are near…"). Stop mid-sentence sends what was heard.
+- **Echo**: SayWhere's own voice coming back through the speaker is ignored ("I'm" = "I am").
+- **Noise**: "Line: noisy/clear" meter; waits longer on noisy lines; the Sarvam path records with noise
+  suppression, echo cancellation and auto gain. (Chrome's built-in recogniser cannot be filtered by a web page.)
+- **Mic problems**: blocked mic, busy mic (another app), no internet → one clear message, no endless retry loop.
+- **Voice without keys**: `edge-tts` neural Indian voices (Tamil, Hindi, English; needs internet), falling back
+  to the browser voice; Sarvam voices when the key is set.
+- **Auto language detection** with Sarvam; greeting language from `PHONE_LANG`.
+- "Are you there?" repeats a pending yes/no question instead of a generic prompt; it no longer interrupts a
+  caller who is still talking.
 
-## 3. Voice Pipeline, Zero-Key Neural TTS & Auto Language Detection
-- **Files**: `requirements.txt`, `app/main.py`, `static/app.js`, `static/index.html`, `app/dialog.py`
-- **Zero-Key Human-Sounding TTS (`edge-tts`)**: Added `edge-tts>=6.1` fallback (`ta-IN-PallaviNeural`, `hi-IN-SwaraNeural`, `en-IN-NeerjaNeural`) when `SARVAM_API_KEY` is not set (before falling back to browser `speechSynthesis` if offline).
-- **Voice Turn-Taking Fixes (`static/app.js`)**:
-  - Increased `PAUSE_MS` from `1700` ms to `2400` ms to avoid cutting off mid-sentence.
-  - Fixed `Sarvam` `recordForSarvam()` vs `armSilence()` race condition (`7s` recording vs `11s` silence timer, clearing timers on stop) and detached `recog = null` in `stopListening()` so async `onend` never triggers double voices or blocks the next turn.
-  - Added a `15s` safety timeout in `playAudio()`.
-- **Auto-Detect & Regional Greeting (`static/index.html`, `app/main.py`, `static/app.js`)**:
-  - Added `Auto-detect (TA / HI / EN)` as the default `#lang` option (sending `"unknown"` to Sarvam STT and updating `#lang` from the detected `language_code`).
-  - Exposed `default_lang` from `PHONE_LANG` in `/api/config` so auto-detect greets in the region's language (Tamil `"ta"` by default) before adapting to the caller.
-- **Natural Emergency Phrasing (`app/dialog.py`)**: Replaced `"Mm."` / `"ம்ம்."` / `"हम्म।"` in `SAY_ALT["what_else"]` with calm, reassuring prompts.
+## 6. Operator console and phone screen (`static/index.html`, `static/style.css`)
+- Phone-call style caller panel (large Call / Speak / End buttons, pulsing "Listening" ring).
+- Operator cards readable from 2 metres, red only for emergencies, WCAG AA contrast, keyboard focus,
+  reduced-motion support, works from 1366×768 down to phone width.
+- Dark map with the A* route search drawn live, fastest vs ambulance-safe route, "Report blocked road".
+- No "108" branding: SayWhere is its own number; the demo line says "Real emergency? Call 108."
 
----
-
-## 4. Duplicate Incident Window & Multi-City Expansion
-- **Files**: `app/incidents.py`, `app/dialog.py`, `data/gazetteer.json`, `data/hospitals.json`, `app/lexicon.py`, `app/locate.py`
-- **Duplicate Incidents**: Reduced `DUP_WINDOW_S` from `45` minutes to `15` minutes and updated `confirmed_dup` so callers aren't told to stay on the line indefinitely.
-- **Velachery & Bengaluru Data**: Fetched and merged `216` Velachery landmarks and `2,240` Bengaluru landmarks (`2,923` total POIs in `data/gazetteer.json`), `316` hospitals (`775` total in `data/hospitals.json`), and added locality coordinates to `AREAS` in `app/lexicon.py`.
-- **Primary Hub Centre (`app/locate.py`)**: Anchored `GZ.centre()` on the primary Chennai road-grid cluster (`self.pois[:486]`) so multi-city POIs don't pull the default map centre outside the mapped road network.
-
----
-
-## 5. Documentation, `.env` & GitHub Push
-- **Updated**: `README.md` with all new routing, UI, `edge-tts`, and auto-detect features.
-- **Local `.env`**: Created from `.env.example` (gitignored) with `SARVAM_DAILY_LIMIT=80` to protect free credits.
-- **GitHub**: Pushed all changes to `https://github.com/AI-Innovation-India/Saywhere_Hackthon.git` (`main`).
+## 7. Running and testing
+- `docker compose up` with no keys; `run.bat` / `run.sh` restart the server by themselves on code changes.
+- Tests: 66 (Round 1) → **132**, including the real Wispr transcripts, human-style calls, highway calls on
+  real roads, crew questions, city switching.
+- Benchmark per city (`--city chennai|bengaluru`); results in the README.

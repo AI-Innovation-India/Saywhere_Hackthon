@@ -116,21 +116,38 @@ class Candidate:
 
 
 class Gazetteer:
-    def __init__(self, path: str | Path):
-        self.pois = json.loads(Path(path).read_text(encoding="utf-8"))
+    def __init__(self, path: str | Path | None = None, pois: list | None = None, city: str | None = None):
+        self.pois = pois if pois is not None else json.loads(Path(path).read_text(encoding="utf-8"))
+        self.city = city
+        self._cities: dict = {}
         for p in self.pois:
-            p["core"] = core_name(p["name"])
-            p["match_text"] = " ".join(x for x in [p["core"], p.get("alias", ""), p.get("brand", "").lower()] if x)
-            p["pkey"] = phonetic(p["name"])
+            if "core" not in p:
+                p["core"] = core_name(p["name"])
+                p["match_text"] = " ".join(x for x in [p["core"], p.get("alias", ""), p.get("brand", "").lower()] if x)
+                p["pkey"] = phonetic(p["name"])
+                p["city"] = L.city_of(p["lat"], p["lon"])
+
+    def name_count(self, name: str) -> int:
+        """How many places in this map carry this name ("HDFC Bank" -> 40 in central Bengaluru)."""
+        if not hasattr(self, "_name_counts"):
+            from collections import Counter
+            self._name_counts = Counter(p["name"].lower() for p in self.pois)
+        return self._name_counts.get((name or "").lower(), 0)
+
+    def for_city(self, city: str) -> "Gazetteer":
+        """The landmarks of one city only (cached). Unknown city -> everything."""
+        if self.city or city not in L.CITY_CENTRES:
+            return self
+        if city not in self._cities:
+            self._cities[city] = Gazetteer(pois=[p for p in self.pois if p["city"] == city], city=city)
+        return self._cities[city]
 
     def names_for_extract(self):
         return [(p["core"], p["category"]) for p in self.pois if p["core"]]
 
-    def centre(self):
-        sample = self.pois[:min(486, len(self.pois))]
-        lat = sum(p["lat"] for p in sample) / len(sample)
-        lon = sum(p["lon"] for p in sample) / len(sample)
-        return lat, lon
+    def centre(self, city: str | None = None):
+        """Where the map opens: the active city's centre (not the average of every city's landmarks)."""
+        return L.CITY_CENTRES.get(city or self.city or "chennai", L.CITY_CENTRES["chennai"])
 
     def candidates_for(self, m: Mention, area_centre=None, area_radius=3000, k=12):
         out = []
@@ -255,7 +272,14 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
     unmatched = [lm for lm in top["landmarks"] if lm["named"] and lm["match"] < WEAK_MATCH]
     worst_fit = max(lm["dist_m"] / L.RELATION_SIGMA.get(lm["relation"], 150) for lm in top["landmarks"])
     top["evidence"] = {"unmatched": [lm["said"] for lm in unmatched], "worst_fit": round(worst_fit, 2)}
-    ok = conf >= CONF_MIN and not unmatched and not top["ignored"] and worst_fit <= FIT_MAX
+    # chains: "HDFC Bank opposite Kotak Bank" fits dozens of corners in a dense city. If EVERY landmark the
+    # caller named is a chain (3+ branches in this city), never read it back as sure: ask one more question.
+    # Unnamed landmarks ("a masjid", "a bakery") and chains narrow it down, but only a NAMED, distinctive
+    # landmark makes a pin sure.
+    distinctive = [lm for lm in top["landmarks"] if lm["named"] and gz.name_count(lm["name"]) < 3]
+    chain_only = not distinctive
+    top["evidence"]["chain_only"] = chain_only
+    ok = conf >= CONF_MIN and not unmatched and not top["ignored"] and worst_fit <= FIT_MAX and not chain_only
     status = "confident" if ok else "ambiguous"
     return {"rough": rough, "candidates": cands, "confidence": conf, "status": status,
             "unmatched": off_map + top["ignored"] + [lm["said"] for lm in unmatched]}

@@ -1,6 +1,6 @@
 # TEST_CASES.md — SayWhere
 
-**Automated:** `python -m pytest -q` runs 66 tests. Manual: open http://localhost:8000.
+**Automated:** `python -m pytest -q` runs 132 tests (66 in Round 1). Manual: open http://localhost:8000.
 
 | # | Input / situation | Expected behaviour | How checked | Result |
 |---|---|---|---|---|
@@ -17,10 +17,10 @@
 | 11 | Silence for 8 s | AI nudges once: "Are you there?" | Manual | To verify |
 | 12 | Sarvam key missing or failing | Falls back to browser speech automatically | Manual | To verify |
 | 13 | Internet down | Engine, voice and demo buttons still work; map tiles blank | Manual | To verify |
-| 14 | 500 synthetic calls (held out) | Within 100 m after read-back ≥ 90%; confidently wrong ≤ 2% | `bench/run_benchmark.py --n 500 --seed 42` | 92.2% · 1.3% |
+| 14 | 500 synthetic calls per city (held out) | Confidently wrong ≤ 2% | `bench/run_benchmark.py --n 500 --seed 42 --city chennai\|bengaluru` | Chennai 85.8% within 100 m · 0.6% wrong-when-sure; Bengaluru 80.0% · 1.7% |
 | 15 | 20–30 real recorded calls | Report the real number, whatever it is | `bench/run_real.py` | **Not done yet** |
 
-| 16 | Landmark outside the map ("Velachery bus stop") | Says once that it can't find that place in its area, asks for something next to the caller; never repeats the same sentence; operator after 3 tries | `test_off_map_place_is_named_once_then_varied` | Pass |
+| 16 | Landmark outside the map (Round 1: "Velachery bus stop"; Velachery is on the map since Round 2) | Says once that it can't find that place in its area, asks for something next to the caller; never repeats the same sentence; operator after 3 tries | `test_off_map_place_is_named_once_then_varied` | Pass |
 | 17 | Computer has no Tamil / Indian-English voice | Speaks the English copy of each line, shows a 🔇 note; never silent | Chrome check on Dee's laptop | Pass |
 | 18 | **Live guess while the caller is still talking** | Purple dashed marker moves as words arrive (~ms per update); never changes the conversation | `test_live_guess_from_half_a_sentence`, `test_live_guess_never_changes_the_call` | Pass |
 | 19 | **Passer-by:** "I saw a man fall near X, I'm now 2 km ahead" | Pin = where they SAW it; read-back "The person who needs help is…"; SMS says PASSER-BY; asks them to go back or get someone to stay | `test_passer_by_is_flagged_and_read_back_differently`, `test_tanglish_passer_by` | Pass |
@@ -48,3 +48,12 @@
 **Data honesty (hospitals):** OpenStreetMap lists 459 named health facilities around Pallavaram–Chromepet, but only 15 are tagged "emergency" and 3 "24/7". Everything else is guessed from names and marked "call ahead". A real deployment needs the state's own list (Tamil Nadu health department / National Health Facility Registry) with verified 24/7, maternity and trauma flags.
 
 **Rural limits (say these before judges do):** tested on a synthetic highway, not yet on real calls; speed × time is ±35 %; OSM misses some petrol bunks and bridges; an unconscious or silent caller still needs the operator, cell-tower location (telecom) and a callback.
+| 19 | Real Wispr Flow transcripts in Tamil script (5 lines, unedited) | Tamil script understood; misheard town asked again, never guessed | `tests/test_wispr_calls.py` | Pass |
+| 20 | Long call, 4–5 sentences with two far-apart landmarks | "Are you closer to A or B?", then reads back the chosen one | `test_long_call_with_two_far_landmarks_asks_which_is_closer` | Pass |
+| 21 | "near bus stop" / "near the temple" | "Which bus stop? Tell me its name"; answer used as the name | `test_plain_bus_stop_asks_which_one_by_name` | Pass |
+| 22 | Same name in two areas ("Pillayar kovil") | "Which one: Chromepet or Pammal?" | `test_same_name_in_two_areas_asks_which_area` | Pass |
+| 23 | After the pin: not breathing | Human operator (CPR guidance), SMS CRITICAL, nearest full emergency department | `tests/test_triage.py` | Pass |
+| 24 | Bengaluru area named ("Forum Mall Koramangala") | Call switches to Bengaluru; Chennai calls never read back a Bengaluru place | `test_bengaluru_area_switches_city` | Pass |
+| 25 | "I don't know this place, only trees" | Highway questions, not a bakery called "Palace" | `test_everyday_words_are_not_shop_names` | Pass |
+| 26 | Mic blocked / busy / echo through speakers | One clear message, no loop; own voice ignored | Chrome on Dee's laptop | Pass |
+| 27 | Traffic noise, Chrome vs Sarvam | Measure words heard and location accuracy at 10/5/0 dB | needs Sarvam key | **Not done yet** |

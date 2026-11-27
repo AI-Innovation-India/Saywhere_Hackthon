@@ -45,8 +45,9 @@ def test_area_inside_the_map_asks_for_a_landmark_not_highway_questions():
 
 
 def test_area_outside_the_map_goes_to_an_operator_after_yes():
-    s, out = talk("I'm near to Velachery bus stop, I saw old man fell down", "yes")
-    assert "Velachery" in out[0]["say_en"]
+    # Velachery joined the street map on 27 Nov; Perungalathur is still outside it
+    s, out = talk("I'm near Perungalathur bus stop, I saw old man fell down", "yes")
+    assert "Perungalathur" in out[0]["say_en"]
     assert out[1]["state"] == "handoff" and "operator" in out[1]["say_en"] and "AREA ONLY" in out[1]["sms"]
 
 
@@ -88,3 +89,34 @@ def test_driver_naming_town_landmarks_is_not_asked_highway_questions():
     r = talk("Sir I was driving and I saw this accident, a lorry hit a bike. I stopped my car. It is on GST road, "
              "near Vetri theatre, there is a Shell petrol bunk next to it. The man is bleeding a lot.")[1][0]
     assert "town did you pass" not in r["say_en"].lower() and "which road" not in r["say_en"].lower()
+
+
+def test_everyday_words_are_not_shop_names():
+    # "place" used to match "Cake Palace" (a Bengaluru bakery) and turn a lost highway caller into a town call
+    r = talk("accident, I don't know this place, only trees here")[1][0]
+    assert "bus stop near you" not in r["say_en"] and "Palace" not in r["say_en"]
+
+
+def test_bengaluru_area_switches_city():
+    s, out = talk("accident near Forum mall Koramangala")
+    assert s.city == "bengaluru" and out[0]["state"] == "confirm" and "Forum" in out[0]["say_en"]
+
+
+def test_chennai_call_never_reads_back_a_bengaluru_place():
+    for said in ["near Indian Oil petrol bunk", "near SBI bank", "Pillayar kovil kitta", "near Joyalukkas"]:
+        s, out = talk(said)
+        if s.chosen:
+            assert s.chosen["lon"] > 78.5, said
+        assert s.city == "chennai"
+
+
+def test_map_opens_on_the_active_city():
+    from app.main import GZ
+    lat, lon = GZ.centre("chennai")
+    assert 12.9 < lat < 13.0 and 80.1 < lon < 80.2
+    assert GZ.centre("bengaluru")[1] < 78
+
+
+def test_road_names_still_work():
+    r = talk("near MG Road metro station Bangalore")[1][0]
+    assert r["state"] == "confirm" and "MG Road" in r["say_en"]

@@ -506,6 +506,7 @@ function listen(auto = false) {
     }
     finalText = finals.join(" ");
     lastInterim = interim;
+    heardSoFar = (finalText + " " + interim).trim();
     armSilence();                                        // still talking: no "are you there?"
     clearTimeout(pauseTimer);
     // finished words + a pause = done; words still forming get a little longer
@@ -520,6 +521,7 @@ function listen(auto = false) {
     if (recog !== me) return;                           // an older mic session: never touch the current one
     clearTimeout(pauseTimer);
     setListening(false);
+    heardSoFar = "";
     // send everything heard, including words Chrome had not finalised yet when it stopped
     const heard = (finalText + " " + lastInterim).replace(/\s+/g, " ").trim();
     if (heard && isEcho(heard)) { event("🔁 Ignored SayWhere's own voice coming back through the mic (use headphones)"); restartListening(); return; }
@@ -569,8 +571,16 @@ async function recordForSarvam() {
   sarvamRecTimer = setTimeout(() => { if (mediaRec === me && me.state === "recording") me.stop(); }, 7000);
 }
 let stoppedByUser = false;
+let heardSoFar = "";                                     // what the mic has heard in the current round
 function stopListening() {
   autoRestart = false;                                   // also cancels a hands-free restart that is about to happen
+  // the caller pressed Stop mid-sentence: send what was heard (the session is detached below, so its
+  // own end-of-speech handler will no longer do it)
+  if (stoppedByUser && active && heardSoFar.trim() && !speaking && !busy) {
+    const h = heardSoFar.trim(); heardSoFar = "";
+    setTimeout(() => send(h), 0);
+  }
+  heardSoFar = "";
   clearTimeout(sarvamRecTimer);
   const prev = recog; recog = null;                      // detach so async onend doesn't trigger restartListening while speaking
   try { prev && prev.stop(); } catch (_) {}

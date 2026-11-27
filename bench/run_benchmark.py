@@ -106,8 +106,10 @@ def answer_disc(q: dict, truth, gz: Gazetteer) -> str:
     return "yes" if near else "no"
 
 
-def run(n: int, seed: int, noise: float, drop: float, out_csv: Path | None):
+def run(n: int, seed: int, noise: float, drop: float, out_csv: Path | None, city: str = "chennai"):
     gz = Gazetteer(ROOT / "data" / "gazetteer.json")
+    if city != "all":
+        gz = gz.for_city(city)          # one city at a time, exactly as a live call searches
     names = gz.names_for_extract()
     rng = random.Random(seed)
     rows = []
@@ -157,6 +159,7 @@ def run(n: int, seed: int, noise: float, drop: float, out_csv: Path | None):
         "wrong_when_confident_pct": pct([r["err1"] > 150 for r in auto_rows]),
         "asked_one_question_pct": pct([r["asked"] == 1 for r in rows]),
         "baseline_area_only_median_error_m": round(statistics.median(base)),
+        "city": city, "places_in_city": len(gz.pois),
         "settings": {"seed": seed, "asr_noise": noise, "name_dropped": drop},
     }
     by_style = {}
@@ -181,6 +184,11 @@ if __name__ == "__main__":
     ap.add_argument("--noise", type=float, default=0.3, help="chance each name word is misheard")
     ap.add_argument("--drop", type=float, default=0.15, help="chance caller says only the category")
     ap.add_argument("--csv", default=str(ROOT / "bench" / "results.csv"))
+    ap.add_argument("--city", default="chennai", choices=["chennai", "bengaluru", "all"],
+                    help="which city's landmarks (a live call searches one city)")
+    ap.add_argument("--report", default="", help="also save the summary as JSON here")
     a = ap.parse_args()
-    rep = run(a.n, a.seed, a.noise, a.drop, Path(a.csv))
+    rep = run(a.n, a.seed, a.noise, a.drop, Path(a.csv), a.city)
     print(json.dumps(rep, indent=2))
+    if a.report:
+        Path(a.report).write_text(json.dumps(rep, indent=2), encoding="utf-8")

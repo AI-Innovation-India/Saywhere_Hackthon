@@ -85,13 +85,14 @@ def kit_page():
 
 @app.get("/api/config")
 def config():
-    lat, lon = GZ.centre()
+    lat, lon = GZ.centre(os.getenv("SAYWHERE_CITY", "chennai"))
     return {"sarvam": bool(os.getenv("SARVAM_API_KEY")),
             "edge_tts": _has_edge_tts(),
             "default_lang": os.getenv("PHONE_LANG", "ta"),
             "llm": bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")),
             "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
-            "centre": [lat, lon], "pois": len(GZ.pois), "greet": SAY["greet"],
+            "centre": [lat, lon], "pois": len(GZ.pois), "city": os.getenv("SAYWHERE_CITY", "chennai"),
+            "greet": SAY["greet"],
             "sarvam_usage": guard.sarvam_usage()}
 
 
@@ -156,8 +157,9 @@ def peek(p: Peek):
     Read-only: it never changes the conversation, so a half-heard word can't trigger a read-back."""
     t0 = time.perf_counter()
     try:
-        ex = extract(p.text, GZ.names_for_extract())
-        r = locate(ex, GZ)
+        gz = GZ.for_city(os.getenv("SAYWHERE_CITY", "chennai"))
+        ex = extract(p.text, gz.names_for_extract())
+        r = locate(ex, gz)
     except Exception:
         return {"candidates": [], "status": "none"}
     cands = r.get("candidates") or []

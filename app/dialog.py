@@ -4,6 +4,7 @@ Replies come back in the caller's language (Tamil / Hindi / English).
 """
 from __future__ import annotations
 
+import os
 import random
 import re
 import time
@@ -14,6 +15,7 @@ from dataclasses import dataclass, field
 
 from .extract import Extraction, detect_yes_no, extract
 from .translit import caller_text
+from .lexicon import CITY_WORDS
 from .locate import Gazetteer, discriminating_question, haversine, locate
 
 REL = {
@@ -58,6 +60,9 @@ SAY = {
     "which_closer": {"en": "{a} and {b} are a little apart. Are you closer to {a}, or to {b}?",
                      "ta": "{a}, {b} ரெண்டும் கொஞ்சம் தள்ளி இருக்கு. நீங்க {a} பக்கமா, {b} பக்கமா?",
                      "hi": "{a} और {b} थोड़ी दूरी पर हैं। आप {a} के पास हैं, या {b} के पास?"},
+    "rural_no": {"en": "Okay, not that one. What else can you see: another petrol bunk, a kilometre stone, a bridge or a toll?",
+                 "ta": "சரி, அது இல்ல. வேற என்ன தெரியுது? இன்னொரு பெட்ரோல் பங்க், கிலோமீட்டர் கல், பாலம், டோல்?",
+                 "hi": "ठीक है, वो नहीं। और क्या दिख रहा है? दूसरा पेट्रोल पंप, किलोमीटर पत्थर, पुल या टोल?"},
     "area_need_landmark": {"en": "Okay, {area}. Which shop, temple or bus stop is right next to you?",
                            "ta": "சரி, {area}. உங்க பக்கத்துல எந்த கடை, கோவில், பஸ் ஸ்டாப் இருக்கு?",
                            "hi": "ठीक है, {area}। आपके ठीक पास कौन सी दुकान, मंदिर या बस स्टॉप है?"},
@@ -223,6 +228,7 @@ class Session:
     fails: int = 0                 # turns in a row that got us no closer to a pin
     handoff_reason: str | None = None
     told_off_map: list[str] = field(default_factory=list)
+    city: str = field(default_factory=lambda: os.getenv("SAYWHERE_CITY", "chennai"))   # whose landmarks we search
     conflict: list = field(default_factory=list)      # ["chromepet station", "pothys"] waiting for "which is closer?"
     dropped: list = field(default_factory=list)       # landmark names the caller said they are NOT next to
     witness: bool = False          # caller saw it on the way and is no longer at the spot
@@ -318,11 +324,11 @@ SAY_ALT = {
                       "hi": ["आसपास क्या दिख रहा है? कोई दुकान, मंदिर या बस स्टॉप?",
                              "ठीक है, एम्बुलेंस निकल चुकी है। आसपास देखकर किसी दुकान या मंदिर का नाम बताइए।"]},
     "what_else": {"en": ["Got it. Anything else nearby? A school, a bank, a petrol bunk?",
-                         "Stay calm, I am sending help. Tell me any shop, temple, or bus stop right next to you."],
+                         "Okay. Tell me any shop, temple, or bus stop right next to you."],
                   "ta": ["புரிஞ்சுது. பக்கத்துல வேற ஏதாவது? ஸ்கூல், பேங்க், பெட்ரோல் பங்க்?",
-                         "பதறாதீங்க, உதவி அனுப்பறோம். உங்க பக்கத்துலயே எந்த கடை, கோவில் அல்லது பஸ் ஸ்டாப் இருக்கு?"],
+                         "சரி. உங்க பக்கத்துலயே எந்த கடை, கோவில் அல்லது பஸ் ஸ்டாப் இருக்கு?"],
                   "hi": ["समझ गई। पास में और कुछ? स्कूल, बैंक, पेट्रोल पंप?",
-                         "घबराइए मत, मदद भेजी जा रही है। आपके ठीक बगल में कोई दुकान, मंदिर या बस स्टॉप क्या है?"]},
+                         "ठीक है। आपके ठीक बगल में कोई दुकान, मंदिर या बस स्टॉप क्या है?"]},
     "repeat": {"en": ["Sorry, the line broke a little. Say that once more?", "I missed that. One more time, please."],
                "ta": ["மன்னிக்கணும், லைன் கொஞ்சம் கட் ஆச்சு. இன்னொரு தடவை சொல்லுங்க?", "அது கேக்கல. ப்ளீஸ், இன்னொரு முறை."],
                "hi": ["माफ़ कीजिए, लाइन थोड़ी कटी। एक बार फिर बोलिए?", "वो सुनाई नहीं दिया। एक बार और, प्लीज़।"]},
@@ -399,6 +405,14 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
     s.log.append({"t": round(time.time() - s.started, 1), "who": "caller", "text": text})
     # Tamil script -> Tanglish, "twenty" -> 20, "illa illa, adhu illa, X" -> X (app/translit.py)
     text = caller_text(text)
+    # one city at a time: a caller naming a Bengaluru area switches this call to Bengaluru's landmarks
+    low = f" {text.lower()} "
+    for city, words in CITY_WORDS.items():
+        if any(f" {w} " in low or f" {w}," in low or f" {w}." in low for w in words):
+            s.city = city
+            break
+    if hasattr(gz, "for_city"):
+        gz = gz.for_city(s.city)
 
     def reply(key, en_kw=None, **kw):
         texts = {lg: [SAY[key][lg]] + SAY_ALT.get(key, {}).get(lg, []) for lg in ("en", s.lang)}
@@ -470,9 +484,11 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             s.triage = "breath" if s.emergency else "what"
             return _out(s, reply("confirmed_ask_breath" if s.emergency else "confirmed_ask_what"), sms=sms_text(s))
         if yn == "no":
+            was_rural = bool(s.chosen.get("rural"))
             s.excluded.append((s.chosen["lat"], s.chosen["lon"]))
             s.state = "listening"
-            return _out(s, reply("what_else"))
+            # a highway pin was wrong: ask for highway things, not "a shop or temple"
+            return _out(s, reply("rural_no" if was_rural else "what_else"))
         s.retries += 1
         if s.retries <= 1:
             return _out(s, reply("say_yes_no"))
@@ -747,6 +763,8 @@ def _rural_text(s: Session) -> str:
 
 def _try_rural(s: Session, reply) -> dict | None:
     """Outside the landmark map: highway / km stone / trip / village reasoning (app/rural.py)."""
+    if s.city != "chennai":
+        return None                                # the highway road data covers Chennai-Madurantakam only
     from . import rural as RU
     R = RU.get()
     if R is None:

@@ -168,7 +168,8 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
             for gname, gcat in gazetteer_names:
                 first = gname.split()[0] if gname else ""
                 whole = phonetic(gname)
-                if (len(first) >= 4 and fuzz.ratio(w, first) >= 88) or (
+                # short words need an exact first-word match: "place" must not become "Palace"
+                if (len(first) >= 4 and (fuzz.ratio(w, first) >= 88 if len(w) >= 6 else w == first)) or (
                         len(kw) >= 7 and len(whole) >= 7 and fuzz.partial_ratio(kw, whole) >= 92
                         and len(kw) >= 0.5 * len(whole)):
                     mentions.append({"start": s, "end": e, "category": gcat, "name": w})

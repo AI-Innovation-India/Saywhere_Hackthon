@@ -2,15 +2,15 @@
 
 ## 1. Overview
 **One-line promise:** A caller on any phone describes where they are in their own words (Tamil, Hindi, English, mixed), and the 108 operator gets a pin the caller has confirmed.
-**Target user:** 108/112 emergency callers without GPS location (keypad phones, panicked callers, people calling for someone else) and the operators who take their calls.
+**Target user (Round 2):** callers to a private ambulance network's SayWhere number (B2B first; 108/112 later). Originally: 108/112 emergency callers without GPS location (keypad phones, panicked callers, people calling for someone else) and the operators who take their calls.
 **Problem evidence:** TN 108 handles ~12,500 calls a day. A CAG audit found triage above the 3-minute target in 47% of cases, and in the audited period only 3% of disconnected callers were called back. Indians give directions by landmarks, not addresses.
 
 ## 2. Job to be done
 When I call for an ambulance and can't give an address, I want to describe what I can see, so the ambulance reaches me without a long back-and-forth.
 
 ## 3. MVP scope
-**In:** voice in/out in Tamil, Hindi, English and mixed speech · landmark and relation extraction · map matching over 270 real OpenStreetMap places (Pallavaram–Chromepet) · spoken read-back with voice yes/no · one clarifying question when two places fit · caller can interrupt the AI · human handoff · operator map.
-**Out (deliberately):** real phone line, real SMS, real dispatch, other cities, user accounts.
+**In:** voice in/out in Tamil, Hindi, English and mixed speech (incl. Tamil script) · landmark and relation extraction · map matching over 2,923 real OpenStreetMap places (Pallavaram–Chromepet, Velachery–Guindy, central Bengaluru; one city per call) · highway location (NH32) · spoken read-back with voice yes/no · human-style clarifying questions · two crew questions after the pin · caller can interrupt the AI · human handoff · operator map with A* ambulance routing · phone line (Vobiz + Sarvam).
+**Out (deliberately):** real SMS, real dispatch, user accounts. See CHANGES.md for everything added in Round 2.
 
 ## 4. Primary flow
 Call → caller speaks → engine extracts landmarks → map search → (clarifying question if needed) → read-back → caller says yes → pin and SMS sent to driver (**simulated**).
