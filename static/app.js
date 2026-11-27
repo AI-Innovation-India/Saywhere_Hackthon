@@ -227,7 +227,7 @@ function resetUI() {
   roughLayer.clearLayers(); candLayer.clearLayers(); pinLayer.clearLayers(); liveLayer.clearLayers(); hospLayer.clearLayers(); nudged = false; lastTurn = null; lastSaid = ""; emptyListens = 0; pinShown = false; lastHospital = ""; lastCondition = ""; peekLast = ""; liveSaid = "";
   stopAmbulance(); svPoint = null; $("btn-sv").disabled = true; closeStreetView();
 }
-const langKey = () => ({ "ta-IN": "ta", "hi-IN": "hi", "auto": "en" }[$("lang").value] || "en");
+const langKey = () => ({ "ta-IN": "ta", "hi-IN": "hi", "auto": (CFG.default_lang || "en") }[$("lang").value] || "en");
 const sttLang = () => ($("lang").value === "auto" ? "unknown" : langKey());
 const browserLang = () => ($("lang").value === "auto" ? "en-IN" : $("lang").value);
 

@@ -127,8 +127,9 @@ class Gazetteer:
         return [(p["core"], p["category"]) for p in self.pois if p["core"]]
 
     def centre(self):
-        lat = sum(p["lat"] for p in self.pois) / len(self.pois)
-        lon = sum(p["lon"] for p in self.pois) / len(self.pois)
+        sample = self.pois[:min(486, len(self.pois))]
+        lat = sum(p["lat"] for p in sample) / len(sample)
+        lon = sum(p["lon"] for p in sample) / len(sample)
         return lat, lon
 
     def candidates_for(self, m: Mention, area_centre=None, area_radius=3000, k=12):

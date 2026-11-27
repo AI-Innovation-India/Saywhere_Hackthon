@@ -88,6 +88,7 @@ def config():
     lat, lon = GZ.centre()
     return {"sarvam": bool(os.getenv("SARVAM_API_KEY")),
             "edge_tts": _has_edge_tts(),
+            "default_lang": os.getenv("PHONE_LANG", "ta"),
             "llm": bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")),
             "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
             "centre": [lat, lon], "pois": len(GZ.pois), "greet": SAY["greet"],
