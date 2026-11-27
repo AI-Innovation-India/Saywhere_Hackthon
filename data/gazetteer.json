@@ -1,0 +1,4592 @@
+[
+{
+"id": 0,
+"name": "Hasthinapuram MTC Terminus",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.94044,
+"lon": 80.15059
+},
+{
+"id": 1,
+"name": "Rama Anjaneya Koil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94112,
+"lon": 80.13115
+},
+{
+"id": 2,
+"name": "DCOE Office",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94897,
+"lon": 80.13975
+},
+{
+"id": 3,
+"name": "Lecture Hall Complex",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94816,
+"lon": 80.13979
+},
+{
+"id": 4,
+"name": "Department of Aeronautical Engineering",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94862,
+"lon": 80.1408
+},
+{
+"id": 5,
+"name": "Mechatronics",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94911,
+"lon": 80.14098
+},
+{
+"id": 6,
+"name": "Department of Production Technology",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94929,
+"lon": 80.1411
+},
+{
+"id": 7,
+"name": "Department of Automobile Engineering",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94788,
+"lon": 80.14034
+},
+{
+"id": 8,
+"name": "RLHC (Rajam Lecture Hall Complex)",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94847,
+"lon": 80.13985
+},
+{
+"id": 9,
+"name": "ayyangar",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.94627,
+"lon": 80.13829
+},
+{
+"id": 10,
+"name": "HDFC Bank",
+"category": "bank",
+"brand": "HDFC Bank",
+"alias": "",
+"lat": 12.94322,
+"lon": 80.13418
+},
+{
+"id": 11,
+"name": "petrol bunk",
+"category": "fuel",
+"brand": "",
+"alias": "",
+"lat": 12.94375,
+"lon": 80.13472
+},
+{
+"id": 12,
+"name": "Indian Oil",
+"category": "fuel",
+"brand": "Indian Oil",
+"alias": "",
+"lat": 12.94415,
+"lon": 80.13524
+},
+{
+"id": 13,
+"name": "gengaiammal temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94652,
+"lon": 80.13789
+},
+{
+"id": 14,
+"name": "Nehru nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.94264,
+"lon": 80.14031
+},
+{
+"id": 15,
+"name": "",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.94486,
+"lon": 80.14017
+},
+{
+"id": 16,
+"name": "NSN School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94262,
+"lon": 80.14164
+},
+{
+"id": 17,
+"name": "",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.94649,
+"lon": 80.13814
+},
+{
+"id": 18,
+"name": "Sreedevi",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.94635,
+"lon": 80.13847
+},
+{
+"id": 19,
+"name": "maduvai",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.94595,
+"lon": 80.13823
+},
+{
+"id": 20,
+"name": "Karur Vysya Bank",
+"category": "bank",
+"brand": "Karur Vysya Bank",
+"alias": "",
+"lat": 12.95133,
+"lon": 80.14275
+},
+{
+"id": 21,
+"name": "Indian Bank",
+"category": "bank",
+"brand": "Indian Bank",
+"alias": "",
+"lat": 12.95163,
+"lon": 80.14312
+},
+{
+"id": 22,
+"name": "More",
+"category": "supermarket",
+"brand": "More",
+"alias": "",
+"lat": 12.94922,
+"lon": 80.13896
+},
+{
+"id": 23,
+"name": "",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.95171,
+"lon": 80.14135
+},
+{
+"id": 24,
+"name": "RK",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.95167,
+"lon": 80.1417
+},
+{
+"id": 25,
+"name": "Nazeer",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.95152,
+"lon": 80.1424
+},
+{
+"id": 26,
+"name": "Rolex",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.95144,
+"lon": 80.14278
+},
+{
+"id": 27,
+"name": "skandan nursing home",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94479,
+"lon": 80.14056
+},
+{
+"id": 28,
+"name": "Government Boys Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.95383,
+"lon": 80.13683
+},
+{
+"id": 29,
+"name": "Lakshmi Ammal School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.95199,
+"lon": 80.13453
+},
+{
+"id": 30,
+"name": "Government Girls Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.9524,
+"lon": 80.13449
+},
+{
+"id": 31,
+"name": "Indian Overseas Bank",
+"category": "bank",
+"brand": "Indian Overseas Bank",
+"alias": "",
+"lat": 12.95466,
+"lon": 80.13535
+},
+{
+"id": 32,
+"name": "",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.97141,
+"lon": 80.15072
+},
+{
+"id": 33,
+"name": "Pammal Post Office",
+"category": "post_office",
+"brand": "",
+"alias": "",
+"lat": 12.97374,
+"lon": 80.13269
+},
+{
+"id": 34,
+"name": "",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.97097,
+"lon": 80.13049
+},
+{
+"id": 35,
+"name": "Trisulam Airport",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97551,
+"lon": 80.15779
+},
+{
+"id": 36,
+"name": "Trisulam Airport",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.9802,
+"lon": 80.16297
+},
+{
+"id": 37,
+"name": "B.P. Jain Hospital (Sri Sankara Health Centre)",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97306,
+"lon": 80.13397
+},
+{
+"id": 38,
+"name": "More",
+"category": "supermarket",
+"brand": "More",
+"alias": "",
+"lat": 12.97444,
+"lon": 80.13491
+},
+{
+"id": 39,
+"name": "KumaranKundram",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.9419,
+"lon": 80.14292
+},
+{
+"id": 40,
+"name": "Indian Bank",
+"category": "bank",
+"brand": "Indian Bank",
+"alias": "",
+"lat": 12.94198,
+"lon": 80.14239
+},
+{
+"id": 41,
+"name": "Rakesh Theatre",
+"category": "cinema",
+"brand": "",
+"alias": "",
+"lat": 12.95482,
+"lon": 80.14168
+},
+{
+"id": 42,
+"name": "Vetri Theatre",
+"category": "cinema",
+"brand": "",
+"alias": "",
+"lat": 12.9546,
+"lon": 80.1417
+},
+{
+"id": 43,
+"name": "Krishna Nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97274,
+"lon": 80.13853
+},
+{
+"id": 44,
+"name": "Krishna Nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97303,
+"lon": 80.13805
+},
+{
+"id": 45,
+"name": "Ramana Children's Hospital",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95192,
+"lon": 80.13609
+},
+{
+"id": 46,
+"name": "Muthamizh Nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97178,
+"lon": 80.14154
+},
+{
+"id": 47,
+"name": "Muthamizh Nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.9716,
+"lon": 80.1418
+},
+{
+"id": 48,
+"name": "Adyar Bakery",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.97305,
+"lon": 80.13804
+},
+{
+"id": 49,
+"name": "ICICI Bank",
+"category": "bank",
+"brand": "ICICI Bank",
+"alias": "",
+"lat": 12.97179,
+"lon": 80.1407
+},
+{
+"id": 50,
+"name": "City Union Bank",
+"category": "bank",
+"brand": "City Union Bank",
+"alias": "",
+"lat": 12.9719,
+"lon": 80.14132
+},
+{
+"id": 51,
+"name": "MedPlus",
+"category": "pharmacy",
+"brand": "MedPlus",
+"alias": "",
+"lat": 12.97192,
+"lon": 80.14121
+},
+{
+"id": 52,
+"name": "Indian Overseas Bank",
+"category": "bank",
+"brand": "Indian Overseas Bank",
+"alias": "",
+"lat": 12.97191,
+"lon": 80.14127
+},
+{
+"id": 53,
+"name": "IDBI Bank",
+"category": "bank",
+"brand": "IDBI Bank",
+"alias": "",
+"lat": 12.97147,
+"lon": 80.14219
+},
+{
+"id": 54,
+"name": "Jamia Masjid",
+"category": "mosque",
+"brand": "",
+"alias": "",
+"lat": 12.9688,
+"lon": 80.1467
+},
+{
+"id": 55,
+"name": "Green Mosque",
+"category": "mosque",
+"brand": "",
+"alias": "",
+"lat": 12.97115,
+"lon": 80.15035
+},
+{
+"id": 56,
+"name": "பாவா மெடிக்கல்ஸ்",
+"category": "pharmacy",
+"brand": "",
+"alias": "medicals medical bava",
+"lat": 12.96818,
+"lon": 80.14874
+},
+{
+"id": 57,
+"name": "Canara Bank",
+"category": "bank",
+"brand": "Canara Bank",
+"alias": "",
+"lat": 12.96814,
+"lon": 80.14877
+},
+{
+"id": 58,
+"name": "Pallavaram",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.96817,
+"lon": 80.14853
+},
+{
+"id": 59,
+"name": "Siva Rama Anjaneya Murugan Koil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.95089,
+"lon": 80.14589
+},
+{
+"id": 60,
+"name": "Pillayar Koil Bharathipuram",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94784,
+"lon": 80.147
+},
+{
+"id": 61,
+"name": "Pillayar Koil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.95283,
+"lon": 80.14215
+},
+{
+"id": 62,
+"name": "Corporation Bank",
+"category": "bank",
+"brand": "Corporation Bank",
+"alias": "",
+"lat": 12.97144,
+"lon": 80.14238
+},
+{
+"id": 63,
+"name": "Bhavani Amman Kovil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94088,
+"lon": 80.14252
+},
+{
+"id": 64,
+"name": "Vaikunda Parameshwari Amman Kovil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94171,
+"lon": 80.14266
+},
+{
+"id": 65,
+"name": "Kumaran Kundram Kovil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94394,
+"lon": 80.14244
+},
+{
+"id": 66,
+"name": "Surya Medical",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.95112,
+"lon": 80.14576
+},
+{
+"id": 67,
+"name": "State Bank of India",
+"category": "bank",
+"brand": "State Bank of India",
+"alias": "",
+"lat": 12.95125,
+"lon": 80.14745
+},
+{
+"id": 68,
+"name": "St Mark's School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.95108,
+"lon": 80.14887
+},
+{
+"id": 69,
+"name": "Pallavaram",
+"category": "railway_station",
+"brand": "",
+"alias": "",
+"lat": 12.96757,
+"lon": 80.15205
+},
+{
+"id": 70,
+"name": "Saviour Jesus Matriculation Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94284,
+"lon": 80.15027
+},
+{
+"id": 71,
+"name": "Shikshaa Matriculation Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94049,
+"lon": 80.15615
+},
+{
+"id": 72,
+"name": "",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.9406,
+"lon": 80.15092
+},
+{
+"id": 73,
+"name": "",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.94307,
+"lon": 80.15059
+},
+{
+"id": 74,
+"name": "Chromepet",
+"category": "railway_station",
+"brand": "",
+"alias": "",
+"lat": 12.95219,
+"lon": 80.14117
+},
+{
+"id": 75,
+"name": "Admin Block & Dean Office",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94803,
+"lon": 80.13963
+},
+{
+"id": 76,
+"name": "Chennai International Airport",
+"category": "railway_station",
+"brand": "",
+"alias": "",
+"lat": 12.98081,
+"lon": 80.1642
+},
+{
+"id": 77,
+"name": "Bharat Petroleum",
+"category": "fuel",
+"brand": "Bharat Petroleum",
+"alias": "",
+"lat": 12.96959,
+"lon": 80.14992
+},
+{
+"id": 78,
+"name": "HP",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.96846,
+"lon": 80.14993
+},
+{
+"id": 79,
+"name": "HP",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.96544,
+"lon": 80.14842
+},
+{
+"id": 80,
+"name": "Dr. A. L. Annamalais Ent Care Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94396,
+"lon": 80.13884
+},
+{
+"id": 81,
+"name": "A G Chrompet Health And Maternity Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95044,
+"lon": 80.14383
+},
+{
+"id": 82,
+"name": "R.K. Nursing Home, Kanchipuram",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.9457,
+"lon": 80.14162
+},
+{
+"id": 83,
+"name": "LK Hospitals",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97013,
+"lon": 80.14801
+},
+{
+"id": 84,
+"name": "Devibala Maternity",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97144,
+"lon": 80.13782
+},
+{
+"id": 85,
+"name": "I Care Eye Care Eye Institute",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94366,
+"lon": 80.14378
+},
+{
+"id": 86,
+"name": "B.M. Silver Jubilee Multi Speciality Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96469,
+"lon": 80.15223
+},
+{
+"id": 87,
+"name": "Dr.Kumar'S Ortho Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95126,
+"lon": 80.13845
+},
+{
+"id": 88,
+"name": "Jyothsana Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94612,
+"lon": 80.13992
+},
+{
+"id": 89,
+"name": "Jip Diabetic and Heart Care Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95483,
+"lon": 80.14164
+},
+{
+"id": 90,
+"name": "Arvind Sai Eye Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97314,
+"lon": 80.13713
+},
+{
+"id": 91,
+"name": "M.S.M. Skin and Hair Care Clinic",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95214,
+"lon": 80.14381
+},
+{
+"id": 92,
+"name": "K. H. Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.9512,
+"lon": 80.14755
+},
+{
+"id": 93,
+"name": "Rrase Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95342,
+"lon": 80.14114
+},
+{
+"id": 94,
+"name": "சுபிக்ஷா மருத்துவமனை",
+"category": "hospital",
+"brand": "",
+"alias": "hospital subiksha",
+"lat": 12.9741,
+"lon": 80.13876
+},
+{
+"id": 95,
+"name": "Surya Physiotherapy Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95139,
+"lon": 80.14638
+},
+{
+"id": 96,
+"name": "S.G.S. Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94607,
+"lon": 80.14693
+},
+{
+"id": 97,
+"name": "McRennett",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.96974,
+"lon": 80.15067
+},
+{
+"id": 98,
+"name": "PVR Cinemas Grand Galada",
+"category": "cinema",
+"brand": "PVR Cinemas",
+"alias": "",
+"lat": 12.97856,
+"lon": 80.16167
+},
+{
+"id": 99,
+"name": "Shree Eye & Maternity Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95219,
+"lon": 80.14423
+},
+{
+"id": 100,
+"name": "Government Hospital, Tambaram",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94505,
+"lon": 80.13456
+},
+{
+"id": 101,
+"name": "Agash Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94882,
+"lon": 80.13769
+},
+{
+"id": 102,
+"name": "HP",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.94081,
+"lon": 80.13177
+},
+{
+"id": 103,
+"name": "Nuts 'n' Spices",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.95643,
+"lon": 80.14284
+},
+{
+"id": 104,
+"name": "Anbu Multi Speciality Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.9562,
+"lon": 80.13381
+},
+{
+"id": 105,
+"name": "Swathi Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94976,
+"lon": 80.14263
+},
+{
+"id": 106,
+"name": "Dr. Kengadevi Nambiraj Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94734,
+"lon": 80.14678
+},
+{
+"id": 107,
+"name": "Kavitha Ortho and Multi Speciality Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95027,
+"lon": 80.15133
+},
+{
+"id": 108,
+"name": "Dr. Gomathi Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95511,
+"lon": 80.13194
+},
+{
+"id": 109,
+"name": "Dr. Tamilarasan Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95756,
+"lon": 80.13947
+},
+{
+"id": 110,
+"name": "Ray's Head, Neck Care Centre-ENT and Dental Clinic",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95492,
+"lon": 80.13404
+},
+{
+"id": 111,
+"name": "The Perima Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95868,
+"lon": 80.144
+},
+{
+"id": 112,
+"name": "Dr. Sujatha Accupuncture Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95117,
+"lon": 80.14692
+},
+{
+"id": 113,
+"name": "Sri Santhanakrishna Padmavati Health Care and Research Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94621,
+"lon": 80.13998
+},
+{
+"id": 114,
+"name": "Triveni Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95737,
+"lon": 80.14537
+},
+{
+"id": 115,
+"name": "Sri Venkateshwara Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95406,
+"lon": 80.13398
+},
+{
+"id": 116,
+"name": "Sri Ram Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94991,
+"lon": 80.13498
+},
+{
+"id": 117,
+"name": "Premalatha Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95833,
+"lon": 80.13604
+},
+{
+"id": 118,
+"name": "Kidney Hospital and Diagnostic Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.9525,
+"lon": 80.13789
+},
+{
+"id": 119,
+"name": "TB Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94482,
+"lon": 80.13039
+},
+{
+"id": 120,
+"name": "HCG Cancer Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95754,
+"lon": 80.14314
+},
+{
+"id": 121,
+"name": "Sayee Hospitals",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95219,
+"lon": 80.14321
+},
+{
+"id": 122,
+"name": "Ganga Devi Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94851,
+"lon": 80.14694
+},
+{
+"id": 123,
+"name": "Thanushika Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95031,
+"lon": 80.15132
+},
+{
+"id": 124,
+"name": "Hima Bindhu Maternity Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95059,
+"lon": 80.14466
+},
+{
+"id": 125,
+"name": "Puthur Kattu",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94786,
+"lon": 80.13705
+},
+{
+"id": 126,
+"name": "Minks Homeo Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95472,
+"lon": 80.14476
+},
+{
+"id": 127,
+"name": "KP Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94387,
+"lon": 80.15506
+},
+{
+"id": 128,
+"name": "Kokila Siddha Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96067,
+"lon": 80.1397
+},
+{
+"id": 129,
+"name": "Shyam Child Care Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95215,
+"lon": 80.14433
+},
+{
+"id": 130,
+"name": "Dr. S.K Naturals",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95227,
+"lon": 80.14328
+},
+{
+"id": 131,
+"name": "Ambe Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95195,
+"lon": 80.1451
+},
+{
+"id": 132,
+"name": "Suji Siddha Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.948,
+"lon": 80.13698
+},
+{
+"id": 133,
+"name": "Smriti's Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95183,
+"lon": 80.13809
+},
+{
+"id": 134,
+"name": "Chrompet Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95031,
+"lon": 80.13826
+},
+{
+"id": 135,
+"name": "Thomas Health Care Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95449,
+"lon": 80.14397
+},
+{
+"id": 136,
+"name": "Dr. Vasunsara Devi Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94564,
+"lon": 80.14744
+},
+{
+"id": 137,
+"name": "Care and Cure Physiotherapy Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95044,
+"lon": 80.14581
+},
+{
+"id": 138,
+"name": "Sun Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95372,
+"lon": 80.14325
+},
+{
+"id": 139,
+"name": "KGS Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95183,
+"lon": 80.14547
+},
+{
+"id": 140,
+"name": "Apollo Hospitals",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95206,
+"lon": 80.13728
+},
+{
+"id": 141,
+"name": "C.N. Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94718,
+"lon": 80.14676
+},
+{
+"id": 142,
+"name": "Shailaja Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.9531,
+"lon": 80.14407
+},
+{
+"id": 143,
+"name": "Dhanwantari Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94524,
+"lon": 80.14002
+},
+{
+"id": 144,
+"name": "Dr. Ashok Kumar Children's Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95466,
+"lon": 80.135
+},
+{
+"id": 145,
+"name": "Agasthiar Siddha Herbal Health Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94477,
+"lon": 80.14823
+},
+{
+"id": 146,
+"name": "Shri Heart and Diabetes Care Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95207,
+"lon": 80.14477
+},
+{
+"id": 147,
+"name": "Mahalakshmi Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95135,
+"lon": 80.13819
+},
+{
+"id": 148,
+"name": "Venus Accupoint",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94224,
+"lon": 80.1381
+},
+{
+"id": 149,
+"name": "Saraswathy Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94255,
+"lon": 80.14057
+},
+{
+"id": 150,
+"name": "Al Elaj Accupressure and Health Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95696,
+"lon": 80.14245
+},
+{
+"id": 151,
+"name": "Thyrocare",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94538,
+"lon": 80.13608
+},
+{
+"id": 152,
+"name": "Daisy Hospitals",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95769,
+"lon": 80.1429
+},
+{
+"id": 153,
+"name": "Shri Sarvesh Fertility and Childcare Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.95559,
+"lon": 80.1336
+},
+{
+"id": 154,
+"name": "Gayatri ENT Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94258,
+"lon": 80.14029
+},
+{
+"id": 155,
+"name": "Mother And Child Care Centre",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97336,
+"lon": 80.13874
+},
+{
+"id": 156,
+"name": "Al Shifa Cupping Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.96861,
+"lon": 80.14548
+},
+{
+"id": 157,
+"name": "Chennai Emergency Care Centre",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97128,
+"lon": 80.13233
+},
+{
+"id": 158,
+"name": "JIP Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97199,
+"lon": 80.14075
+},
+{
+"id": 159,
+"name": "Dr. Habeb Child Care Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96681,
+"lon": 80.14478
+},
+{
+"id": 160,
+"name": "Women's Health Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.96998,
+"lon": 80.14641
+},
+{
+"id": 161,
+"name": "Lakshmi Siddha Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97311,
+"lon": 80.13134
+},
+{
+"id": 162,
+"name": "Chennai Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97347,
+"lon": 80.1308
+},
+{
+"id": 163,
+"name": "KS Women Wellness Centre and ENT Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97175,
+"lon": 80.14204
+},
+{
+"id": 164,
+"name": "Nilaa Women's Care Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97852,
+"lon": 80.13648
+},
+{
+"id": 165,
+"name": "Deenan Health Care",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97388,
+"lon": 80.13155
+},
+{
+"id": 166,
+"name": "Divine Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97578,
+"lon": 80.13278
+},
+{
+"id": 167,
+"name": "Dharani Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97305,
+"lon": 80.1373
+},
+{
+"id": 168,
+"name": "Shadithya Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97189,
+"lon": 80.14454
+},
+{
+"id": 169,
+"name": "Bailey Opticals Eye Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97507,
+"lon": 80.13374
+},
+{
+"id": 170,
+"name": "Dr. Padam's Surgicare",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97094,
+"lon": 80.14648
+},
+{
+"id": 171,
+"name": "Dermalaya, Skin & Hair Laser Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97857,
+"lon": 80.13632
+},
+{
+"id": 172,
+"name": "Re Active Physiotherapy Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.9718,
+"lon": 80.13884
+},
+{
+"id": 173,
+"name": "Medforte Health Care",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97005,
+"lon": 80.1499
+},
+{
+"id": 174,
+"name": "KO's Skin and Hair Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97315,
+"lon": 80.13869
+},
+{
+"id": 175,
+"name": "Sneha General Surgical Clinic",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.97101,
+"lon": 80.13389
+},
+{
+"id": 176,
+"name": "Contonment Board General Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97059,
+"lon": 80.14832
+},
+{
+"id": 177,
+"name": "Anakaputhur Arunmathi Arch",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97753,
+"lon": 80.13063
+},
+{
+"id": 178,
+"name": "Pammal Retta Pillayar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97488,
+"lon": 80.13329
+},
+{
+"id": 179,
+"name": "Pammal",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97516,
+"lon": 80.13264
+},
+{
+"id": 180,
+"name": "Pammal CSI church",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97447,
+"lon": 80.13525
+},
+{
+"id": 181,
+"name": "Nadar Sangam Matric Hr Sec School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.97614,
+"lon": 80.13818
+},
+{
+"id": 182,
+"name": "Agastheeswarar Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.948,
+"lon": 80.16185
+},
+{
+"id": 183,
+"name": "Pammal",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97528,
+"lon": 80.13267
+},
+{
+"id": 184,
+"name": "Gerugambakkam High School",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.97823,
+"lon": 80.13047
+},
+{
+"id": 185,
+"name": "Nilgiri's",
+"category": "supermarket",
+"brand": "Nilgiri's",
+"alias": "",
+"lat": 12.96213,
+"lon": 80.15836
+},
+{
+"id": 186,
+"name": "Sugam Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96222,
+"lon": 80.15994
+},
+{
+"id": 187,
+"name": "HP",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.97122,
+"lon": 80.14303
+},
+{
+"id": 188,
+"name": "Union Bank of India",
+"category": "bank",
+"brand": "Union Bank of India",
+"alias": "",
+"lat": 12.97222,
+"lon": 80.13937
+},
+{
+"id": 189,
+"name": "Joy Bakery Sweets",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.97165,
+"lon": 80.14126
+},
+{
+"id": 190,
+"name": "HDFC Bank",
+"category": "bank",
+"brand": "HDFC Bank",
+"alias": "",
+"lat": 12.97182,
+"lon": 80.14165
+},
+{
+"id": 191,
+"name": "HDFC Bank",
+"category": "bank",
+"brand": "HDFC Bank",
+"alias": "",
+"lat": 12.94294,
+"lon": 80.1392
+},
+{
+"id": 192,
+"name": "Hindustan Petroleum",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.95461,
+"lon": 80.16037
+},
+{
+"id": 193,
+"name": "Bharat Petroleum",
+"category": "fuel",
+"brand": "Bharat Petroleum",
+"alias": "",
+"lat": 12.95449,
+"lon": 80.16074
+},
+{
+"id": 194,
+"name": "Go Gas",
+"category": "fuel",
+"brand": "Go Gas",
+"alias": "",
+"lat": 12.95467,
+"lon": 80.15983
+},
+{
+"id": 195,
+"name": "ஸ்ரீ சித்தி விநாயகர் ஆலயம்",
+"category": "temple",
+"brand": "",
+"alias": "vinayagar pillaiyar ganesh temple kovil siddhi",
+"lat": 12.97294,
+"lon": 80.13841
+},
+{
+"id": 196,
+"name": "பாப்புலர் மெடிக்கல்ஸ்",
+"category": "pharmacy",
+"brand": "",
+"alias": "medicals medical popular",
+"lat": 12.97306,
+"lon": 80.13801
+},
+{
+"id": 197,
+"name": "Reliance Smart Point",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.97322,
+"lon": 80.13783
+},
+{
+"id": 198,
+"name": "Pammal Sub Post Office",
+"category": "post_office",
+"brand": "",
+"alias": "",
+"lat": 12.9738,
+"lon": 80.1407
+},
+{
+"id": 199,
+"name": "Apollo Pharmacy",
+"category": "pharmacy",
+"brand": "Apollo Pharmacy",
+"alias": "",
+"lat": 12.97029,
+"lon": 80.14697
+},
+{
+"id": 200,
+"name": "ஸ்ரீ மங்கள கணபதி ஆலயம்",
+"category": "temple",
+"brand": "",
+"alias": "ganapathi vinayagar pillaiyar temple kovil mangala",
+"lat": 12.97,
+"lon": 80.14799
+},
+{
+"id": 201,
+"name": "CSB Bank",
+"category": "bank",
+"brand": "CSB Bank",
+"alias": "",
+"lat": 12.96996,
+"lon": 80.14775
+},
+{
+"id": 202,
+"name": "ஸ்ரீ தேவி ரேணுகா அம்மன் ஆலயம்",
+"category": "temple",
+"brand": "",
+"alias": "amman temple kovil renuka",
+"lat": 12.97006,
+"lon": 80.14647
+},
+{
+"id": 203,
+"name": "",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.98068,
+"lon": 80.16434
+},
+{
+"id": 204,
+"name": "",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.9806,
+"lon": 80.16431
+},
+{
+"id": 205,
+"name": "",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94501,
+"lon": 80.14297
+},
+{
+"id": 206,
+"name": "Hangar 1",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.95017,
+"lon": 80.1408
+},
+{
+"id": 207,
+"name": "Hangar 2",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94933,
+"lon": 80.14022
+},
+{
+"id": 208,
+"name": "Madras Insitute of Technology - MIT Chromepet",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94888,
+"lon": 80.14075
+},
+{
+"id": 209,
+"name": "Government Hospital of Thoracic Medicine",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94189,
+"lon": 80.12938
+},
+{
+"id": 210,
+"name": "DCOE Office",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94902,
+"lon": 80.13973
+},
+{
+"id": 211,
+"name": "Lecture Hall Complex",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.9483,
+"lon": 80.13963
+},
+{
+"id": 212,
+"name": "Rubber and Plastics Technology",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94744,
+"lon": 80.14021
+},
+{
+"id": 213,
+"name": "Department of Information Technology",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.948,
+"lon": 80.14008
+},
+{
+"id": 214,
+"name": "Department of Electonics Engineering - Old  Block",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94824,
+"lon": 80.14024
+},
+{
+"id": 215,
+"name": "Instrumentation Engineering Block-1",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94736,
+"lon": 80.13961
+},
+{
+"id": 216,
+"name": "Admin Block & Dean Office",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94801,
+"lon": 80.13937
+},
+{
+"id": 217,
+"name": "Instrumentation Engineering Block-2",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94755,
+"lon": 80.13927
+},
+{
+"id": 218,
+"name": "Central Workshop",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.9497,
+"lon": 80.14061
+},
+{
+"id": 219,
+"name": "",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94653,
+"lon": 80.13789
+},
+{
+"id": 220,
+"name": "ayyasami school",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94329,
+"lon": 80.14104
+},
+{
+"id": 221,
+"name": "NSN school",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.94269,
+"lon": 80.14169
+},
+{
+"id": 222,
+"name": "Rajam Lecture Hall Complex",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94856,
+"lon": 80.13966
+},
+{
+"id": 223,
+"name": "Parvathy Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94608,
+"lon": 80.13675
+},
+{
+"id": 224,
+"name": "Chennai Krishna Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94637,
+"lon": 80.13698
+},
+{
+"id": 225,
+"name": "Hindustan Petroleum",
+"category": "fuel",
+"brand": "Hindustan Petroleum",
+"alias": "",
+"lat": 12.94348,
+"lon": 80.13872
+},
+{
+"id": 226,
+"name": "Sooriamman Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.97204,
+"lon": 80.13251
+},
+{
+"id": 227,
+"name": "Chromepet Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.95158,
+"lon": 80.14008
+},
+{
+"id": 228,
+"name": "Pallavaram Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.9693,
+"lon": 80.15025
+},
+{
+"id": 229,
+"name": "Chromepet Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.95135,
+"lon": 80.14057
+},
+{
+"id": 230,
+"name": "Sree Balaji Medical College And Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95491,
+"lon": 80.13817
+},
+{
+"id": 231,
+"name": "",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.95831,
+"lon": 80.14392
+},
+{
+"id": 232,
+"name": "Sugam Hospitals",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96179,
+"lon": 80.1467
+},
+{
+"id": 233,
+"name": "Janatha Theatre",
+"category": "cinema",
+"brand": "",
+"alias": "",
+"lat": 12.96978,
+"lon": 80.14936
+},
+{
+"id": 234,
+"name": "City Union Bank",
+"category": "bank",
+"brand": "City Union Bank",
+"alias": "",
+"lat": 12.94201,
+"lon": 80.14211
+},
+{
+"id": 235,
+"name": "Shree Aanandha Jothi Vinayagar Srinivasa Perumal Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94013,
+"lon": 80.13838
+},
+{
+"id": 236,
+"name": "Vaikunda Parameshwari Amman Kovil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.9417,
+"lon": 80.14264
+},
+{
+"id": 237,
+"name": "ICICI Bank",
+"category": "bank",
+"brand": "ICICI Bank",
+"alias": "",
+"lat": 12.94139,
+"lon": 80.1452
+},
+{
+"id": 238,
+"name": "Spencers Daily",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.94219,
+"lon": 80.1425
+},
+{
+"id": 239,
+"name": "",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.94203,
+"lon": 80.14293
+},
+{
+"id": 240,
+"name": "Radha Nagar PO",
+"category": "post_office",
+"brand": "",
+"alias": "",
+"lat": 12.95215,
+"lon": 80.14382
+},
+{
+"id": 241,
+"name": "Shiva Vishnu Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.97035,
+"lon": 80.13024
+},
+{
+"id": 242,
+"name": "Indian Oil",
+"category": "fuel",
+"brand": "Indian Oil",
+"alias": "",
+"lat": 12.97234,
+"lon": 80.13983
+},
+{
+"id": 243,
+"name": "Equitas Small Finance Bank",
+"category": "bank",
+"brand": "Equitas Small Finance Bank",
+"alias": "",
+"lat": 12.94074,
+"lon": 80.14798
+},
+{
+"id": 244,
+"name": "State Bank of India",
+"category": "bank",
+"brand": "State Bank of India",
+"alias": "",
+"lat": 12.94096,
+"lon": 80.14843
+},
+{
+"id": 245,
+"name": "Nuts and Spices",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.95644,
+"lon": 80.14285
+},
+{
+"id": 246,
+"name": "Shell",
+"category": "fuel",
+"brand": "Shell",
+"alias": "",
+"lat": 12.95499,
+"lon": 80.14293
+},
+{
+"id": 247,
+"name": "Sri Ambika Supermarket",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.95124,
+"lon": 80.13894
+},
+{
+"id": 248,
+"name": "Pallavaram Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.96891,
+"lon": 80.14962
+},
+{
+"id": 249,
+"name": "Saravana Stores",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.95578,
+"lon": 80.14341
+},
+{
+"id": 250,
+"name": "Srimathi Sundaravalli Memorial School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.95655,
+"lon": 80.13359
+},
+{
+"id": 251,
+"name": "",
+"category": "cinema",
+"brand": "",
+"alias": "",
+"lat": 12.95471,
+"lon": 80.14169
+},
+{
+"id": 252,
+"name": "St. Francis Church",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.97237,
+"lon": 80.14673
+},
+{
+"id": 253,
+"name": "St. Sebastian Matriculation Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.97273,
+"lon": 80.14654
+},
+{
+"id": 254,
+"name": "St. Theresa Girls' Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.9719,
+"lon": 80.14533
+},
+{
+"id": 255,
+"name": "MIT Chromepet - Annexure",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94198,
+"lon": 80.13592
+},
+{
+"id": 256,
+"name": "Instrumentation Engineering - New Block",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94765,
+"lon": 80.13906
+},
+{
+"id": 257,
+"name": "Department of Electonics Engineering - New Block",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94846,
+"lon": 80.14039
+},
+{
+"id": 258,
+"name": "Hanumar Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.9438,
+"lon": 80.14336
+},
+{
+"id": 259,
+"name": "Sri Chaitanya School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.95941,
+"lon": 80.14567
+},
+{
+"id": 260,
+"name": "Santhosh SuperMarket",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.9595,
+"lon": 80.14428
+},
+{
+"id": 261,
+"name": "St. Stephen's English Church",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.9775,
+"lon": 80.15133
+},
+{
+"id": 262,
+"name": "St. Stephen's Tamil Church",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.9728,
+"lon": 80.15314
+},
+{
+"id": 263,
+"name": "Tagore College of Arts and Science",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.95536,
+"lon": 80.13601
+},
+{
+"id": 264,
+"name": "SDNB Vaishnav College For Women",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.95624,
+"lon": 80.14562
+},
+{
+"id": 265,
+"name": "",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.96366,
+"lon": 80.1446
+},
+{
+"id": 266,
+"name": "St. Alphonsa Syro-Malabar Catholic Church",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.98095,
+"lon": 80.13893
+},
+{
+"id": 267,
+"name": "",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94147,
+"lon": 80.13033
+},
+{
+"id": 268,
+"name": "டி-3 பல்லாவரம் காவல் நிலையம்",
+"category": "police",
+"brand": "",
+"alias": "police station pallavaram",
+"lat": 12.97157,
+"lon": 80.14857
+},
+{
+"id": 269,
+"name": "ஸ்ரீ சுந்தர மூர்த்தி விநாயகர் ஆலயம்",
+"category": "temple",
+"brand": "",
+"alias": "vinayagar pillaiyar ganesh temple kovil sundara",
+"lat": 12.97122,
+"lon": 80.14643
+},
+{
+"id": 270,
+"name": "Grand Palace",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.94776,
+"lon": 80.13786,
+"source": "osm-named"
+},
+{
+"id": 271,
+"name": "Varadaraja Cinemas",
+"category": "cinema",
+"brand": "",
+"alias": "",
+"lat": 12.93776,
+"lon": 80.13906,
+"source": "osm-named"
+},
+{
+"id": 272,
+"name": "Kali Temple",
+"category": "temple",
+"brand": "",
+"alias": "kali koyil",
+"lat": 12.94478,
+"lon": 80.12643,
+"source": "osm-named"
+},
+{
+"id": 273,
+"name": "AU-KBC Research Centre",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.94798,
+"lon": 80.14109,
+"source": "osm-named"
+},
+{
+"id": 274,
+"name": "Ayyanar Supermarket",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.94522,
+"lon": 80.13817,
+"source": "osm-named"
+},
+{
+"id": 275,
+"name": "Karur Vysya Bank",
+"category": "bank",
+"brand": "Karur Vysya Bank",
+"alias": "",
+"lat": 12.9428,
+"lon": 80.14011,
+"source": "osm-named"
+},
+{
+"id": 276,
+"name": "Ganesh Mess",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94572,
+"lon": 80.13822,
+"source": "osm-named"
+},
+{
+"id": 277,
+"name": "Sreedevi Pharmacy",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.94635,
+"lon": 80.13847,
+"source": "osm-named"
+},
+{
+"id": 278,
+"name": "TASMAC",
+"category": "shop",
+"brand": "TASMAC",
+"alias": "",
+"lat": 12.94533,
+"lon": 80.13605,
+"source": "osm-named"
+},
+{
+"id": 279,
+"name": "State Bank of India",
+"category": "bank",
+"brand": "State Bank of India",
+"alias": "",
+"lat": 12.9458,
+"lon": 80.13822,
+"source": "osm-named"
+},
+{
+"id": 280,
+"name": "Hot Chips",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.9428,
+"lon": 80.13365,
+"source": "osm-named"
+},
+{
+"id": 281,
+"name": "Univercell",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.94293,
+"lon": 80.13377,
+"source": "osm-named"
+},
+{
+"id": 282,
+"name": "Jain Mobiles",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.94301,
+"lon": 80.13386,
+"source": "osm-named"
+},
+{
+"id": 283,
+"name": "Balaji Scan",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.94317,
+"lon": 80.13398,
+"source": "osm-named"
+},
+{
+"id": 284,
+"name": "Chrome Cars",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.947,
+"lon": 80.13743,
+"source": "osm-named"
+},
+{
+"id": 285,
+"name": "TASMAC",
+"category": "shop",
+"brand": "TASMAC",
+"alias": "",
+"lat": 12.94851,
+"lon": 80.1384,
+"source": "osm-named"
+},
+{
+"id": 286,
+"name": "VSP Ceramic",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.94892,
+"lon": 80.13861,
+"source": "osm-named"
+},
+{
+"id": 287,
+"name": "Vasantha Bhavan",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94943,
+"lon": 80.13909,
+"source": "osm-named"
+},
+{
+"id": 288,
+"name": "RK Bakery",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.95167,
+"lon": 80.1417,
+"source": "osm-named"
+},
+{
+"id": 289,
+"name": "Manikandan Hotel",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95165,
+"lon": 80.14181,
+"source": "osm-named"
+},
+{
+"id": 290,
+"name": "Rolex Bakery",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.95144,
+"lon": 80.14278,
+"source": "osm-named"
+},
+{
+"id": 291,
+"name": "Emerald Court",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.94002,
+"lon": 80.13101,
+"source": "osm-named"
+},
+{
+"id": 292,
+"name": "Aathangudi",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94018,
+"lon": 80.13109,
+"source": "osm-named"
+},
+{
+"id": 293,
+"name": "Hotel Senthil",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94243,
+"lon": 80.13327,
+"source": "osm-named"
+},
+{
+"id": 294,
+"name": "Canara Bank",
+"category": "bank",
+"brand": "Canara Bank",
+"alias": "",
+"lat": 12.95189,
+"lon": 80.14084,
+"source": "osm-named"
+},
+{
+"id": 295,
+"name": "Sarada Matriculation School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.96743,
+"lon": 80.12816,
+"source": "osm-named"
+},
+{
+"id": 296,
+"name": "Meenakshi Krishnan Polytechnic College",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.96562,
+"lon": 80.12751,
+"source": "osm-named"
+},
+{
+"id": 297,
+"name": "Sankara Eye Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.96506,
+"lon": 80.12821,
+"source": "osm-named"
+},
+{
+"id": 298,
+"name": "Pillayar Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.97122,
+"lon": 80.12861,
+"source": "osm-named"
+},
+{
+"id": 299,
+"name": "Ammaniammal School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.96606,
+"lon": 80.12632,
+"source": "osm-named"
+},
+{
+"id": 300,
+"name": "SatSang Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.96987,
+"lon": 80.12589,
+"source": "osm-named"
+},
+{
+"id": 301,
+"name": "S6 Shankar Nagar Police Station",
+"category": "police",
+"brand": "",
+"alias": "",
+"lat": 12.96928,
+"lon": 80.1258,
+"source": "osm-named"
+},
+{
+"id": 302,
+"name": "Corporation Bank",
+"category": "bank",
+"brand": "Corporation Bank",
+"alias": "",
+"lat": 12.93673,
+"lon": 80.1301,
+"source": "osm-named"
+},
+{
+"id": 303,
+"name": "B.P. Jain Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.97306,
+"lon": 80.13397,
+"source": "osm-named"
+},
+{
+"id": 304,
+"name": "Shell",
+"category": "fuel",
+"brand": "Shell",
+"alias": "",
+"lat": 12.95248,
+"lon": 80.17023,
+"source": "osm-named"
+},
+{
+"id": 305,
+"name": "Pizza Hut",
+"category": "restaurant",
+"brand": "Pizza Hut",
+"alias": "",
+"lat": 12.95807,
+"lon": 80.1445,
+"source": "osm-named"
+},
+{
+"id": 306,
+"name": "Sri Balaji Bhavan",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95777,
+"lon": 80.14434,
+"source": "osm-named"
+},
+{
+"id": 307,
+"name": "Adyar Anand Bhavan",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.9575,
+"lon": 80.14351,
+"source": "osm-named"
+},
+{
+"id": 308,
+"name": "Axis Bank",
+"category": "bank",
+"brand": "Axis Bank",
+"alias": "",
+"lat": 12.94222,
+"lon": 80.1422,
+"source": "osm-named"
+},
+{
+"id": 309,
+"name": "Maruti Suzuki Arena Chromepet",
+"category": "shop",
+"brand": "Maruti Suzuki",
+"alias": "",
+"lat": 12.95546,
+"lon": 80.14308,
+"source": "osm-named"
+},
+{
+"id": 310,
+"name": "Welcome Stores",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97218,
+"lon": 80.14031,
+"source": "osm-named"
+},
+{
+"id": 311,
+"name": "CSC Computer Education",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97228,
+"lon": 80.14013,
+"source": "osm-named"
+},
+{
+"id": 312,
+"name": "Gokul Digital Studio",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97267,
+"lon": 80.13851,
+"source": "osm-named"
+},
+{
+"id": 313,
+"name": "Mars Kitchen",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.9707,
+"lon": 80.1445,
+"source": "osm-named"
+},
+{
+"id": 314,
+"name": "Marrybrown",
+"category": "restaurant",
+"brand": "Marrybrown",
+"alias": "",
+"lat": 12.97211,
+"lon": 80.13968,
+"source": "osm-named"
+},
+{
+"id": 315,
+"name": "Domino's",
+"category": "restaurant",
+"brand": "Domino's",
+"alias": "",
+"lat": 12.97154,
+"lon": 80.14192,
+"source": "osm-named"
+},
+{
+"id": 316,
+"name": "Green Trends",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97189,
+"lon": 80.14137,
+"source": "osm-named"
+},
+{
+"id": 317,
+"name": "Naturals",
+"category": "shop",
+"brand": "Naturals",
+"alias": "",
+"lat": 12.97148,
+"lon": 80.14216,
+"source": "osm-named"
+},
+{
+"id": 318,
+"name": "The Chennai Mobiles",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97023,
+"lon": 80.147,
+"source": "osm-named"
+},
+{
+"id": 319,
+"name": "Mars Marriage Hall",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.97057,
+"lon": 80.14467,
+"source": "osm-named"
+},
+{
+"id": 320,
+"name": "Ya Muhaiyadeen Biryani Centre",
+"category": "restaurant",
+"brand": "",
+"alias": "ya muhaiyyathin piriyani sendar",
+"lat": 12.97083,
+"lon": 80.14716,
+"source": "osm-named"
+},
+{
+"id": 321,
+"name": "State Bank of India",
+"category": "bank",
+"brand": "State Bank of India",
+"alias": "",
+"lat": 12.97166,
+"lon": 80.14222,
+"source": "osm-named"
+},
+{
+"id": 322,
+"name": "Subbaraya Nagar",
+"category": "bus_stop",
+"brand": "",
+"alias": "",
+"lat": 12.95752,
+"lon": 80.12533,
+"source": "osm-named"
+},
+{
+"id": 323,
+"name": "Bava Medicals",
+"category": "pharmacy",
+"brand": "",
+"alias": "pava medikkals",
+"lat": 12.96818,
+"lon": 80.14874,
+"source": "osm-named"
+},
+{
+"id": 324,
+"name": "Aavin Corner",
+"category": "shop",
+"brand": "Aavin",
+"alias": "",
+"lat": 12.96866,
+"lon": 80.14841,
+"source": "osm-named"
+},
+{
+"id": 325,
+"name": "Sri Anandhas Sweets and Snacks",
+"category": "bakery",
+"brand": "",
+"alias": "sri ananthas svids & snags",
+"lat": 12.97004,
+"lon": 80.146,
+"source": "osm-named"
+},
+{
+"id": 326,
+"name": "Sangeetha Mobiles",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.97044,
+"lon": 80.1471,
+"source": "osm-named"
+},
+{
+"id": 327,
+"name": "Jayaram Sweets",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.95142,
+"lon": 80.14228,
+"source": "osm-named"
+},
+{
+"id": 328,
+"name": "Sri Sankara Vidyalaya Matriculation School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.97157,
+"lon": 80.12655,
+"source": "osm-named"
+},
+{
+"id": 329,
+"name": "Agatheeswarar Temple Pozhichalur",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.98718,
+"lon": 80.14241,
+"source": "osm-named"
+},
+{
+"id": 330,
+"name": "Fazari Multi Cuisine Restaurant",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.97031,
+"lon": 80.14578,
+"source": "osm-named"
+},
+{
+"id": 331,
+"name": "Tirusulam",
+"category": "railway_station",
+"brand": "",
+"alias": "thirusulam",
+"lat": 12.98046,
+"lon": 80.16579,
+"source": "osm-named"
+},
+{
+"id": 332,
+"name": "Zion Matriculation Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.93606,
+"lon": 80.16091,
+"source": "osm-named"
+},
+{
+"id": 333,
+"name": "Axis Bank",
+"category": "bank",
+"brand": "Axis Bank",
+"alias": "",
+"lat": 12.93924,
+"lon": 80.15363,
+"source": "osm-named"
+},
+{
+"id": 334,
+"name": "Canara Bank",
+"category": "bank",
+"brand": "Canara Bank",
+"alias": "",
+"lat": 12.9399,
+"lon": 80.15065,
+"source": "osm-named"
+},
+{
+"id": 335,
+"name": "Apollo Pharmacy",
+"category": "pharmacy",
+"brand": "Apollo Pharmacy",
+"alias": "",
+"lat": 12.93727,
+"lon": 80.15659,
+"source": "osm-named"
+},
+{
+"id": 336,
+"name": "Tamilnad Mercantile Bank",
+"category": "bank",
+"brand": "Tamilnad Mercantile Bank",
+"alias": "",
+"lat": 12.93959,
+"lon": 80.15138,
+"source": "osm-named"
+},
+{
+"id": 337,
+"name": "Karur Vysya Bank",
+"category": "bank",
+"brand": "Karur Vysya Bank",
+"alias": "",
+"lat": 12.94027,
+"lon": 80.15064,
+"source": "osm-named"
+},
+{
+"id": 338,
+"name": "Indian Overseas Bank",
+"category": "bank",
+"brand": "Indian Overseas Bank",
+"alias": "",
+"lat": 12.98071,
+"lon": 80.16397,
+"source": "osm-named"
+},
+{
+"id": 339,
+"name": "Tambaram Sanatorium",
+"category": "railway_station",
+"brand": "",
+"alias": "thambaram sanadoriyam",
+"lat": 12.93696,
+"lon": 80.1307,
+"source": "osm-named"
+},
+{
+"id": 340,
+"name": "Ramraj Cotton",
+"category": "textile",
+"brand": "Ramraj Cotton",
+"alias": "",
+"lat": 12.98406,
+"lon": 80.16668,
+"source": "osm-named"
+},
+{
+"id": 341,
+"name": "Anjappar Chettinad Restaurant",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95369,
+"lon": 80.14209,
+"source": "osm-named"
+},
+{
+"id": 342,
+"name": "Hotel KEK Grand Park",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.96941,
+"lon": 80.14638,
+"source": "osm-named"
+},
+{
+"id": 343,
+"name": "Indian Bank",
+"category": "bank",
+"brand": "Indian Bank",
+"alias": "",
+"lat": 12.96699,
+"lon": 80.14909,
+"source": "osm-named"
+},
+{
+"id": 344,
+"name": "Canara Bank",
+"category": "bank",
+"brand": "Canara Bank",
+"alias": "",
+"lat": 12.96694,
+"lon": 80.14907,
+"source": "osm-named"
+},
+{
+"id": 345,
+"name": "Bata",
+"category": "shop",
+"brand": "Bata",
+"alias": "",
+"lat": 12.96589,
+"lon": 80.14858,
+"source": "osm-named"
+},
+{
+"id": 346,
+"name": "Jain's Suzuki",
+"category": "shop",
+"brand": "Suzuki",
+"alias": "",
+"lat": 12.96359,
+"lon": 80.14732,
+"source": "osm-named"
+},
+{
+"id": 347,
+"name": "Penguin Xerox",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.95407,
+"lon": 80.14225,
+"source": "osm-named"
+},
+{
+"id": 348,
+"name": "Karur Vysya Bank",
+"category": "bank",
+"brand": "Karur Vysya Bank",
+"alias": "",
+"lat": 12.95409,
+"lon": 80.14223,
+"source": "osm-named"
+},
+{
+"id": 349,
+"name": "Pazhamudir Nilayam",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.95406,
+"lon": 80.14221,
+"source": "osm-named"
+},
+{
+"id": 350,
+"name": "KFC",
+"category": "restaurant",
+"brand": "KFC",
+"alias": "",
+"lat": 12.94331,
+"lon": 80.13426,
+"source": "osm-named"
+},
+{
+"id": 351,
+"name": "Europa",
+"category": "textile",
+"brand": "",
+"alias": "",
+"lat": 12.94996,
+"lon": 80.13937,
+"source": "osm-named"
+},
+{
+"id": 352,
+"name": "Bata",
+"category": "shop",
+"brand": "Bata",
+"alias": "",
+"lat": 12.94994,
+"lon": 80.13936,
+"source": "osm-named"
+},
+{
+"id": 353,
+"name": "Lenskart",
+"category": "shop",
+"brand": "Lenskart",
+"alias": "",
+"lat": 12.95014,
+"lon": 80.13954,
+"source": "osm-named"
+},
+{
+"id": 354,
+"name": "Levi's",
+"category": "textile",
+"brand": "Levi's",
+"alias": "",
+"lat": 12.95016,
+"lon": 80.13956,
+"source": "osm-named"
+},
+{
+"id": 355,
+"name": "Jockey",
+"category": "textile",
+"brand": "Jockey",
+"alias": "",
+"lat": 12.95026,
+"lon": 80.13963,
+"source": "osm-named"
+},
+{
+"id": 356,
+"name": "Biba",
+"category": "textile",
+"brand": "Biba",
+"alias": "",
+"lat": 12.95053,
+"lon": 80.13984,
+"source": "osm-named"
+},
+{
+"id": 357,
+"name": "Manyavar",
+"category": "textile",
+"brand": "Manyavar",
+"alias": "",
+"lat": 12.95056,
+"lon": 80.13986,
+"source": "osm-named"
+},
+{
+"id": 358,
+"name": "Naturals",
+"category": "shop",
+"brand": "Naturals",
+"alias": "",
+"lat": 12.95415,
+"lon": 80.14228,
+"source": "osm-named"
+},
+{
+"id": 359,
+"name": "Loiee",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95417,
+"lon": 80.14227,
+"source": "osm-named"
+},
+{
+"id": 360,
+"name": "R.K. Nursing Home",
+"category": "clinic",
+"brand": "",
+"alias": "",
+"lat": 12.9457,
+"lon": 80.14162,
+"source": "osm-named"
+},
+{
+"id": 361,
+"name": "I Care Eye Institute",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.94366,
+"lon": 80.14378,
+"source": "osm-named"
+},
+{
+"id": 362,
+"name": "Subiksha Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "supigsha maruthuvamanai",
+"lat": 12.9741,
+"lon": 80.13876,
+"source": "osm-named"
+},
+{
+"id": 363,
+"name": "Indian Coffee House",
+"category": "restaurant",
+"brand": "Indian Coffee House",
+"alias": "",
+"lat": 12.93774,
+"lon": 80.1344,
+"source": "osm-named"
+},
+{
+"id": 364,
+"name": "Tambaram Sanatorium Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "thambaram sanadoriyam perunthu nilaiyam",
+"lat": 12.93719,
+"lon": 80.12728,
+"source": "osm-named"
+},
+{
+"id": 365,
+"name": "Thalappakatti",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95469,
+"lon": 80.1427,
+"source": "osm-named"
+},
+{
+"id": 366,
+"name": "Shree Eye and Maternity Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95219,
+"lon": 80.14423,
+"source": "osm-named"
+},
+{
+"id": 367,
+"name": "Amber Biriyani",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93614,
+"lon": 80.12765,
+"source": "osm-named"
+},
+{
+"id": 368,
+"name": "Daalchini",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95636,
+"lon": 80.1436,
+"source": "osm-named"
+},
+{
+"id": 369,
+"name": "Faruzzi Multi Cuisine Restaurant",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95814,
+"lon": 80.14341,
+"source": "osm-named"
+},
+{
+"id": 370,
+"name": "Yaa Mohaideen",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.96454,
+"lon": 80.1474,
+"source": "osm-named"
+},
+{
+"id": 371,
+"name": "Manimegalai Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.93707,
+"lon": 80.13945,
+"source": "osm-named"
+},
+{
+"id": 372,
+"name": "Avinash Ortho Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.93838,
+"lon": 80.17254,
+"source": "osm-named"
+},
+{
+"id": 373,
+"name": "Nalli",
+"category": "textile",
+"brand": "Nalli",
+"alias": "",
+"lat": 12.94908,
+"lon": 80.13883,
+"source": "osm-named"
+},
+{
+"id": 374,
+"name": "Absolute Barbecues",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94445,
+"lon": 80.13545,
+"source": "osm-named"
+},
+{
+"id": 375,
+"name": "Anakaputhur Bus Stand",
+"category": "bus_station",
+"brand": "",
+"alias": "",
+"lat": 12.98525,
+"lon": 80.12308,
+"source": "osm-named"
+},
+{
+"id": 376,
+"name": "Thangam and Co",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.95055,
+"lon": 80.14526,
+"source": "osm-named"
+},
+{
+"id": 377,
+"name": "Nadar Sangam Matric Higher Secondary School",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.97614,
+"lon": 80.13818,
+"source": "osm-named"
+},
+{
+"id": 378,
+"name": "PVR Aerohub",
+"category": "cinema",
+"brand": "PVR Cinemas",
+"alias": "",
+"lat": 12.98176,
+"lon": 80.16563,
+"source": "osm-named"
+},
+{
+"id": 379,
+"name": "L Rapha Life Care Hospital",
+"category": "hospital",
+"brand": "",
+"alias": "",
+"lat": 12.95804,
+"lon": 80.128,
+"source": "osm-named"
+},
+{
+"id": 380,
+"name": "Sleep Company",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.95662,
+"lon": 80.14367,
+"source": "osm-named"
+},
+{
+"id": 381,
+"name": "Chai Kings",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.95658,
+"lon": 80.14368,
+"source": "osm-named"
+},
+{
+"id": 382,
+"name": "Magizh Mahal Thirumana Mandapam",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.95815,
+"lon": 80.14224,
+"source": "osm-named"
+},
+{
+"id": 383,
+"name": "Sri Gangaiamman Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.93684,
+"lon": 80.1431,
+"source": "osm-named"
+},
+{
+"id": 384,
+"name": "Sri Devi Muthalamman Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.93611,
+"lon": 80.14305,
+"source": "osm-named"
+},
+{
+"id": 385,
+"name": "Pothys Swarna Mahal",
+"category": "jewellery",
+"brand": "Pothys",
+"alias": "pothis svarna mahal",
+"lat": 12.95716,
+"lon": 80.1428,
+"source": "osm-named"
+},
+{
+"id": 386,
+"name": "Pothys Furniture",
+"category": "shop",
+"brand": "Pothys",
+"alias": "",
+"lat": 12.95745,
+"lon": 80.14247,
+"source": "osm-named"
+},
+{
+"id": 387,
+"name": "Saravana Stores Furniture",
+"category": "shop",
+"brand": "Saravana Stores",
+"alias": "",
+"lat": 12.95783,
+"lon": 80.14182,
+"source": "osm-named"
+},
+{
+"id": 388,
+"name": "The Chennai Silks",
+"category": "textile",
+"brand": "The Chennai Silks",
+"alias": "",
+"lat": 12.95921,
+"lon": 80.14416,
+"source": "osm-named"
+},
+{
+"id": 389,
+"name": "Skechers",
+"category": "shop",
+"brand": "Skechers",
+"alias": "",
+"lat": 12.94986,
+"lon": 80.13932,
+"source": "osm-named"
+},
+{
+"id": 390,
+"name": "Krishnan Kovil",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.93836,
+"lon": 80.13449,
+"source": "osm-named"
+},
+{
+"id": 391,
+"name": "Chitlapakkam Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.93719,
+"lon": 80.13657,
+"source": "osm-named"
+},
+{
+"id": 392,
+"name": "Bawaa Medical",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.97476,
+"lon": 80.13433,
+"source": "osm-named"
+},
+{
+"id": 393,
+"name": "Treebo Golden Swan",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.97821,
+"lon": 80.13694,
+"source": "osm-named"
+},
+{
+"id": 394,
+"name": "MedPlus",
+"category": "pharmacy",
+"brand": "MedPlus",
+"alias": "",
+"lat": 12.93762,
+"lon": 80.13503,
+"source": "osm-named"
+},
+{
+"id": 395,
+"name": "Sri Sai Foods",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93681,
+"lon": 80.13941,
+"source": "osm-named"
+},
+{
+"id": 396,
+"name": "Canara Bank",
+"category": "bank",
+"brand": "Canara Bank",
+"alias": "",
+"lat": 12.93606,
+"lon": 80.13841,
+"source": "osm-named"
+},
+{
+"id": 397,
+"name": "Annai Medicals",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.93613,
+"lon": 80.1384,
+"source": "osm-named"
+},
+{
+"id": 398,
+"name": "Malabar Hot Chips",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94549,
+"lon": 80.14569,
+"source": "osm-named"
+},
+{
+"id": 399,
+"name": "Gajaa Medicals",
+"category": "pharmacy",
+"brand": "",
+"alias": "",
+"lat": 12.93799,
+"lon": 80.13296,
+"source": "osm-named"
+},
+{
+"id": 400,
+"name": "Vetri Food Court",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93648,
+"lon": 80.13879,
+"source": "osm-named"
+},
+{
+"id": 401,
+"name": "Chitlapakkam Sub Post Office",
+"category": "post_office",
+"brand": "",
+"alias": "sidlapakkam thunai anjalagam",
+"lat": 12.93683,
+"lon": 80.1402,
+"source": "osm-named"
+},
+{
+"id": 402,
+"name": "Bank of Maharashtra",
+"category": "bank",
+"brand": "Bank of Maharashtra",
+"alias": "",
+"lat": 12.93683,
+"lon": 80.1403,
+"source": "osm-named"
+},
+{
+"id": 403,
+"name": "Thirunelveli Halwa Stall",
+"category": "bakery",
+"brand": "",
+"alias": "",
+"lat": 12.93637,
+"lon": 80.13105,
+"source": "osm-named"
+},
+{
+"id": 404,
+"name": "Sri Vidhur Hall",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.95473,
+"lon": 80.16067,
+"source": "osm-named"
+},
+{
+"id": 405,
+"name": "MRV Stores",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.93872,
+"lon": 80.13319,
+"source": "osm-named"
+},
+{
+"id": 406,
+"name": "Apollo Pharmacy",
+"category": "pharmacy",
+"brand": "Apollo Pharmacy",
+"alias": "",
+"lat": 12.93684,
+"lon": 80.13994,
+"source": "osm-named"
+},
+{
+"id": 407,
+"name": "Mr and Mrs Restaurant",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95428,
+"lon": 80.16142,
+"source": "osm-named"
+},
+{
+"id": 408,
+"name": "Sri Devi Eri Kaththa Ellaiyamman Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "sri thevi erigatha ellaiyamman alayam",
+"lat": 12.93566,
+"lon": 80.13057,
+"source": "osm-named"
+},
+{
+"id": 409,
+"name": "Avenue Mart",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.93801,
+"lon": 80.13261,
+"source": "osm-named"
+},
+{
+"id": 410,
+"name": "Rayar Mess",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93776,
+"lon": 80.13433,
+"source": "osm-named"
+},
+{
+"id": 411,
+"name": "Vetri Mobiles",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.93685,
+"lon": 80.13926,
+"source": "osm-named"
+},
+{
+"id": 412,
+"name": "Krishna Snacks",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93754,
+"lon": 80.1389,
+"source": "osm-named"
+},
+{
+"id": 413,
+"name": "Althaf Food Court",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93744,
+"lon": 80.13892,
+"source": "osm-named"
+},
+{
+"id": 414,
+"name": "California Burrito",
+"category": "restaurant",
+"brand": "California Burrito",
+"alias": "",
+"lat": 12.94934,
+"lon": 80.13898,
+"source": "osm-named"
+},
+{
+"id": 415,
+"name": "Mahindra Showroom",
+"category": "shop",
+"brand": "Mahindra & Mahindra",
+"alias": "",
+"lat": 12.9493,
+"lon": 80.13894,
+"source": "osm-named"
+},
+{
+"id": 416,
+"name": "Barbeque Nation",
+"category": "restaurant",
+"brand": "Barbeque Nation",
+"alias": "",
+"lat": 12.94013,
+"lon": 80.13097,
+"source": "osm-named"
+},
+{
+"id": 417,
+"name": "Sri Balaji Mess",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.93724,
+"lon": 80.13197,
+"source": "osm-named"
+},
+{
+"id": 418,
+"name": "Jain Electricals",
+"category": "shop",
+"brand": "",
+"alias": "jeyin elegdrikkals",
+"lat": 12.97257,
+"lon": 80.13916,
+"source": "osm-named"
+},
+{
+"id": 419,
+"name": "Asoka Oil Mills",
+"category": "shop",
+"brand": "",
+"alias": "asoga ayil mils",
+"lat": 12.97269,
+"lon": 80.13847,
+"source": "osm-named"
+},
+{
+"id": 420,
+"name": "Sri Siddhi Vinayagar Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "sri sithi vinayagar alayam",
+"lat": 12.97294,
+"lon": 80.13841,
+"source": "osm-named"
+},
+{
+"id": 421,
+"name": "Popular Medicals",
+"category": "pharmacy",
+"brand": "",
+"alias": "pappular medikkals",
+"lat": 12.97306,
+"lon": 80.13801,
+"source": "osm-named"
+},
+{
+"id": 422,
+"name": "Murugan Silks",
+"category": "textile",
+"brand": "",
+"alias": "",
+"lat": 12.96974,
+"lon": 80.14731,
+"source": "osm-named"
+},
+{
+"id": 423,
+"name": "Khadim",
+"category": "shop",
+"brand": "Khadim",
+"alias": "",
+"lat": 12.96982,
+"lon": 80.14726,
+"source": "osm-named"
+},
+{
+"id": 424,
+"name": "Lenskart",
+"category": "shop",
+"brand": "Lenskart",
+"alias": "",
+"lat": 12.96898,
+"lon": 80.14815,
+"source": "osm-named"
+},
+{
+"id": 425,
+"name": "Poorvika",
+"category": "shop",
+"brand": "Poorvika",
+"alias": "",
+"lat": 12.96852,
+"lon": 80.14851,
+"source": "osm-named"
+},
+{
+"id": 426,
+"name": "Shanthi Jewellers",
+"category": "jewellery",
+"brand": "",
+"alias": "",
+"lat": 12.9683,
+"lon": 80.14837,
+"source": "osm-named"
+},
+{
+"id": 427,
+"name": "Singapore Shoppee",
+"category": "supermarket",
+"brand": "",
+"alias": "singappur shappi",
+"lat": 12.96793,
+"lon": 80.14862,
+"source": "osm-named"
+},
+{
+"id": 428,
+"name": "Sri Mangala Ganapathi Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "sri mangala kanapathi alayam",
+"lat": 12.97,
+"lon": 80.14799,
+"source": "osm-named"
+},
+{
+"id": 429,
+"name": "Hajiyar Biryani",
+"category": "restaurant",
+"brand": "",
+"alias": "hajiyar piriyani",
+"lat": 12.96989,
+"lon": 80.1478,
+"source": "osm-named"
+},
+{
+"id": 430,
+"name": "Hotel MS Chola",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.96925,
+"lon": 80.14651,
+"source": "osm-named"
+},
+{
+"id": 431,
+"name": "Poorvika Appliances",
+"category": "shop",
+"brand": "Poorvika",
+"alias": "",
+"lat": 12.97015,
+"lon": 80.14627,
+"source": "osm-named"
+},
+{
+"id": 432,
+"name": "Sri Devi Renuka Amman Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "sri thevi renuga amman alayam",
+"lat": 12.97006,
+"lon": 80.14647,
+"source": "osm-named"
+},
+{
+"id": 433,
+"name": "Murugan Fashions",
+"category": "textile",
+"brand": "",
+"alias": "",
+"lat": 12.97025,
+"lon": 80.14645,
+"source": "osm-named"
+},
+{
+"id": 434,
+"name": "Goutham Textiles",
+"category": "textile",
+"brand": "",
+"alias": "",
+"lat": 12.95024,
+"lon": 80.14394,
+"source": "osm-named"
+},
+{
+"id": 435,
+"name": "Namma Chettinadu Mess",
+"category": "restaurant",
+"brand": "",
+"alias": "namma settinadu mes",
+"lat": 12.9538,
+"lon": 80.16357,
+"source": "osm-named"
+},
+{
+"id": 436,
+"name": "Ashok Bhavan",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.94181,
+"lon": 80.14375,
+"source": "osm-named"
+},
+{
+"id": 437,
+"name": "Tulasi Jewellery",
+"category": "jewellery",
+"brand": "",
+"alias": "",
+"lat": 12.93762,
+"lon": 80.13516,
+"source": "osm-named"
+},
+{
+"id": 438,
+"name": "Subway",
+"category": "restaurant",
+"brand": "Subway",
+"alias": "",
+"lat": 12.95688,
+"lon": 80.14384,
+"source": "osm-named"
+},
+{
+"id": 439,
+"name": "Madras Institute of Technology MIT",
+"category": "college",
+"brand": "",
+"alias": "medras insdidiyud ap degnalaji - emaidi kurombettai",
+"lat": 12.94888,
+"lon": 80.14075,
+"source": "osm-named"
+},
+{
+"id": 440,
+"name": "National Institute for Siddha",
+"category": "college",
+"brand": "",
+"alias": "",
+"lat": 12.93903,
+"lon": 80.1283,
+"source": "osm-named"
+},
+{
+"id": 441,
+"name": "SD Marriage Hall",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.94569,
+"lon": 80.13648,
+"source": "osm-named"
+},
+{
+"id": 442,
+"name": "SBI Colony Children's Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.94644,
+"lon": 80.14473,
+"source": "osm-named"
+},
+{
+"id": 443,
+"name": "Cognizant MEPZ",
+"category": "office",
+"brand": "",
+"alias": "",
+"lat": 12.94522,
+"lon": 80.12186,
+"source": "osm-named"
+},
+{
+"id": 444,
+"name": "Reliance Trends",
+"category": "textile",
+"brand": "Reliance Trends",
+"alias": "",
+"lat": 12.95794,
+"lon": 80.14447,
+"source": "osm-named"
+},
+{
+"id": 445,
+"name": "Sudha Grand",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.96563,
+"lon": 80.14859,
+"source": "osm-named"
+},
+{
+"id": 446,
+"name": "Crossway Parklane Airport",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.97612,
+"lon": 80.14856,
+"source": "osm-named"
+},
+{
+"id": 447,
+"name": "Thrisulanathar Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.97352,
+"lon": 80.16597,
+"source": "osm-named"
+},
+{
+"id": 448,
+"name": "Shree Devi Nagambigai Amman Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.93861,
+"lon": 80.13864,
+"source": "osm-named"
+},
+{
+"id": 449,
+"name": "Sukkubhai Biryani",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.9375,
+"lon": 80.1286,
+"source": "osm-named"
+},
+{
+"id": 450,
+"name": "Arul Murugan Towers",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.9517,
+"lon": 80.17492,
+"source": "osm-named"
+},
+{
+"id": 451,
+"name": "Hemraj Palace",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.94438,
+"lon": 80.1355,
+"source": "osm-named"
+},
+{
+"id": 452,
+"name": "Radha Nagar Post Office",
+"category": "post_office",
+"brand": "",
+"alias": "",
+"lat": 12.95215,
+"lon": 80.14382,
+"source": "osm-named"
+},
+{
+"id": 453,
+"name": "Prince Jewellery",
+"category": "jewellery",
+"brand": "",
+"alias": "",
+"lat": 12.93525,
+"lon": 80.12579,
+"source": "osm-named"
+},
+{
+"id": 454,
+"name": "Inayath Mahal",
+"category": "hall",
+"brand": "",
+"alias": "inayath mahal",
+"lat": 12.96983,
+"lon": 80.14568,
+"source": "osm-named"
+},
+{
+"id": 455,
+"name": "LM Lodge",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.9401,
+"lon": 80.15063,
+"source": "osm-named"
+},
+{
+"id": 456,
+"name": "Nexa Showroom",
+"category": "shop",
+"brand": "Maruti Suzuki",
+"alias": "",
+"lat": 12.95421,
+"lon": 80.14241,
+"source": "osm-named"
+},
+{
+"id": 457,
+"name": "Appu Foot Wear",
+"category": "shop",
+"brand": "",
+"alias": "",
+"lat": 12.94447,
+"lon": 80.14191,
+"source": "osm-named"
+},
+{
+"id": 458,
+"name": "Sulochana Kalyana Mandapam",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.97332,
+"lon": 80.13842,
+"source": "osm-named"
+},
+{
+"id": 459,
+"name": "Hotel Mars",
+"category": "hotel",
+"brand": "",
+"alias": "",
+"lat": 12.97052,
+"lon": 80.14454,
+"source": "osm-named"
+},
+{
+"id": 460,
+"name": "Amar Nagar Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.93673,
+"lon": 80.12149,
+"source": "osm-named"
+},
+{
+"id": 461,
+"name": "Chitra Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.9631,
+"lon": 80.15727,
+"source": "osm-named"
+},
+{
+"id": 462,
+"name": "Thirumalai Nagar Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.93563,
+"lon": 80.15703,
+"source": "osm-named"
+},
+{
+"id": 463,
+"name": "Ponniamman Kovil Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.93637,
+"lon": 80.15892,
+"source": "osm-named"
+},
+{
+"id": 464,
+"name": "Cantonment Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.97101,
+"lon": 80.14866,
+"source": "osm-named"
+},
+{
+"id": 465,
+"name": "AGS Colony Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.94497,
+"lon": 80.15716,
+"source": "osm-named"
+},
+{
+"id": 466,
+"name": "VOC Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.94251,
+"lon": 80.15386,
+"source": "osm-named"
+},
+{
+"id": 467,
+"name": "Balaji Nagar Children's Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.94552,
+"lon": 80.15042,
+"source": "osm-named"
+},
+{
+"id": 468,
+"name": "Buhari Royale",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95843,
+"lon": 80.14368,
+"source": "osm-named"
+},
+{
+"id": 469,
+"name": "Copper Kitchen",
+"category": "restaurant",
+"brand": "",
+"alias": "",
+"lat": 12.95941,
+"lon": 80.14442,
+"source": "osm-named"
+},
+{
+"id": 470,
+"name": "Shri Bhavani Amman Temple",
+"category": "temple",
+"brand": "",
+"alias": "",
+"lat": 12.97296,
+"lon": 80.12874,
+"source": "osm-named"
+},
+{
+"id": 471,
+"name": "Periyandavar Stores",
+"category": "supermarket",
+"brand": "",
+"alias": "",
+"lat": 12.9722,
+"lon": 80.12851,
+"source": "osm-named"
+},
+{
+"id": 472,
+"name": "BBR Nagar Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.94302,
+"lon": 80.14644,
+"source": "osm-named"
+},
+{
+"id": 473,
+"name": "Dargah",
+"category": "mosque",
+"brand": "",
+"alias": "",
+"lat": 12.96657,
+"lon": 80.16769,
+"source": "osm-named"
+},
+{
+"id": 474,
+"name": "Nayara",
+"category": "fuel",
+"brand": "Nayara",
+"alias": "",
+"lat": 12.95883,
+"lon": 80.12898,
+"source": "osm-named"
+},
+{
+"id": 475,
+"name": "St. Alphonsa Church",
+"category": "church",
+"brand": "",
+"alias": "",
+"lat": 12.98095,
+"lon": 80.13893,
+"source": "osm-named"
+},
+{
+"id": 476,
+"name": "T-13 Chitlapakkam Police Station",
+"category": "police",
+"brand": "",
+"alias": "",
+"lat": 12.93954,
+"lon": 80.138,
+"source": "osm-named"
+},
+{
+"id": 477,
+"name": "Jothi Nagar Park",
+"category": "park",
+"brand": "",
+"alias": "",
+"lat": 12.9394,
+"lon": 80.13843,
+"source": "osm-named"
+},
+{
+"id": 478,
+"name": "Velammal Vidyalaya",
+"category": "school",
+"brand": "",
+"alias": "",
+"lat": 12.93478,
+"lon": 80.13061,
+"source": "osm-named"
+},
+{
+"id": 479,
+"name": "Joyalukkas",
+"category": "jewellery",
+"brand": "Joyalukkas",
+"alias": "",
+"lat": 12.94916,
+"lon": 80.13895,
+"source": "osm-named"
+},
+{
+"id": 480,
+"name": "GRT Jewellers",
+"category": "jewellery",
+"brand": "GRT",
+"alias": "",
+"lat": 12.93546,
+"lon": 80.12614,
+"source": "osm-named"
+},
+{
+"id": 481,
+"name": "T-3 Pallavaram Police Station",
+"category": "police",
+"brand": "",
+"alias": "di-3 pallavaram kaval nilaiyam",
+"lat": 12.97157,
+"lon": 80.14857,
+"source": "osm-named"
+},
+{
+"id": 482,
+"name": "Sri Sundara Murthy Vinayagar Aalayam",
+"category": "temple",
+"brand": "",
+"alias": "sri sunthara murthi vinayagar alayam",
+"lat": 12.97122,
+"lon": 80.14643,
+"source": "osm-named"
+},
+{
+"id": 483,
+"name": "Preethika Mahal",
+"category": "hall",
+"brand": "",
+"alias": "",
+"lat": 12.95348,
+"lon": 80.16571,
+"source": "osm-named"
+},
+{
+"id": 484,
+"name": "Shri Thiruvengadamudaiyan Perumal Temple",
+"category": "temple",
+"brand": "",
+"alias": "sri thiruvengadamudaiyan thirukkoyil",
+"lat": 12.93649,
+"lon": 80.14123,
+"source": "osm-named"
+},
+{
+"id": 485,
+"name": "Shree Varasiddhi Vinayagar Temple",
+"category": "temple",
+"brand": "",
+"alias": "sri varasithi vinayagar alayam",
+"lat": 12.93587,
+"lon": 80.14127,
+"source": "osm-named"
+}
+]

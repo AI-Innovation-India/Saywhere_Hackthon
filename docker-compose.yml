@@ -1,0 +1,11 @@
+# Start:  docker compose up --build      then open http://localhost:8000
+# No keys are needed. Optional keys go in a .env file (see .env.example).
+services:
+  saywhere:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

@@ -1,0 +1,270 @@
+"""Turn a messy, code-mixed transcript into structured landmark mentions.
+
+Two modes:
+  * rule-based (always available, no API key, instant) - used on stage as the safe default
+  * LLM (optional, if OPENAI_API_KEY / GEMINI_API_KEY is set) - better on unusual phrasing;
+    falls back to rule-based on any error or timeout.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass, field, asdict
+
+from rapidfuzz import fuzz
+
+from . import lexicon as L
+
+
+@dataclass
+class Mention:
+    text: str                 # what the caller said, e.g. "murugan kovil"
+    category: str | None      # temple / fuel / bus_stop ...
+    name: str                 # distinguishing name, e.g. "murugan" ("" if only a category)
+    relation: str | None      # opposite / near / next_to ...
+
+
+@dataclass
+class Extraction:
+    mentions: list[Mention] = field(default_factory=list)
+    area: str | None = None
+    emergency: str | None = None
+    source: str = "rules"
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        return d
+
+
+_LATIN = re.compile(r"[a-z]")
+
+
+def _norm(text: str) -> str:
+    t = text.lower()
+    t = re.sub(r"[.!?;:\"'()\[\]]", " ", t)
+    t = t.replace(",", " , ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _find_all(text: str, phrases: list[str]) -> list[tuple[int, int, str]]:
+    """Return (start, end, phrase) for each phrase occurrence, whole-word for latin script."""
+    hits = []
+    for p in sorted(phrases, key=len, reverse=True):
+        if _LATIN.search(p):
+            pat = r"(?<![a-z])" + re.escape(p) + r"(?![a-z])"
+        else:
+            pat = re.escape(p)
+        for m in re.finditer(pat, text):
+            hits.append((m.start(), m.end(), p))
+    return hits
+
+
+def _non_overlapping(hits):
+    hits = sorted(hits, key=lambda h: (h[0], -(h[1] - h[0])))
+    out, last_end = [], -1
+    for h in hits:
+        if h[0] >= last_end:
+            out.append(h)
+            last_end = h[1]
+    return out
+
+
+def _detect_emergency(t: str) -> str | None:
+    for label, words in L.EMERGENCY_WORDS.items():
+        if _find_all(t, words):
+            return label
+    return None
+
+
+def _detect_area(t: str) -> str | None:
+    for area in sorted(L.AREAS, key=len, reverse=True):
+        if area in t:
+            return area
+    # fuzzy: "pallavarm", "chrompettu"
+    for tok in t.split():
+        for area in L.AREAS:
+            if len(tok) >= 5 and fuzz.ratio(tok, area) >= 85:
+                return area
+    return None
+
+
+def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> Extraction:
+    t = _norm(transcript)
+    ex = Extraction(emergency=_detect_emergency(t), area=_detect_area(t), source="rules")
+
+    tagged = []  # (start, end, kind, value)
+    for cat, words in L.CATEGORY_WORDS.items():
+        for s, e, p in _find_all(t, words):
+            tagged.append((s, e, "cat", cat))
+    for name, cat in L.NAME_IMPLIES.items():
+        for s, e, p in _find_all(t, [name]):
+            tagged.append((s, e, "named", (name, cat)))
+    for rel, words in L.RELATION_WORDS.items():
+        for s, e, p in _find_all(t, words):
+            tagged.append((s, e, "rel", rel))
+    tagged = _non_overlapping([(s, e, k, v) for s, e, k, v in tagged])
+
+    # Area words themselves are not landmarks
+    area_spans = []
+    if ex.area and ex.area in t:
+        i = t.find(ex.area)
+        area_spans.append((i, i + len(ex.area)))
+
+    mentions: list[dict] = []
+    used_named = set()
+    for idx, (s, e, kind, val) in enumerate(tagged):
+        if kind == "cat":
+            # gather up to 3 name words immediately before the category word
+            before = t[:s].split()
+            name_words = []
+            for w in reversed(before[-4:]):
+                if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                    break
+                name_words.insert(0, w)
+                if len(name_words) == 3:
+                    break
+            name = " ".join(name_words)
+            # if the word before was a "named" hit (e.g. "indian oil bunk") reuse it
+            if idx > 0 and tagged[idx - 1][2] == "named" and tagged[idx - 1][1] >= s - 1:
+                used_named.add(idx - 1)
+                # keep the words before it too: "bhavani amman temple" is ONE temple, not "bhavani" + "amman"
+                pre = []
+                for w in reversed(t[:tagged[idx - 1][0]].split()[-2:]):
+                    if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                        break
+                    pre.insert(0, w)
+                name = " ".join(pre + [tagged[idx - 1][3][0]])
+                start = tagged[idx - 1][0] - (len(" ".join(pre)) + 1 if pre else 0)
+            else:
+                start = s - (len(name) + 1 if name else 0)
+            if any(a <= start < b for a, b in area_spans) and not name:
+                continue
+            mentions.append({"start": max(start, 0), "end": e, "category": val, "name": name})
+    cat_spans = [(m["start"], m["end"]) for m in mentions]
+    for idx, (s, e, kind, val) in enumerate(tagged):
+        if kind == "named" and idx not in used_named and not any(a <= s < b for a, b in cat_spans):
+            pre = []                                   # "bhavani amman" (no "temple" after it) is one name too
+            for w in reversed(t[:s].split()[-2:]):
+                if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                    break
+                pre.insert(0, w)
+            start = s - (len(" ".join(pre)) + 1 if pre else 0)
+            mentions.append({"start": max(start, 0), "end": e, "category": val[1], "name": " ".join(pre + [val[0]])})
+
+    # unknown proper names that match a real landmark in the gazetteer ("vetri", "janatha")
+    if gazetteer_names:
+        covered = [(m["start"], m["end"]) for m in mentions]
+        toks = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]{4,}", t)]
+        for s, e, w in toks:
+            if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or any(a <= s < b for a, b in covered):
+                continue
+            if any(a <= s < b for a, b in area_spans):
+                continue
+            if any(w in ws for ws in L.RELATION_WORDS.values()):
+                continue
+            from .locate import phonetic
+            kw = phonetic(w)
+            for gname, gcat in gazetteer_names:
+                first = gname.split()[0] if gname else ""
+                whole = phonetic(gname)
+                if (len(first) >= 4 and fuzz.ratio(w, first) >= 88) or (
+                        len(kw) >= 7 and len(whole) >= 7 and fuzz.partial_ratio(kw, whole) >= 92
+                        and len(kw) >= 0.5 * len(whole)):
+                    mentions.append({"start": s, "end": e, "category": gcat, "name": w})
+                    break
+
+    mentions.sort(key=lambda m: m["start"])
+
+    # attach the closest relation word within the same comma-separated clause
+    rels = [(s, e, v) for s, e, k, v in tagged if k == "rel"]
+    commas = [m.start() for m in re.finditer(",", t)]
+
+    def clause(pos):
+        lo = max([c for c in commas if c < pos], default=-1)
+        hi = min([c for c in commas if c > pos], default=len(t))
+        return lo, hi
+
+    for m in mentions:
+        lo, hi = clause(m["start"])
+        best, best_d = None, 10 ** 9
+        for s, e, v in rels:
+            if lo < s < hi:
+                d = min(abs(s - m["end"]), abs(e - m["start"]))
+                if d < best_d:
+                    best, best_d = v, d
+        m["relation"] = best
+
+    ex.mentions = [Mention(text=t[m["start"]:m["end"]].strip(), category=m["category"],
+                           name=m["name"], relation=m["relation"]) for m in mentions]
+    return ex
+
+
+# --------------------------------------------------------------------------- LLM mode
+LLM_PROMPT = """You extract location clues from an Indian emergency caller's speech.
+The speech may mix Tamil, Hindi and English, in any script, and may contain recognition errors.
+Return ONLY JSON:
+{"emergency": short label or null,
+ "area": locality name or null,
+ "mentions": [{"text": exact words, "category": one of [temple, church, mosque, fuel, school,
+   college, hospital, clinic, bank, pharmacy, bus_stop, bus_station, railway_station, police,
+   cinema, supermarket, bakery, post_office, other], "name": distinguishing name in roman
+   letters without the category word ("" if none), "relation": one of [opposite, near, next_to,
+   behind, front, after, corner, null] describing where the CALLER is relative to it}]}
+Transcript: """
+
+
+def extract_llm(transcript: str, timeout: float = 6.0) -> Extraction | None:
+    import httpx
+
+    key = os.getenv("OPENAI_API_KEY")
+    gkey = os.getenv("GEMINI_API_KEY")
+    try:
+        if key:
+            r = httpx.post(
+                os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1") + "/chat/completions",
+                headers={"Authorization": f"Bearer {key}"},
+                json={"model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                      "response_format": {"type": "json_object"}, "temperature": 0,
+                      "messages": [{"role": "user", "content": LLM_PROMPT + transcript}]},
+                timeout=timeout)
+            data = json.loads(r.json()["choices"][0]["message"]["content"])
+        elif gkey:
+            model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+            r = httpx.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gkey}",
+                json={"contents": [{"parts": [{"text": LLM_PROMPT + transcript}]}],
+                      "generationConfig": {"responseMimeType": "application/json", "temperature": 0}},
+                timeout=timeout)
+            data = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+        else:
+            return None
+        ms = [Mention(text=m.get("text", ""), category=(m.get("category") or None),
+                      name=(m.get("name") or "").lower(), relation=m.get("relation"))
+              for m in data.get("mentions", []) if m.get("category") and m.get("category") != "other"]
+        area = (data.get("area") or "").lower() or None
+        if area and area not in L.AREAS:
+            area = _detect_area(area)
+        return Extraction(mentions=ms, area=area, emergency=data.get("emergency"), source="llm")
+    except Exception:
+        return None
+
+
+def extract(transcript: str, gazetteer_names=None, use_llm: bool = True) -> Extraction:
+    rules = extract_rules(transcript, gazetteer_names)
+    if use_llm and (os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")):
+        llm = extract_llm(transcript)
+        if llm and llm.mentions:
+            llm.area = llm.area or rules.area
+            llm.emergency = llm.emergency or rules.emergency
+            return llm
+    return rules
+
+
+def detect_yes_no(text: str) -> str | None:
+    t = _norm(text)
+    if _find_all(t, L.NO_WORDS):
+        return "no"
+    if _find_all(t, L.YES_WORDS):
+        return "yes"
+    return None

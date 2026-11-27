@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+*.pyc
+data/incidents.json
+data/road_feedback.json
+.pytest_cache/

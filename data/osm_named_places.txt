@@ -1,0 +1,361 @@
+# Named places in Pallavaram / Chromepet / Pammal / Chitlapakkam, from OpenStreetMap (Overpass), 27 Nov 2026.
+# name|category|lat|lon|tamil name|brand   (fetched through the browser; merged into data/gazetteer.json by tools/merge_places.py)
+Grand Palace|hotel|12.94776|80.13786||
+Hasthinapuram MTC Terminus|bus_station|12.94044|80.15059||
+Varadaraja Cinemas|cinema|12.93776|80.13906||
+Kali Temple|temple|12.94478|80.12643|காளி கோயில்|
+Rama Anjaneya Koil|temple|12.94112|80.13115|ராம ஆஞ்சநேயர் கோயில்|
+AU-KBC Research Centre|college|12.94798|80.14109||
+HDFC Bank|bank|12.94322|80.13418||HDFC Bank
+Indian Oil|fuel|12.94415|80.13524||Indian Oil
+Gengaiammal Temple|temple|12.94652|80.13789||
+Ayyanar Supermarket|supermarket|12.94522|80.13817||
+Nehru Nagar|bus_stop|12.94264|80.14031|நேரு நகர்|
+HDFC Bank|bank|12.94268|80.14021||HDFC Bank
+Karur Vysya Bank|bank|12.9428|80.14011||Karur Vysya Bank
+NSN School|school|12.94262|80.14164||
+Ganesh Mess|restaurant|12.94572|80.13822||
+Sreedevi Pharmacy|pharmacy|12.94635|80.13847||
+Karur Vysya Bank|bank|12.95138|80.14265||Karur Vysya Bank
+Indian Bank|bank|12.95163|80.14312||Indian Bank
+TASMAC|shop|12.94533|80.13605||TASMAC
+State Bank of India|bank|12.9458|80.13822||State Bank of India
+Hot Chips|restaurant|12.9428|80.13365||
+Univercell|shop|12.94293|80.13377||
+Jain Mobiles|shop|12.94301|80.13386||
+Balaji Scan|clinic|12.94317|80.13398||
+Chrome Cars|shop|12.947|80.13743||
+TASMAC|shop|12.94851|80.1384||TASMAC
+VSP Ceramic|shop|12.94892|80.13861||
+More|supermarket|12.94922|80.13896||More
+Vasantha Bhavan|restaurant|12.94943|80.13909||
+RK Bakery|bakery|12.95167|80.1417||
+Manikandan Hotel|restaurant|12.95165|80.14181||
+Nazeer|pharmacy|12.95152|80.1424||
+Rolex Bakery|bakery|12.95144|80.14278||
+Emerald Court|hotel|12.94002|80.13101||
+Aathangudi|restaurant|12.94018|80.13109||
+Hotel Senthil|restaurant|12.94243|80.13327||
+Skandan Nursing Home|hospital|12.94479|80.14056||
+Canara Bank|bank|12.95189|80.14084||Canara Bank
+Government Boys Higher Secondary School|school|12.95383|80.13683||
+Lakshmi Ammal School|school|12.95199|80.13453||
+Government Girls Higher Secondary School|school|12.9524|80.13449||
+Indian Overseas Bank|bank|12.95466|80.13535||Indian Overseas Bank
+Sarada Matriculation School|school|12.96743|80.12816||
+Meenakshi Krishnan Polytechnic College|college|12.96562|80.12751||
+Sankara Eye Hospital|hospital|12.96506|80.12821||
+Pillayar Temple|temple|12.97122|80.12861||
+Ammaniammal School|school|12.96606|80.12632||
+SatSang Temple|temple|12.96987|80.12589||
+S6 Shankar Nagar Police Station|police|12.96928|80.1258||
+Pammal Post Office|post_office|12.97374|80.13269||
+Corporation Bank|bank|12.93673|80.1301||Corporation Bank
+Trisulam Airport|bus_stop|12.97551|80.15779||
+B.P. Jain Hospital|hospital|12.97306|80.13397||
+More|supermarket|12.97444|80.13491||More
+Shell|fuel|12.95248|80.17023||Shell
+Pizza Hut|restaurant|12.95807|80.1445||Pizza Hut
+Sri Balaji Bhavan|restaurant|12.95777|80.14434||
+Adyar Anand Bhavan|restaurant|12.9575|80.14351||
+Kumaran Kundram|bus_stop|12.9419|80.14292||
+Indian Bank|bank|12.94198|80.14239||Indian Bank
+Axis Bank|bank|12.94222|80.1422||Axis Bank
+Maruti Suzuki Arena Chromepet|shop|12.95546|80.14308||Maruti Suzuki
+Rakesh Theatre|cinema|12.95482|80.14168||
+Vetri Theatre|cinema|12.9546|80.1417||
+Krishna Nagar|bus_stop|12.97274|80.13853||
+Welcome Stores|shop|12.97218|80.14031||
+Ramana Children's Hospital|clinic|12.95192|80.13609||
+Muthamizh Nagar|bus_stop|12.97178|80.14154||
+CSC Computer Education|shop|12.97228|80.14013||
+Adyar Bakery|bakery|12.97305|80.13804||
+Gokul Digital Studio|shop|12.97267|80.13851||
+Mars Kitchen|restaurant|12.9707|80.1445||
+Marrybrown|restaurant|12.97211|80.13968||Marrybrown
+ICICI Bank|bank|12.97179|80.1407||ICICI Bank
+City Union Bank|bank|12.9719|80.14132|சிட்டி யூனியன் வங்கி|City Union Bank
+Domino's|restaurant|12.97154|80.14192||Domino's
+Green Trends|shop|12.97189|80.14137||
+MedPlus|pharmacy|12.97192|80.14121||MedPlus
+Naturals|shop|12.97148|80.14216||Naturals
+The Chennai Mobiles|shop|12.97023|80.147||
+Mars Marriage Hall|hall|12.97057|80.14467||
+Ya Muhaiyadeen Biryani Centre|restaurant|12.97083|80.14716|யா முஹைய்யதீன் பிரியாணி சென்டர்|
+Indian Overseas Bank|bank|12.97191|80.14127||Indian Overseas Bank
+IDBI Bank|bank|12.97147|80.14219||IDBI Bank
+State Bank of India|bank|12.97166|80.14222||State Bank of India
+Jamia Masjid|mosque|12.9688|80.1467||
+Green Mosque|mosque|12.97115|80.15035||
+Subbaraya Nagar|bus_stop|12.95752|80.12533||
+Bava Medicals|pharmacy|12.96818|80.14874|பாவா மெடிக்கல்ஸ்|
+Canara Bank|bank|12.96814|80.14877||Canara Bank
+Pallavaram|bus_stop|12.96817|80.14853||
+Aavin Corner|shop|12.96866|80.14841||Aavin
+Sri Anandhas Sweets and Snacks|bakery|12.97004|80.146|ஸ்ரீ ஆனந்தாஸ் ஸ்வீட்ஸ் & ஸ்நாக்ஸ்|
+Sangeetha Mobiles|shop|12.97044|80.1471||
+Siva Rama Anjaneya Murugan Koil|temple|12.95089|80.14589||
+Pillayar Koil Bharathipuram|temple|12.94784|80.147||
+Pillayar Koil|temple|12.95283|80.14215||
+Bhavani Amman Kovil|temple|12.94088|80.14252|பவானி அம்மன் கோவில்|
+Vaikunda Parameshwari Amman Kovil|temple|12.94171|80.14266|வைகுண்ட பரமேஸ்வரி அம்மன் கோவில்|
+Kumaran Kundram Kovil|temple|12.94394|80.14244|குமரன் குன்றம் கோவில்|
+Surya Medical|pharmacy|12.95112|80.14576||
+State Bank of India|bank|12.95125|80.14745||State Bank of India
+Jayaram Sweets|bakery|12.95142|80.14228||
+St Mark's School|school|12.95108|80.14887||
+Pallavaram|railway_station|12.96757|80.15205|பல்லாவரம்|
+Sri Sankara Vidyalaya Matriculation School|school|12.97157|80.12655||
+Agatheeswarar Temple Pozhichalur|temple|12.98718|80.14241||
+Fazari Multi Cuisine Restaurant|restaurant|12.97031|80.14578||
+Tirusulam|railway_station|12.98046|80.16579|திருசூலம்|
+Zion Matriculation Higher Secondary School|school|12.93606|80.16091||
+Axis Bank|bank|12.93924|80.15363||Axis Bank
+Canara Bank|bank|12.9399|80.15065||Canara Bank
+Saviour Jesus Matriculation Higher Secondary School|school|12.94284|80.15027||
+Apollo Pharmacy|pharmacy|12.93727|80.15659||Apollo Pharmacy
+Shikshaa Matriculation Higher Secondary School|school|12.94049|80.15615||
+Tamilnad Mercantile Bank|bank|12.93959|80.15138||Tamilnad Mercantile Bank
+Karur Vysya Bank|bank|12.94027|80.15064||Karur Vysya Bank
+Chromepet|railway_station|12.95219|80.14117|குரோம்பேட்டை|
+Indian Overseas Bank|bank|12.98071|80.16397||Indian Overseas Bank
+Tambaram Sanatorium|railway_station|12.93696|80.1307|தாம்பரம் சானடோரியம்|
+Ramraj Cotton|textile|12.98406|80.16668||Ramraj Cotton
+Anjappar Chettinad Restaurant|restaurant|12.95369|80.14209||
+Hotel KEK Grand Park|hotel|12.96941|80.14638||
+Bharat Petroleum|fuel|12.96959|80.14992||Bharat Petroleum
+HP|fuel|12.96846|80.14993||Hindustan Petroleum
+Indian Bank|bank|12.96699|80.14909||Indian Bank
+Canara Bank|bank|12.96694|80.14907||Canara Bank
+Bata|shop|12.96589|80.14858||Bata
+Jain's Suzuki|shop|12.96359|80.14732||Suzuki
+HP|fuel|12.96544|80.14842||Hindustan Petroleum
+Penguin Xerox|shop|12.95407|80.14225||
+Karur Vysya Bank|bank|12.95409|80.14223||Karur Vysya Bank
+Pazhamudir Nilayam|shop|12.95406|80.14221||
+KFC|restaurant|12.94331|80.13426||KFC
+Europa|textile|12.94996|80.13937||
+Bata|shop|12.94994|80.13936||Bata
+Lenskart|shop|12.95014|80.13954||Lenskart
+Levi's|textile|12.95016|80.13956||Levi's
+Jockey|textile|12.95026|80.13963||Jockey
+Biba|textile|12.95053|80.13984||Biba
+Manyavar|textile|12.95056|80.13986||Manyavar
+Naturals|shop|12.95415|80.14228||Naturals
+Loiee|restaurant|12.95417|80.14227||
+A G Chrompet Health And Maternity Centre|hospital|12.95044|80.14383||
+R.K. Nursing Home|clinic|12.9457|80.14162||
+LK Hospitals|hospital|12.97013|80.14801||
+Devibala Maternity|hospital|12.97144|80.13782||
+I Care Eye Institute|hospital|12.94366|80.14378||
+B.M. Silver Jubilee Multi Speciality Hospital|hospital|12.96469|80.15223||
+Jyothsana Nursing Home|clinic|12.94612|80.13992||
+Jip Diabetic and Heart Care Centre|hospital|12.95483|80.14164||
+Arvind Sai Eye Hospital|hospital|12.97314|80.13713||
+K. H. Nursing Home|clinic|12.9512|80.14755||
+Rrase Nursing Home|clinic|12.95342|80.14114||
+Subiksha Hospital|hospital|12.9741|80.13876|சுபிக்ஷா மருத்துவமனை|
+S.G.S. Nursing Home|clinic|12.94607|80.14693||
+Indian Coffee House|restaurant|12.93774|80.1344||Indian Coffee House
+Tambaram Sanatorium Bus Stand|bus_station|12.93719|80.12728|தாம்பரம் சானடோரியம் பேருந்து நிலையம்|
+McRennett|bakery|12.96974|80.15067||
+Thalappakatti|restaurant|12.95469|80.1427||
+PVR Cinemas Grand Galada|cinema|12.97856|80.16167||PVR Cinemas
+Shree Eye and Maternity Hospital|hospital|12.95219|80.14423||
+Government Hospital Tambaram|hospital|12.94505|80.13456||
+Agash Nursing Home|clinic|12.94882|80.13769||
+Amber Biriyani|restaurant|12.93614|80.12765||
+Daalchini|restaurant|12.95636|80.1436||
+HP|fuel|12.94081|80.13177||Hindustan Petroleum
+Faruzzi Multi Cuisine Restaurant|restaurant|12.95814|80.14341||
+Yaa Mohaideen|restaurant|12.96454|80.1474||
+Nuts n Spices|supermarket|12.95643|80.14284||
+Manimegalai Hospital|hospital|12.93707|80.13945||
+Avinash Ortho Hospital|hospital|12.93838|80.17254||
+Kavitha Ortho and Multi Speciality Hospital|hospital|12.95027|80.15133||
+Dr. Gomathi Hospital|hospital|12.95511|80.13194||
+Triveni Nursing Home|clinic|12.95737|80.14537||
+Sri Venkateshwara Hospital|hospital|12.95406|80.13398||
+Sri Ram Hospital|hospital|12.94991|80.13498||
+Kidney Hospital and Diagnostic Centre|hospital|12.9525|80.13789||
+TB Hospital|hospital|12.94482|80.13039||
+HCG Cancer Centre|hospital|12.95754|80.14314||
+Sayee Hospitals|hospital|12.95219|80.14321||
+Thanushika Hospital|hospital|12.95031|80.15132||
+Kokila Siddha Hospital|hospital|12.96067|80.1397||
+Thomas Health Care Centre|hospital|12.95449|80.14397||
+Sun Hospital|hospital|12.95372|80.14325||
+Apollo Hospitals|hospital|12.95206|80.13728||
+Shailaja Hospital|hospital|12.9531|80.14407||
+Dhanwantari Hospital|hospital|12.94524|80.14002||
+Dr. Ashok Kumar Children's Hospital|hospital|12.95466|80.135||
+Saraswathy Hospital|hospital|12.94255|80.14057||
+Daisy Hospitals|hospital|12.95769|80.1429||
+Chennai Emergency Care Centre|hospital|12.97128|80.13233||
+JIP Hospital|hospital|12.97199|80.14075||
+Chennai Hospital|hospital|12.97347|80.1308||
+Shadithya Hospital|hospital|12.97189|80.14454||
+Contonment Board General Hospital|hospital|12.97059|80.14832||
+Nalli|textile|12.94908|80.13883||Nalli
+Absolute Barbecues|restaurant|12.94445|80.13545||
+Pammal Retta Pillayar|bus_stop|12.97488|80.13329||
+Pammal|bus_stop|12.97516|80.13264||
+Pammal CSI Church|bus_stop|12.97447|80.13525||
+Anakaputhur Bus Stand|bus_station|12.98525|80.12308||
+Thangam and Co|shop|12.95055|80.14526||
+Nadar Sangam Matric Higher Secondary School|school|12.97614|80.13818||
+Agastheeswarar Temple|temple|12.948|80.16185||
+PVR Aerohub|cinema|12.98176|80.16563||PVR Cinemas
+L Rapha Life Care Hospital|hospital|12.95804|80.128||
+Nilgiri's|supermarket|12.96213|80.15836||Nilgiri's
+Sleep Company|shop|12.95662|80.14367||
+Chai Kings|shop|12.95658|80.14368||
+Sugam Hospital|hospital|12.96222|80.15994||
+HP|fuel|12.97122|80.14303||Hindustan Petroleum
+Magizh Mahal Thirumana Mandapam|hall|12.95815|80.14224||
+Sri Gangaiamman Aalayam|temple|12.93684|80.1431||
+Sri Devi Muthalamman Aalayam|temple|12.93611|80.14305||
+Pothys Swarna Mahal|jewellery|12.95716|80.1428|போத்தீஸ் ஸ்வர்ண மஹால்|Pothys
+Pothys Furniture|shop|12.95745|80.14247||Pothys
+Saravana Stores Furniture|shop|12.95783|80.14182||Saravana Stores
+The Chennai Silks|textile|12.95921|80.14416||The Chennai Silks
+Skechers|shop|12.94986|80.13932||Skechers
+Union Bank of India|bank|12.97222|80.13937||Union Bank of India
+Joy Bakery Sweets|bakery|12.97165|80.14126||
+HDFC Bank|bank|12.97182|80.14165||HDFC Bank
+Krishnan Kovil|temple|12.93836|80.13449||
+Chitlapakkam Park|park|12.93719|80.13657||
+HDFC Bank|bank|12.94294|80.1392||HDFC Bank
+Bawaa Medical|pharmacy|12.97476|80.13433||
+Treebo Golden Swan|hotel|12.97821|80.13694||
+MedPlus|pharmacy|12.93762|80.13503||MedPlus
+Sri Sai Foods|restaurant|12.93681|80.13941||
+Canara Bank|bank|12.93606|80.13841||Canara Bank
+Annai Medicals|pharmacy|12.93613|80.1384||
+Malabar Hot Chips|restaurant|12.94549|80.14569||
+Gajaa Medicals|pharmacy|12.93799|80.13296||
+Vetri Food Court|restaurant|12.93648|80.13879||
+Chitlapakkam Sub Post Office|post_office|12.93683|80.1402|சிட்லபாக்கம் துணை அஞ்சலகம்|
+Bank of Maharashtra|bank|12.93683|80.1403||Bank of Maharashtra
+Thirunelveli Halwa Stall|bakery|12.93637|80.13105||
+Hindustan Petroleum|fuel|12.95461|80.16037||Hindustan Petroleum
+Sri Vidhur Hall|hall|12.95473|80.16067||
+Bharat Petroleum|fuel|12.95449|80.16074||Bharat Petroleum
+Go Gas|fuel|12.95467|80.15983||Go Gas
+MRV Stores|shop|12.93872|80.13319||
+Apollo Pharmacy|pharmacy|12.93684|80.13994||Apollo Pharmacy
+Mr and Mrs Restaurant|restaurant|12.95428|80.16142||
+Sri Devi Eri Kaththa Ellaiyamman Aalayam|temple|12.93566|80.13057|ஸ்ரீ தேவி ஏரிகாத்த எல்லையம்மன் ஆலயம்|
+Avenue Mart|supermarket|12.93801|80.13261||
+Rayar Mess|restaurant|12.93776|80.13433||
+Vetri Mobiles|shop|12.93685|80.13926||
+Krishna Snacks|restaurant|12.93754|80.1389||
+Althaf Food Court|restaurant|12.93744|80.13892||
+California Burrito|restaurant|12.94934|80.13898||California Burrito
+Mahindra Showroom|shop|12.9493|80.13894||Mahindra & Mahindra
+Barbeque Nation|restaurant|12.94013|80.13097||Barbeque Nation
+Sri Balaji Mess|restaurant|12.93724|80.13197||
+Jain Electricals|shop|12.97257|80.13916|ஜெயின் எலெக்ட்ரிக்கல்ஸ்|
+Asoka Oil Mills|shop|12.97269|80.13847|அசோகா ஆயில் மில்ஸ்|
+Sri Siddhi Vinayagar Aalayam|temple|12.97294|80.13841|ஸ்ரீ சித்தி விநாயகர் ஆலயம்|
+Popular Medicals|pharmacy|12.97306|80.13801|பாப்புலர் மெடிக்கல்ஸ்|
+Reliance Smart Point|supermarket|12.97322|80.13783||Reliance
+Pammal Sub Post Office|post_office|12.9738|80.1407||
+Apollo Pharmacy|pharmacy|12.97029|80.14697||Apollo Pharmacy
+Murugan Silks|textile|12.96974|80.14731||
+Khadim|shop|12.96982|80.14726||Khadim
+Lenskart|shop|12.96898|80.14815||Lenskart
+Poorvika|shop|12.96852|80.14851||Poorvika
+Shanthi Jewellers|jewellery|12.9683|80.14837||
+Singapore Shoppee|supermarket|12.96793|80.14862|சிங்கப்பூர் ஷாப்பி|
+Sri Mangala Ganapathi Aalayam|temple|12.97|80.14799|ஸ்ரீ மங்கள கணபதி ஆலயம்|
+CSB Bank|bank|12.96996|80.14775||CSB Bank
+Hajiyar Biryani|restaurant|12.96989|80.1478|ஹாஜியார் பிரியாணி|
+Hotel MS Chola|hotel|12.96925|80.14651||
+Poorvika Appliances|shop|12.97015|80.14627||Poorvika
+Sri Devi Renuka Amman Aalayam|temple|12.97006|80.14647|ஸ்ரீ தேவி ரேணுகா அம்மன் ஆலயம்|
+Murugan Fashions|textile|12.97025|80.14645||
+Goutham Textiles|textile|12.95024|80.14394||
+Namma Chettinadu Mess|restaurant|12.9538|80.16357|நம்ம செட்டிநாடு மெஸ்|
+Ashok Bhavan|restaurant|12.94181|80.14375||
+Tulasi Jewellery|jewellery|12.93762|80.13516||
+Subway|restaurant|12.95688|80.14384||Subway
+Madras Institute of Technology MIT|college|12.94888|80.14075|மெட்ராஸ் இன்ஸ்டிடியூட் ஆப் டெக்னாலஜி - எம்ஐடி குரோம்பேட்டை|
+Government Hospital of Thoracic Medicine|hospital|12.94189|80.12938||
+National Institute for Siddha|college|12.93903|80.1283||
+Parvathy Hospital|hospital|12.94608|80.13675||
+SD Marriage Hall|hall|12.94569|80.13648||
+Chennai Krishna Hospital|hospital|12.94637|80.13698||
+Hindustan Petroleum|fuel|12.94348|80.13872||Hindustan Petroleum
+SBI Colony Children's Park|park|12.94644|80.14473||
+Sooriamman Temple|temple|12.97204|80.13251||
+Cognizant MEPZ|office|12.94522|80.12186||
+Chromepet Bus Stand|bus_station|12.95158|80.14008||
+Pallavaram Bus Stand|bus_station|12.9693|80.15025||
+Sree Balaji Medical College And Hospital|hospital|12.95491|80.13817||
+Reliance Trends|textile|12.95794|80.14447||Reliance Trends
+Sugam Hospitals|hospital|12.96179|80.1467||
+Janatha Theatre|cinema|12.96978|80.14936||
+Sudha Grand|hotel|12.96563|80.14859||
+Crossway Parklane Airport|hotel|12.97612|80.14856||
+Thrisulanathar Temple|temple|12.97352|80.16597||
+City Union Bank|bank|12.94201|80.14211|சிட்டி யூனியன் வங்கி|City Union Bank
+Shree Aanandha Jothi Vinayagar Srinivasa Perumal Temple|temple|12.94013|80.13838|ஸ்ரீ ஆனந்த ஜோதி விநாயகர் ஸ்ரீ ஸ்ரீனிவாசப் பெருமாள் ஆலயம்|
+ICICI Bank|bank|12.94139|80.1452||ICICI Bank
+Shree Devi Nagambigai Amman Temple|temple|12.93861|80.13864||
+Spencers Daily|supermarket|12.94219|80.1425||Spencers
+Sukkubhai Biryani|restaurant|12.9375|80.1286||
+Arul Murugan Towers|hall|12.9517|80.17492||
+Hemraj Palace|hotel|12.94438|80.1355||
+Radha Nagar Post Office|post_office|12.95215|80.14382||
+Prince Jewellery|jewellery|12.93525|80.12579||
+Shiva Vishnu Temple|temple|12.97035|80.13024||
+Inayath Mahal|hall|12.96983|80.14568|இனாயத் மஹால்|
+Indian Oil|fuel|12.97234|80.13983||Indian Oil
+LM Lodge|hotel|12.9401|80.15063||
+Equitas Small Finance Bank|bank|12.94074|80.14798||Equitas
+State Bank of India|bank|12.94096|80.14843||State Bank of India
+Nexa Showroom|shop|12.95421|80.14241||Maruti Suzuki
+Shell|fuel|12.95499|80.14293||Shell
+Appu Foot Wear|shop|12.94447|80.14191||
+Sri Ambika Supermarket|supermarket|12.95124|80.13894|ஸ்ரீ அம்பிகா சூப்பர் மார்க்கெட்|
+Saravana Stores|supermarket|12.95578|80.14341||Saravana Stores
+Srimathi Sundaravalli Memorial School|school|12.95655|80.13359||
+Sulochana Kalyana Mandapam|hall|12.97332|80.13842||
+St. Francis Church|church|12.97237|80.14673||
+Hotel Mars|hotel|12.97052|80.14454||
+St. Sebastian Matriculation Higher Secondary School|school|12.97273|80.14654||
+St. Theresa Girls Higher Secondary School|school|12.9719|80.14533||
+Amar Nagar Park|park|12.93673|80.12149||
+Chitra Park|park|12.9631|80.15727||
+Thirumalai Nagar Park|park|12.93563|80.15703||
+Ponniamman Kovil Park|park|12.93637|80.15892||
+Cantonment Park|park|12.97101|80.14866||
+AGS Colony Park|park|12.94497|80.15716||
+VOC Park|park|12.94251|80.15386||
+Balaji Nagar Children's Park|park|12.94552|80.15042||
+Buhari Royale|restaurant|12.95843|80.14368||
+Hanumar Temple|temple|12.9438|80.14336||
+Sri Chaitanya School|school|12.95941|80.14567||
+Santhosh Supermarket|supermarket|12.9595|80.14428||
+Copper Kitchen|restaurant|12.95941|80.14442||
+Shri Bhavani Amman Temple|temple|12.97296|80.12874||
+Periyandavar Stores|supermarket|12.9722|80.12851||
+BBR Nagar Park|park|12.94302|80.14644||
+St. Stephen's English Church|church|12.9775|80.15133||
+St. Stephen's Tamil Church|church|12.9728|80.15314||
+Dargah|mosque|12.96657|80.16769||
+Tagore College of Arts and Science|college|12.95536|80.13601||
+SDNB Vaishnav College for Women|college|12.95624|80.14562||
+Nayara|fuel|12.95883|80.12898||Nayara
+St. Alphonsa Church|church|12.98095|80.13893||
+T-13 Chitlapakkam Police Station|police|12.93954|80.138||
+Jothi Nagar Park|park|12.9394|80.13843||
+Velammal Vidyalaya|school|12.93478|80.13061||
+Joyalukkas|jewellery|12.94916|80.13895||Joyalukkas
+GRT Jewellers|jewellery|12.93546|80.12614||GRT
+T-3 Pallavaram Police Station|police|12.97157|80.14857|டி-3 பல்லாவரம் காவல் நிலையம்|
+Sri Sundara Murthy Vinayagar Aalayam|temple|12.97122|80.14643|ஸ்ரீ சுந்தர மூர்த்தி விநாயகர் ஆலயம்|
+Preethika Mahal|hall|12.95348|80.16571||
+Shri Thiruvengadamudaiyan Perumal Temple|temple|12.93649|80.14123|ஸ்ரீ திருவேங்கடமுடையான் திருக்கோயில்|
+Shree Varasiddhi Vinayagar Temple|temple|12.93587|80.14127|ஸ்ரீ வரசித்தி விநாயகர் ஆலயம்|

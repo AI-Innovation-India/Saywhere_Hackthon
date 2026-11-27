@@ -1,0 +1,877 @@
+/* ==========================================================================
+   SayWhere Stylesheet
+   - 8px grid spacing system (8px, 16px, 24px, 32px, ...)
+   - CSS variables for all colors (WCAG AA compliant)
+   - Red reserved strictly for emergencies (ambulance ETA, emergency card)
+   - Respects prefers-reduced-motion
+   ========================================================================== */
+
+:root {
+  /* Core surfaces */
+  --bg: #0b0e14;
+  --card: #141923;
+  --surface: #1c2331;
+  --surface-hover: #252f42;
+  --input-bg: #0e131b;
+  --line: #2d3748;
+
+  /* Text */
+  --txt: #f1f5f9;
+  --txt-inverse: #0f172a;
+  --txt-white: #ffffff;
+  --mut: #94a3b8;
+
+  /* Semantic accents */
+  --red: #dc2626;
+  --red-dark: #991b1b;
+  --red-text: #fca5a5;
+  --red-bg: rgba(220, 38, 38, 0.16);
+
+  --grn: #4ade80;
+  --grn-solid: #166534;
+  --grn-solid-hover: #15803d;
+  --grn-border: #22c55e;
+  --grn-bg: rgba(34, 197, 94, 0.14);
+
+  --amb: #fbbf24;
+  --amb-border: #d97706;
+  --amb-bg: rgba(245, 158, 11, 0.18);
+
+  --blu: #3b82f6;
+  --blu-solid: #1d4ed8;
+  --blu-solid-hover: #2563eb;
+  --blu-light: #93c5fd;
+  --blu-ring: rgba(59, 130, 246, 0.45);
+  --blu-ring-fade: rgba(59, 130, 246, 0);
+
+  /* Caller / AI bubbles & badges */
+  --caller-bubble: #1e3a5f;
+  --ai-bubble: #1e2533;
+  --chip-bg: #1d283a;
+  --chip-border: #334663;
+  --sms-bg: #0b2a17;
+  --sms-border: #1f5134;
+  --bar-track: #2a3241;
+
+  /* Map tools & overlays */
+  --map-btn-bg: #141923;
+  --map-btn-border: #334155;
+  --map-hud-bg: rgba(11, 14, 20, 0.86);
+  --cyan: #38bdf8;
+  --purple: #a855f7;
+  --sv-bg: #000000;
+  --shadow-amb: rgba(0, 0, 0, 0.65);
+
+  /* Accessibility focus ring */
+  --focus: #93c5fd;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Keyboard focus visibility (WCAG AA) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand small {
+  font-weight: 500;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+/* System online dot (blue/green, not red — red is reserved for emergencies) */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--grn);
+  box-shadow: 0 0 8px var(--grn);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill.on {
+  color: var(--grn);
+  border-color: var(--grn-border);
+  background: var(--grn-bg);
+}
+
+/* Line: noisy pill (when not .on) shown in amber */
+#pill-line:not(.on) {
+  color: var(--amb);
+  border-color: var(--amb-border);
+  background: var(--amb-bg);
+}
+
+/* ---------- Main Layout (1366x768 desktop) ---------- */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 368px 1fr;
+  gap: 16px;
+  padding: 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Caller Phone Panel ---------- */
+.phone {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.phone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.phone-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--txt);
+}
+
+select, input {
+  background: var(--input-bg);
+  color: var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.chat {
+  flex: 1;
+  min-height: 112px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.hint {
+  color: var(--mut);
+  text-align: center;
+  margin: auto 16px;
+  font-size: 14px;
+}
+
+.msg {
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+.msg.caller {
+  align-self: flex-end;
+  background: var(--caller-bubble);
+  color: var(--txt-white);
+}
+
+.msg.ai {
+  align-self: flex-start;
+  background: var(--ai-bubble);
+  border: 1px solid var(--line);
+}
+
+.msg small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* Phone call screen round buttons */
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 16px;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--txt);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.controls .call,
+.controls .mic,
+.controls .end {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.2;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.controls .call {
+  background: var(--grn-solid);
+  border-color: var(--grn-border);
+  color: var(--txt-white);
+}
+
+.controls .call:hover:not(:disabled) {
+  background: var(--grn-solid-hover);
+}
+
+.controls .mic {
+  width: 88px;
+  height: 88px;
+  background: var(--surface);
+  border: 2px solid var(--blu);
+  color: var(--txt);
+}
+
+.controls .end {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--txt);
+}
+
+.controls .end:not(:disabled) {
+  background: var(--red-dark);
+  border-color: var(--red);
+  color: var(--txt-white);
+}
+
+/* Listening state: pulsing blue ring + clear "Listening…" indicator */
+.controls .mic.listening {
+  background: var(--blu-solid);
+  border-color: var(--blu-light);
+  color: var(--txt-white);
+  animation: mic-pulse 1.3s ease-out infinite;
+}
+
+.controls .mic.listening::after {
+  content: "Listening…";
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blu-light);
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--blu-ring);
+  }
+  70% {
+    box-shadow: 0 0 0 14px var(--blu-ring-fade);
+  }
+  100% {
+    box-shadow: 0 0 0 0 var(--blu-ring-fade);
+  }
+}
+
+.typeform {
+  display: flex;
+  gap: 8px;
+}
+
+.typeform input {
+  flex: 1;
+  min-width: 0;
+}
+
+.replays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.replays button {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#btn-phone.on {
+  background: var(--grn-solid);
+  color: var(--txt-white);
+  border-color: var(--grn-border);
+}
+
+.auto {
+  color: var(--mut);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.auto.tip {
+  display: block;
+}
+
+/* ---------- Operator Console (readable from 2 metres) ---------- */
+.console {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.stat-label {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stats b {
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--txt);
+  word-break: break-word;
+}
+
+/* Emergency card uses red accent strictly for emergency visibility */
+.stat-emergency {
+  border-color: var(--red-dark);
+  background: linear-gradient(180deg, var(--red-bg) 0%, var(--card) 100%);
+}
+
+.stat-emergency .stat-label {
+  color: var(--red-text);
+}
+
+.stat-emergency b {
+  color: var(--txt-white);
+}
+
+/* Map area */
+.mapwrap {
+  position: relative;
+  flex: 1;
+  min-height: 224px;
+  display: flex;
+}
+
+#map {
+  flex: 1;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+
+.maptools {
+  position: absolute;
+  left: 56px;
+  top: 12px;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.maptools button {
+  background: var(--map-btn-bg);
+  color: var(--txt);
+  border: 1px solid var(--map-btn-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+
+.maptools button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.maptools button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Dark HUD & glowing Leaflet vector overlays */
+#map {
+  background: var(--bg);
+}
+
+.leaflet-overlay-pane svg path {
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.35));
+}
+
+.leaflet-control-zoom a,
+.leaflet-control-layers {
+  background: var(--card) !important;
+  color: var(--txt) !important;
+  border-color: var(--line) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--surface-hover) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip,
+.leaflet-tooltip {
+  background: var(--card);
+  color: var(--txt);
+  border: 1px solid var(--line);
+}
+
+.map-hud {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--map-hud-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-metrics {
+  display: flex;
+  gap: 16px;
+}
+
+.hud-stat span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--mut);
+}
+
+.hud-stat b {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.hud-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lg-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.lg-search { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+.lg-route { background: var(--grn-border); box-shadow: 0 0 6px var(--grn-border); }
+.lg-pin { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.lg-hosp { background: var(--purple); box-shadow: 0 0 6px var(--purple); }
+
+/* Emergency ambulance ETA badge */
+.eta {
+  background: var(--red);
+  color: var(--txt-white);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.svframe {
+  position: absolute;
+  inset: 0;
+  z-index: 1100;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--sv-bg);
+}
+
+.svframe iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.svframe button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  background: var(--map-btn-bg);
+  color: var(--txt-inverse);
+  border: 1px solid var(--map-btn-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+
+.amb-icon {
+  font-size: 28px;
+  line-height: 28px;
+  filter: drop-shadow(0 2px 3px var(--shadow-amb));
+}
+
+/* Bottom 3 info panels */
+.panels {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.1fr;
+  gap: 12px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 16px;
+  max-height: 184px;
+  overflow-y: auto;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.transcript {
+  font-style: italic;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--txt);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.chip b {
+  color: var(--blu-light);
+}
+
+.cands {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.cands li {
+  margin-bottom: 8px;
+}
+
+.bar {
+  height: 8px;
+  background: var(--bar-track);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--blu);
+}
+
+.cands li.top .bar i {
+  background: var(--grn);
+}
+
+.muted {
+  color: var(--mut);
+}
+
+.events {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.events .t {
+  color: var(--mut);
+  display: inline-block;
+  width: 48px;
+  font-weight: 600;
+}
+
+.sms {
+  margin-top: 8px;
+  background: var(--sms-bg);
+  border: 1px solid var(--sms-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .controls .mic.listening {
+    animation: none;
+    box-shadow: 0 0 0 6px var(--blu-ring);
+  }
+  button {
+    transition: none;
+  }
+}
+
+/* ---------- Laptop height fit (e.g. 1366x768 with browser chrome) ---------- */
+@media (max-height: 820px) and (min-width: 901px) {
+  body {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  main {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .phone {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .chat {
+    min-height: 96px;
+  }
+
+  .controls {
+    padding: 4px 0 12px;
+    gap: 12px;
+  }
+
+  .controls .call,
+  .controls .end {
+    width: 68px;
+    height: 68px;
+    font-size: 12px;
+  }
+
+  .controls .mic {
+    width: 76px;
+    height: 76px;
+    font-size: 12px;
+  }
+
+  .console {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 8px 12px;
+  }
+
+  .stats b {
+    font-size: clamp(16px, 1.4vw, 20px);
+  }
+
+  .mapwrap {
+    min-height: 192px;
+  }
+
+  .panel {
+    max-height: 144px;
+    padding: 10px 12px;
+  }
+}
+
+/* ---------- Responsive: Phone / Tablet (caller panel on top, map below) ---------- */
+@media (max-width: 900px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+
+  main {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 16px;
+    overflow: visible;
+  }
+
+  .phone {
+    height: auto;
+    overflow: visible;
+  }
+
+  .chat {
+    min-height: 176px;
+    max-height: 40vh;
+  }
+
+  .controls .call,
+  .controls .end {
+    width: 72px;
+    height: 72px;
+  }
+
+  .controls .mic {
+    width: 80px;
+    height: 80px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mapwrap {
+    min-height: 320px;
+    height: 48vh;
+  }
+
+  .panels {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    max-height: none;
+  }
+}

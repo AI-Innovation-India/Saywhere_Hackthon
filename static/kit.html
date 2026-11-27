@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceKit</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+ .form{display:flex;flex-direction:column;gap:10px}
+ .field{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ .field label{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+ .field b{font-size:18px}.field.filled{border-color:#1f5134}.field.filled b{color:var(--grn)}
+ .done{background:#0b2a17;border:1px solid #1f5134;border-radius:12px;padding:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="dot"></span><span id="title">VoiceKit</span></div>
+<div class="pills"><span id="pill-brain" class="pill">…</span></div></header>
+<main>
+  <section class="phone">
+    <div class="phone-top"><div class="phone-title">Speak</div>
+      <select id="lang"><option value="en-IN">Tanglish / English</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिंदी</option></select></div>
+    <div id="chat" class="chat"><div class="hint">Press <b>Start</b> and talk.</div></div>
+    <div class="controls"><button id="btn-start" class="call">▶ Start</button><button id="btn-mic" class="mic" disabled>🎙️ Speak</button><button id="btn-reset" class="end">Reset</button></div>
+    <form id="typeform" class="typeform"><input id="typein" placeholder="…or type (backup)"><button>Send</button></form>
+    <label class="auto"><input type="checkbox" id="autolisten" checked> Hands-free</label>
+  </section>
+  <section class="console">
+    <div id="form" class="form"></div>
+    <div id="done" class="done hidden"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let C = {}, S = null, listening = false, recog = null, busy = false;
+const langKey = () => ({ "ta-IN": "ta", "hi-IN": "hi" }[$("lang").value] || "en");
+async function init() {
+  C = await (await fetch("/api/kit/config")).json();
+  const app = await (await fetch("/api/config")).json(); C.sarvam = app.sarvam;
+  $("title").textContent = C.title; document.title = C.title;
+  $("pill-brain").textContent = C.llm ? "AI: on" : "AI: scripted (add key)"; $("pill-brain").classList.toggle("on", C.llm);
+  drawForm({});
+  $("btn-start").onclick = start; $("btn-mic").onclick = () => listening ? stop() : listen();
+  $("btn-reset").onclick = () => location.reload();
+  $("typeform").onsubmit = e => { e.preventDefault(); const v = $("typein").value.trim(); if (v) { $("typein").value = ""; send(v); } };
+}
+function drawForm(vals) {
+  $("form").innerHTML = C.fields.map(f => `<div class="field ${vals[f.name] ? "filled" : ""}"><label>${f.label}</label><b>${vals[f.name] ?? "—"}</b></div>`).join("");
+}
+async function start() { $("btn-start").disabled = true; $("btn-mic").disabled = false; const g = C.greeting[langKey()] || C.greeting.en; add("ai", g); await speak(g, langKey()); if ($("autolisten").checked) listen(); }
+async function send(text) {
+  stop(); add("you", text); busy = true;
+  const r = await (await fetch("/api/kit/turn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: S, text }) })).json();
+  busy = false; S = r.session; drawForm(r.fields); add("ai", r.say); await speak(r.say, r.lang);
+  if (r.done) { $("done").textContent = "✅ Done: " + JSON.stringify(r.fields); $("done").classList.remove("hidden"); return; }
+  if ($("autolisten").checked) listen();
+}
+function listen() {
+  if (listening || busy) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  recog = new SR(); recog.lang = $("lang").value; let fin = "";
+  recog.onresult = e => { for (const r of e.results) if (r.isFinal) fin = r[0].transcript; };
+  recog.onend = () => { setL(false); if (fin.trim()) send(fin.trim()); };
+  recog.onerror = () => setL(false); recog.start(); setL(true);
+}
+function stop() { try { recog && recog.stop(); } catch (_) {} setL(false); }
+function setL(on) { listening = on; $("btn-mic").classList.toggle("listening", on); $("btn-mic").textContent = on ? "■ Stop" : "🎙️ Speak"; }
+async function speak(text, lang) {
+  if (C.sarvam) { try { const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang }) });
+    if (r.ok) { const j = await r.json(); return new Promise(res => { const a = new Audio("data:audio/wav;base64," + j.audio); a.onended = res; a.onerror = res; a.play().catch(res); }); } } catch (_) {} }
+  return new Promise(res => { if (!window.speechSynthesis) return res(); const u = new SpeechSynthesisUtterance(text); u.lang = { ta: "ta-IN", hi: "hi-IN" }[lang] || "en-IN"; u.onend = res; u.onerror = res; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 9000); });
+}
+function add(who, text) { const h = $("chat").querySelector(".hint"); if (h) h.remove(); const d = document.createElement("div"); d.className = "msg " + (who === "ai" ? "ai" : "caller"); d.innerHTML = `<small>${who === "ai" ? "AI" : "You"}</small>${String(text).replace(/</g, "&lt;")}`; $("chat").appendChild(d); $("chat").scrollTop = 1e9; }
+init();
+</script>
+</body>
+</html>

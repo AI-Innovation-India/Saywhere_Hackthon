@@ -1,0 +1,306 @@
+"""SayWhere server.  Run:  uvicorn app.main:app --reload --port 8000  then open http://localhost:8000
+
+Optional keys (put in a .env file or your shell):
+  SARVAM_API_KEY   - Indian-language speech-to-text and voice (better than the browser's)
+  OPENAI_API_KEY   - or GEMINI_API_KEY: smarter landmark understanding (rules are used if absent)
+Without any key, everything still works using the browser's speech engine and the rule-based engine.
+"""
+from __future__ import annotations
+
+import base64
+import os
+import time
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, File, Form, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .dialog import SAY, SESSIONS, Session, handle_turn, session_from_dict
+from .kit import router as kit_router
+from .locate import Gazetteer
+from . import route as routing
+from . import incidents
+from . import rural
+from . import guard
+from .extract import extract
+from .locate import locate
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_env():
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env()
+_gz_path = Path(os.getenv("GAZETTEER", ROOT / "data" / "gazetteer.json"))
+if not _gz_path.exists():  # slim deploys ship only the raw OSM rows; build the gazetteer on start
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    from build_gazetteer import main as _build
+    _gz_path = Path("/tmp/gazetteer.json")
+    _build(str(ROOT / "data" / "raw_pallavaram_chromepet.txt"), str(_gz_path))
+GZ = Gazetteer(_gz_path)
+app = FastAPI(title="SayWhere")
+app.middleware("http")(guard.rate_limit_middleware)
+app.include_router(kit_router)
+from .phone import router as phone_router  # noqa: E402
+app.include_router(phone_router)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+
+@app.middleware("http")
+async def always_fresh_page(request, call_next):
+    """The browser must always load the current screen code (no stale copy after an update)."""
+    resp = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/") or request.url.path == "/kit":
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+class Turn(BaseModel):
+    session: str | None = None
+    text: str = ""
+    snapshot: dict | None = None   # the call's state, carried by the browser (works on serverless hosts)
+    asr_conf: float | None = None  # speech recogniser's confidence for this utterance, if the browser gave one
+
+
+@app.get("/")
+def index():
+    return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/kit")
+def kit_page():
+    return FileResponse(ROOT / "static" / "kit.html")
+
+
+@app.get("/api/config")
+def config():
+    lat, lon = GZ.centre()
+    return {"sarvam": bool(os.getenv("SARVAM_API_KEY")),
+            "edge_tts": _has_edge_tts(),
+            "llm": bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")),
+            "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
+            "centre": [lat, lon], "pois": len(GZ.pois), "greet": SAY["greet"],
+            "sarvam_usage": guard.sarvam_usage()}
+
+
+@app.get("/api/pois")
+def pois():
+    return [{k: p[k] for k in ("name", "category", "lat", "lon")} for p in GZ.pois]
+
+
+_ROAD_GRID_CACHE: list[list[list[float]]] | None = None
+
+
+@app.get("/api/road_grid")
+def road_grid():
+    """Return local OpenStreetMap road polylines so the street grid renders even offline."""
+    global _ROAD_GRID_CACHE
+    if _ROAD_GRID_CACHE is None:
+        import json
+        gr = routing.graph()
+        if gr is None or not routing.ROADS_FILE.exists():
+            _ROAD_GRID_CACHE = []
+        else:
+            raw = json.loads(routing.ROADS_FILE.read_text(encoding="utf-8"))
+            nodes = raw.get("nodes", {})
+            lines = []
+            for w in raw.get("ways", []):
+                if w.get("h") in routing.NOT_FOR_VEHICLES:
+                    continue
+                pts = [nodes[str(n)] for n in w.get("nd", []) if str(n) in nodes]
+                if len(pts) >= 2:
+                    lines.append(pts)
+            _ROAD_GRID_CACHE = lines
+    return _ROAD_GRID_CACHE
+
+
+@app.post("/api/session")
+def new_session():
+    s = Session()
+    SESSIONS[s.id] = s
+    return {"session": s.id}
+
+
+@app.post("/api/turn")
+def turn(t: Turn):
+    if t.snapshot:
+        s = session_from_dict(t.snapshot)
+    else:
+        s = SESSIONS.get(t.session or "") or Session()
+    SESSIONS[s.id] = s
+    t0 = time.perf_counter()
+    out = handle_turn(s, t.text, GZ, t.asr_conf)
+    out["server_ms"] = round((time.perf_counter() - t0) * 1000)
+    return out
+
+
+class Peek(BaseModel):
+    text: str
+
+
+@app.post("/api/peek")
+def peek(p: Peek):
+    """Live guess while the caller is still talking: runs the locator on the partial words.
+    Read-only: it never changes the conversation, so a half-heard word can't trigger a read-back."""
+    t0 = time.perf_counter()
+    try:
+        ex = extract(p.text, GZ.names_for_extract())
+        r = locate(ex, GZ)
+    except Exception:
+        return {"candidates": [], "status": "none"}
+    cands = r.get("candidates") or []
+    if not cands and (R := rural.get()):           # highway / village talk: try the rural engine too
+        try:
+            cands = rural.locate(p.text, R)["candidates"]
+        except Exception:
+            cands = []
+    top = [{k: c[k] for k in ("lat", "lon", "confidence")} | {"landmarks": [lm["name"] for lm in c["landmarks"]]}
+           for c in cands[:3]]
+    return {"status": r["status"], "candidates": top, "rough": r.get("rough"),
+            "heard": [m.text for m in ex.mentions], "server_ms": round((time.perf_counter() - t0) * 1000)}
+
+
+@app.get("/api/rural_status")
+def api_rural_status():
+    rural.get()
+    return rural.status()
+
+
+@app.on_event("startup")
+def _warm_up():
+    """Start the one-time downloads (highways/villages, hospitals) as soon as the server starts."""
+    rural.get()
+    incidents.hospitals()
+
+
+@app.get("/api/hospitals")
+def api_hospitals():
+    return incidents.hospitals()
+
+
+@app.get("/api/incidents")
+def api_incidents():
+    return incidents.open_incidents()
+
+
+@app.post("/api/incidents/reset")
+def api_incidents_reset():
+    incidents.reset_incidents()
+    return {"ok": True}
+
+
+class RoadReport(BaseModel):
+    lat: float
+    lon: float
+    kind: str = "blocked"          # "blocked" or "narrow"
+
+
+@app.get("/api/route")
+def api_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float, hour: int | None = None):
+    """Fastest vs ambulance-safe route on real OpenStreetMap roads (A*)."""
+    t0 = time.perf_counter()
+    out = routing.plan((from_lat, from_lon), (to_lat, to_lon), hour)
+    out["server_ms"] = round((time.perf_counter() - t0) * 1000)
+    return out
+
+
+@app.post("/api/road_report")
+def api_road_report(r: RoadReport):
+    """A driver reports a blocked or narrow road; every later route avoids it."""
+    if r.kind not in ("blocked", "narrow"):
+        return JSONResponse({"error": "kind must be blocked or narrow"}, status_code=400)
+    return {"saved": routing.add_feedback(r.lat, r.lon, r.kind), "total": len(routing.load_feedback())}
+
+
+SARVAM_LANG = {"ta": "ta-IN", "hi": "hi-IN", "en": "en-IN"}
+
+
+@app.post("/api/stt")
+async def stt(audio: UploadFile = File(...), lang: str = Form("unknown")):
+    """Sarvam speech-to-text (code-mixed). Returns 501 if no key -> browser falls back."""
+    key = os.getenv("SARVAM_API_KEY")
+    if not key:
+        return JSONResponse({"error": "no SARVAM_API_KEY"}, status_code=501)
+    if not guard.sarvam_budget_ok():   # daily paid-credit cap reached: browser falls back to its free voice
+        return JSONResponse({"error": "daily Sarvam limit reached"}, status_code=501)
+    data = await audio.read()
+    files = {"file": (audio.filename or "audio.webm", data, audio.content_type or "audio/webm")}
+    form = {"model": os.getenv("SARVAM_STT_MODEL", "saarika:v2.5"),
+            "language_code": SARVAM_LANG.get(lang, "unknown")}
+    try:
+        async with httpx.AsyncClient(timeout=20) as c:
+            r = await c.post("https://api.sarvam.ai/speech-to-text",
+                             headers={"api-subscription-key": key}, data=form, files=files)
+        j = r.json()
+        return {"text": j.get("transcript", ""), "lang": j.get("language_code"), "raw": j}
+    except Exception as e:  # never let the demo die on a network error
+        return JSONResponse({"error": str(e)}, status_code=502)
+
+
+class TTSIn(BaseModel):
+    text: str
+    lang: str = "en"
+
+
+EDGE_VOICES = {
+    "ta": "ta-IN-PallaviNeural",
+    "hi": "hi-IN-SwaraNeural",
+    "en": "en-IN-NeerjaNeural",
+}
+
+
+def _has_edge_tts() -> bool:
+    try:
+        import edge_tts  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+async def _edge_tts_audio(text: str, lang: str) -> str:
+    import base64
+    import edge_tts
+
+    voice = EDGE_VOICES.get(lang, EDGE_VOICES["en"])
+    comm = edge_tts.Communicate(text, voice)
+    chunks = bytearray()
+    async for msg in comm.stream():
+        if msg["type"] == "audio":
+            chunks.extend(msg["data"])
+    if not chunks:
+        raise RuntimeError("empty edge-tts audio")
+    return base64.b64encode(bytes(chunks)).decode("ascii")
+
+
+@app.post("/api/tts")
+async def tts(t: TTSIn):
+    """Sarvam text-to-speech, with zero-key Edge neural voice fallback before browser speechSynthesis."""
+    key = os.getenv("SARVAM_API_KEY")
+    if key and guard.sarvam_budget_ok():
+        body = {"inputs": [t.text], "target_language_code": SARVAM_LANG.get(t.lang, "en-IN"),
+                "model": os.getenv("SARVAM_TTS_MODEL", "bulbul:v2"),
+                "speaker": os.getenv("SARVAM_SPEAKER", "anushka")}
+        try:
+            async with httpx.AsyncClient(timeout=20) as c:
+                r = await c.post("https://api.sarvam.ai/text-to-speech",
+                                 headers={"api-subscription-key": key}, json=body)
+            audio = r.json()["audios"][0]
+            return {"audio": audio, "mime": "audio/wav", "provider": "sarvam"}
+        except Exception:
+            pass
+    try:
+        audio = await _edge_tts_audio(t.text, t.lang)
+        return {"audio": audio, "mime": "audio/mpeg", "provider": "edge"}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=501)

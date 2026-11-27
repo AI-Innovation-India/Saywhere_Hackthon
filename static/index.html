@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayWhere — speak landmarks, get an exact location</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.href='/static/vendor/leaflet.css'">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot" aria-hidden="true"></span>
+    <span>SayWhere</span>
+    <small>voice-to-location</small>
+  </div>
+  <div class="pills" role="status" aria-label="System status">
+    <span id="pill-speech" class="pill">Speech: …</span>
+    <span id="pill-brain" class="pill">Brain: …</span>
+    <span id="pill-pois" class="pill">Map: …</span>
+    <span id="pill-line" class="pill" title="Background noise on the caller's line">Line: …</span>
+  </div>
+</header>
+
+<main>
+  <!-- CALLER PHONE -->
+  <section class="phone" aria-label="Caller phone">
+    <div class="phone-top">
+      <h1 class="phone-title">Caller · any phone</h1>
+      <select id="lang" title="Speech recognition language" aria-label="Speech recognition language">
+        <option value="auto" selected>Auto-detect (TA / HI / EN)</option>
+        <option value="en-IN">Tanglish / English</option>
+        <option value="ta-IN">தமிழ் Tamil</option>
+        <option value="hi-IN">हिंदी Hindi</option>
+      </select>
+    </div>
+
+    <div id="chat" class="chat" role="log" aria-live="polite" aria-label="Call conversation">
+      <div class="hint">Press <b>Call</b> and speak like you'd guide an auto driver.</div>
+    </div>
+
+    <div class="controls" role="group" aria-label="Call controls">
+      <button id="btn-call" type="button" class="call" aria-label="Start emergency call">📞 Call</button>
+      <button id="btn-mic" type="button" class="mic" aria-label="Speak or stop listening" disabled>🎙️ Speak</button>
+      <button id="btn-end" type="button" class="end" aria-label="End call" disabled>End</button>
+    </div>
+
+    <form id="typeform" class="typeform" aria-label="Type caller message">
+      <input id="typein" type="text" placeholder="…or type what the caller says (backup)" autocomplete="off" aria-label="Type what the caller says">
+      <button type="submit" aria-label="Send typed message">Send</button>
+    </form>
+
+    <div class="replays" role="group" aria-label="Demo calls">
+      <span>Demo calls:</span>
+      <button type="button" data-demo="0" aria-label="Run Tamil 2 temples demo call">Tamil · 2 temples</button>
+      <button type="button" data-demo="1" aria-label="Run Hindi Pammal demo call">Hindi · Pammal</button>
+      <button type="button" data-demo="2" aria-label="Run English wrong guess demo call">English · wrong guess</button>
+      <button id="btn-phone" type="button" title="Show the newest real phone call (dial the SayWhere number from any phone)" aria-label="Toggle live phone line monitor">📞 Phone line</button>
+    </div>
+
+    <label class="auto" for="autolisten">
+      <input type="checkbox" id="autolisten" checked>
+      Hands-free (listen after each reply)
+    </label>
+    <p class="auto tip">Tip: press <b>Space</b> or <b>✋ Interrupt</b> to talk over SayWhere · say "operator" for a human</p>
+  </section>
+
+  <!-- OPERATOR CONSOLE -->
+  <section class="console" aria-label="Operator console">
+    <div class="stats" role="region" aria-label="Call metrics">
+      <div class="stat-card">
+        <span class="stat-label">Time</span>
+        <b id="st-time">0.0s</b>
+      </div>
+      <div class="stat-card stat-emergency">
+        <span class="stat-label">Emergency</span>
+        <b id="st-emg">—</b>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Status</span>
+        <b id="st-status" aria-live="polite">Waiting for call</b>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Confidence</span>
+        <b id="st-conf">—</b>
+      </div>
+      <div class="stat-card" title="Time from the caller finishing to the AI's reply being ready">
+        <span class="stat-label">Reply time</span>
+        <b id="st-reply">—</b>
+      </div>
+    </div>
+
+    <div class="mapwrap" role="region" aria-label="Incident map">
+      <div id="map"></div>
+      <div class="maptools">
+        <button id="btn-sv" type="button" aria-label="Open Street View for top location" disabled>🏠 Street View</button>
+        <button id="btn-report" type="button" title="Driver feedback: mark a blocked road; routes avoid it from now on" aria-label="Report a blocked road on the map">🚧 Report blocked road</button>
+        <span id="amb-eta" class="eta hidden" role="status" aria-live="polite"></span>
+      </div>
+      <div id="sv-frame" class="svframe hidden" role="dialog" aria-label="Street View">
+        <button id="sv-close" type="button" aria-label="Close Street View">✕ Close</button>
+      </div>
+      <div id="map-hud" class="map-hud hidden" aria-hidden="true">
+        <div class="hud-metrics">
+          <div class="hud-stat"><span>A* JUNCTIONS</span><b id="hud-explored">0</b></div>
+          <div class="hud-stat"><span>ROUTE</span><b id="hud-dist">—</b></div>
+        </div>
+        <div class="hud-legend">
+          <span><i class="lg-dot lg-search"></i>A* search</span>
+          <span><i class="lg-dot lg-route"></i>Route</span>
+          <span><i class="lg-dot lg-pin"></i>Confirmed</span>
+          <span><i class="lg-dot lg-hosp"></i>Hospital</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels" role="region" aria-label="Dispatch details">
+      <article class="panel">
+        <h2>Heard</h2>
+        <div id="transcript" class="transcript">—</div>
+        <div id="chips" class="chips"></div>
+      </article>
+      <article class="panel">
+        <h2>Top locations</h2>
+        <ol id="cands" class="cands"><li class="muted">—</li></ol>
+      </article>
+      <article class="panel">
+        <h2>Dispatch</h2>
+        <div id="events" class="events" aria-live="polite"></div>
+        <div id="sms" class="sms hidden"></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.L || document.write('<script src="/static/vendor/leaflet.js"><\/script>')</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
