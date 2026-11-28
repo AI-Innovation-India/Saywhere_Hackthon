@@ -116,7 +116,7 @@ def hi_to_latin(word: str) -> str:
 
 # English words written in Devanagari, as the map spells them
 _HI_LOAN = {"mol": "mall", "mal": "mall", "thietar": "theatre", "thiyetar": "theatre", "theatar": "theatre",
-            "stors": "stores", "stor": "store", "finiks": "phoenix", "finix": "phoenix", "foram": "forum",
+            "stors": "stores", "stor": "stores", "finiks": "phoenix", "finix": "phoenix", "foram": "forum",
             "aspatal": "hospital", "haspital": "hospital", "hospitl": "hospital", "steshan": "station",
             "stesan": "station", "relve": "railway", "skul": "school", "iskul": "school", "benk": "bank",
             "baink": "bank", "petrol": "petrol", "pamp": "pump", "panp": "pump", "sigal": "signal",
@@ -126,7 +126,9 @@ _HI_LOAN = {"mol": "mall", "mal": "mall", "thietar": "theatre", "thiyetar": "the
             "restorent": "restaurant", "bas": "bus", "stop": "stop", "dipo": "depot", "brij": "bridge",
             "flaiovar": "flyover", "jankshan": "junction", "sarkal": "circle", "get": "gate", "nambar": "number",
             "kros": "cross", "men": "main", "blok": "block", "leaut": "layout", "nagar": "nagar",
-            "kromapet": "chromepet", "krompet": "chromepet", "kromepet": "chromepet", "gindi": "guindy",
+            "kromapet": "chromepet", "krompet": "chromepet", "kromapit": "chromepet", "krompit": "chromepet",
+            "savana": "saravana", "savna": "saravana", "sarvana": "saravana", "savarana": "saravana",
+            "savaranar": "saravana", "savarnar": "saravana", "sarvanath": "saravana", "saravna": "saravana", "kromepet": "chromepet", "gindi": "guindy",
             "adayar": "adyar", "tambaram": "tambaram", "pammal": "pammal", "vaitfild": "whitefield",
             "vhaitfild": "whitefield", "indiranagar": "indiranagar", "jayanagar": "jayanagar"}
 
