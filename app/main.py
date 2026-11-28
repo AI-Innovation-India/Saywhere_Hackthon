@@ -326,15 +326,24 @@ async def tts(t: TTSIn):
     """Sarvam text-to-speech, with zero-key Edge neural voice fallback before browser speechSynthesis."""
     key = os.getenv("SARVAM_API_KEY")
     if key and guard.sarvam_budget_ok():
-        body = {"inputs": [t.text], "target_language_code": SARVAM_LANG.get(t.lang, "en-IN"),
-                "model": os.getenv("SARVAM_TTS_MODEL", "bulbul:v2"),
-                "speaker": os.getenv("SARVAM_SPEAKER", "anushka")}
+        model = os.getenv("SARVAM_TTS_MODEL", "bulbul:v3")
+        if model in ("bulbul:v1", "bulbul:v2"):         # retired by Sarvam (400 "deprecated", 28 Nov)
+            model = "bulbul:v3"
+        speaker = os.getenv("SARVAM_SPEAKER", "priya")
+        if speaker == "anushka":                        # a v2-only voice
+            speaker = "priya"
+        body = {"text": t.text, "target_language_code": SARVAM_LANG.get(t.lang, "en-IN"),
+                "model": model, "speaker": speaker}
         try:
             async with httpx.AsyncClient(timeout=20) as c:
                 r = await c.post("https://api.sarvam.ai/text-to-speech",
                                  headers={"api-subscription-key": key}, json=body)
+                if r.status_code == 400 and "speaker" in r.text.lower():   # unknown voice: use Sarvam's default
+                    body.pop("speaker")
+                    r = await c.post("https://api.sarvam.ai/text-to-speech",
+                                     headers={"api-subscription-key": key}, json=body)
             audio = r.json()["audios"][0]
-            calllog.log(t.sid or None, "TTS", engine="sarvam", lang=t.lang)
+            calllog.log(t.sid or None, "TTS", engine="sarvam", lang=t.lang, model=model, speaker=body.get("speaker"))
             return {"audio": audio, "mime": "audio/wav", "provider": "sarvam"}
         except Exception as e:   # TEMP: why Sarvam's voice was skipped (28 Nov: calls fell back to Edge)
             calllog.log(t.sid or None, "SARVAM_TTS_FAIL", error=str(e)[:200],

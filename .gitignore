@@ -8,3 +8,5 @@ data/road_feedback.json
 bench/results.csv
 bench/report_*.json
 logs/
+tools/voice_test/*.wav
+tools/voice_test/meta*.json

@@ -29,7 +29,7 @@ CATEGORY_WORDS = {
     "bakery": ["bakery", "bakes", "sweets", "பேக்கரி"],
     "post_office": ["post office", "தபால் நிலையம்", "डाकघर"],
     "jewellery": ["jewellery shop", "jewellery", "jewellers", "jewelry", "nagai kadai", "nagaikadai", "நகைக்கடை", "நகை கடை"],
-    "textile": ["textiles", "textile", "silks", "silk house", "dress shop", "clothes shop", "javuli kadai", "துணிக்கடை"],
+    "textile": ["textiles", "textile", "silks", "silk", "silk house", "dress shop", "clothes shop", "javuli kadai", "துணிக்கடை"],
     "restaurant": ["restaurant", "hotel", "mess", "biryani", "unavagam", "உணவகம்", "ஹோட்டல்", "होटल"],
     "hall": ["kalyana mandapam", "thirumana mandapam", "marriage hall", "wedding hall", "mandapam", "mahal",
              "மண்டபம்", "மஹால்"],
@@ -114,7 +114,10 @@ STOPWORDS = set(
     "hai hain mein yahan wahan jaldi bhaiya ji ka ki ke ko se aur hum main "
     # Tanglish as Tamil-script speech-to-text comes out after app/translit.py
     "sikkiram vanga nan naan irukku irukken iruken periya chinna big small peru theriyala "
-    "ennoda enga ange inge pakkam".split()
+    "ennoda enga ange inge pakkam "
+    # spoken fillers ("landmark vanthu pathinganna Velachery Chennai Silks", 28 Nov call)
+    "pathinganna paathinganna pathingana paathingana pathinga vanthu vandhu landmark land lend mark "
+    "ana aana aanaa illaiya illaya intha indha antha andha angathan inga".split()
 )
 # words that are part of many names but never a landmark ON THEIR OWN ("Electronic City" -> "UB City").
 # Kept out of STOPWORDS so "UB City mall" still reads as one name.
@@ -125,6 +128,15 @@ ALONE_NEVER = set("city town layout phase sector stage nagar colony bangalore be
 # known locality names for the demo zone (spoken area hint -> centre)
 # ---- cities. Each call searches ONE city's landmarks: mixing cities made common names ("Indian Oil", "SBI",
 # "Palace") collide across 300 km. The default city is SAYWHERE_CITY; a caller naming a Bengaluru area switches.
+# how an area is SAID back (spelling variants share one name)
+AREA_DISPLAY = {"velacheri": "Velachery", "chrompet": "Chromepet", "vijaya nagar": "Vijayanagar",
+                "electronics city": "Electronic City", "e city": "Electronic City", "bangalore": "Bengaluru"}
+
+
+def area_name(a: str) -> str:
+    return AREA_DISPLAY.get(a, a.title())
+
+
 CITY_CENTRES = {"chennai": (12.9559, 80.1420), "bengaluru": (12.9634, 77.6158)}
 # Language SayWhere GREETS in, per city (before the caller speaks; it then follows the caller's language).
 # Bengaluru greets in English: Kannada replies are not built yet.

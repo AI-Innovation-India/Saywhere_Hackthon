@@ -77,3 +77,33 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 - [ ] G3. Caller said two areas ("Electronic City, Whitefield", 15 km apart): we took one silently. Should ask "Electronic City or Whitefield?"
 - [ ] G4. Greeting was Tamil because server city = Chennai and dropdown = Auto; caller was in Bengaluru. Expected by design (greeting can't know the city before the caller speaks).
 - [ ] G5. Map: no A* outside our road data (Electronic City) → route came from public OSRM. Dark map tiles looked empty – check the "Streets" layer. A* for full Chennai + Bengaluru → Antigravity (prompt in chat, 28 Nov).
+
+## H. Call log 28 Nov 12:25 (Tamil, Chennai Silks Velachery) – fixed, not pushed
+- [x] H1. Sarvam wrote Tamil script: "சென்னை சில்க்" → "sennai silk", "வளைச்செரி" → "valaicheri" → nothing matched, 3 tries → operator. Fixed: Tamil-script place names (Chennai, Velachery + misheard forms, Pallavaram, Guindy, Tambaram, Adyar, T Nagar…), "silk" = textile shop, areas matched by sound ("valaicheri" = Velachery), multi-word names by sound. First sentence now → "You are near Chennai Silks. Correct?"
+- [x] H2. Sarvam voice never played: **bulbul:v2 is retired by Sarvam** (400 "deprecated"). Now bulbul:v3, speaker priya (v2's "anushka" doesn't exist in v3). Dee's .env updated (also PHONE_LANG cleared).
+- Benchmark: Chennai 91.0% / confidently-wrong 0.5%; Bengaluru 81.3% / 2.5% (was 2.6%). 144 tests.
+
+## I. Call log 28 Nov 12:44 – fixed, not pushed
+- [x] I1. Sarvam voice now works (bulbul:v3, priya) ✅
+- [x] I2. "landmark vanthu pathinganna Velachery Chennai Silks" → name read as "pathinganna velachery chennai" → "Which Velachery?" loop. Fixed: area said before a real name is the area, not the name; every repeat of the area is skipped; spoken fillers (pathinganna, vanthu, landmark) ignored. Now → "near Chennai Silks. Correct?" first turn.
+- [x] I3. Second voices: after the caller speaks, only sound near the caller's own loudness keeps the recording open (bystander/TV can't drag the turn on); logged as far_voice_ms. Background words still reach Sarvam: only landmark/emergency words are used, and the read-back is the safety net.
+- [ ] I4. Not done: real speaker separation (Sarvam diarization is batch-only, not live). Round 3.
+
+## J. Call log 28 Nov 12:55 – cut off while still talking (fixed, not pushed)
+- [x] J1. Cause: my second-voice rule (I3) treated the caller's own softer words as "someone else" (far_voice_ms=600 in the cut turn), and the Sarvam path ended a turn after only 1.8 s of quiet. Now: 2.4 s of real quiet ends a turn; any sound keeps it open (a quieter voice for at most 4 s past the caller's last clear words). Log adds longest_pause_ms to tune PAUSE_MS from real calls.
+- [ ] J2. Sarvam misheard "மயக்கம் போட்டு விழுந்துட்டாரு" as "மாய்க்க மட்டும் வீண்ட்டாரு" → condition not recognised (call still went right: asked "awake and breathing?").
+
+## K. Gaps after "aama" + voice tests in Chrome (28 Nov 13:02 log) – fixed, not pushed
+- [x] K1. One-word "ஆமா. கரெக்ட்." recording stayed open **14 s**: room noise slowly counted as the caller (caller loudness faded in the rule). Now the noise floor follows the last 1.5 s and the caller's loudness never fades.
+- [x] K2. Yes/no answers (read-back, "awake and breathing?") end after 1.4 s quiet, descriptions after 2.8 s (real pauses up to 2.0 s seen).
+- [x] K3. Auto-gain OFF on our mic stream: it boosted a far bystander to caller loudness as soon as the caller paused.
+- [x] K4. Automated voice test in real Chrome (fake mic playing speech files, tools/voice_test/): yes-answer, 1.5 s and 2 s mid-sentence pauses, fan noise, fan throughout, bystander −16 dB, trailing off → all end 2.8 s after the caller's last word, none cut; bystander −16 dB ends 6.7 s after. Known limit: a bystander as close as −12 dB keeps the turn open (up to 30 s cap).
+- [ ] K5. Reply gap after the caller stops = pause (1.4 / 2.8 s) + Sarvam STT ~0.5 s + Sarvam voice ~1.5–2.3 s. Voice generation is the biggest part; streaming TTS = Round 3.
+- [ ] K6. Dee: check caller_peak in the log with auto-gain off on the laptop mic (if < 0.05, quiet callers may not be detected).
+
+## L. Call log 28 Nov 13:36 – fixed, not pushed
+- [x] L1. **Double AI voice**: the 8–11 s "Are you there?" timer fired while a quiet caller was still recording (auto-gain off → "இல்ல" not detected) → it spoke "are you there" AND sent the recording → reply spoken on top. Now: only the newest line plays; the nudge never fires while the mic hears sound; if it fires, that recording is dropped. Speech threshold lowered for quiet mics (caller_peak was 0.045).
+- [x] L2. **Wrong pin "Ramraj Cotton"**: caller in Velachery said Chennai Silks; our map's only Chennai Silks is in Chromepet (9 km). Engine searched the whole city, then asked "supermarket?", then guessed another textile shop. Now a named place found only >4 km from the area the caller named is never used: "I can't find Chennai Silks in the area I cover…". Chennai 91.0→90.3% (safer refusals), confidently-wrong unchanged 0.5%.
+- [x] L3. "வெளச்செடி" (velachedi) recognised as Velachery and kept out of the shop name; "." ends a name; fillers ana/intha/angathan ignored; said back as "Velachery" (not "Velacheri").
+- [ ] L4. **Map data gap**: only 2,923 landmarks (Pallavaram/Chromepet, Velachery/Guindy, central Bengaluru). Big shops like Chennai Silks Velachery are missing. Option: full-city OSM landmark download (Antigravity, like roads) + faster name index.
+- [ ] L5. First reply in L2 case says "Okay, Velachery. Which shop…" without saying Chennai Silks isn't on our map (second reply does).

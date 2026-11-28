@@ -86,6 +86,15 @@ def _detect_area(t: str) -> str | None:
         for area in L.AREAS:
             if len(tok) >= 5 and fuzz.ratio(tok, area) >= 85:
                 return area
+    # by sound: speech-to-text spellings "valaicheri" / "velacheri" = Velachery (same first letter only)
+    from .locate import phonetic
+    for tok in t.split():
+        if len(tok) < 6:
+            continue
+        kt = phonetic(tok)
+        for area in L.AREAS:
+            if " " not in area and len(area) >= 6 and tok[0] == area[0] and fuzz.ratio(kt, phonetic(area)) >= 82:
+                return area
     return None
 
 
@@ -93,6 +102,7 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
     t = _norm(transcript)
     ex = Extraction(emergency=_detect_emergency(t), area=_detect_area(t), source="rules")
 
+    vocab = {w for gname, _ in (gazetteer_names or []) for w in (gname or "").split() if len(w) >= 4}
     tagged = []  # (start, end, kind, value)
     for cat, words in L.CATEGORY_WORDS.items():
         for s, e, p in _find_all(t, words):
@@ -107,10 +117,18 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
 
     # Area words themselves are not landmarks
     area_spans = []
-    if ex.area and ex.area in t:
-        i = t.find(ex.area)
-        area_spans.append((i, i + len(ex.area)))
+    if ex.area:                                   # EVERY time the area is said, not just the first
+        for mm in re.finditer(r"(?<![a-z])" + re.escape(ex.area) + r"(?![a-z])", t):
+            area_spans.append((mm.start(), mm.end()))
+        if " " not in ex.area:                    # ...and its speech-to-text spellings ("velachedi")
+            from .locate import phonetic as _pa
+            ka = _pa(ex.area)
+            for mm in re.finditer(r"[a-z]{5,}", t):
+                w = mm.group()
+                if w != ex.area and w[0] == ex.area[0] and (fuzz.ratio(w, ex.area) >= 80 or fuzz.ratio(_pa(w), ka) >= 82):
+                    area_spans.append((mm.start(), mm.end()))
 
+    area_tokens = {t[a:b] for a, b in area_spans if " " not in t[a:b] and t[a:b] != ex.area}   # "velachedi" for Velachery
     mentions: list[dict] = []
     used_named = set()
     for idx, (s, e, kind, val) in enumerate(tagged):
@@ -119,7 +137,12 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
             before = t[:s].split()
             name_words = []
             for w in reversed(before[-4:]):
-                if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                if w in (",", ".") or w.endswith(".") or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                    break
+                # "Velachery Chennai Silks": the area said before a real name is WHERE it is, not the name.
+                # ("Chromepet nir thad railway station" keeps Chromepet: "nir thad" is no name on our map)
+                if name_words and (w.strip(".,") in area_tokens or
+                                   (w.strip(".,") in L.AREAS and any(x in vocab for x in name_words))):
                     break
                 name_words.insert(0, w)
                 if len(name_words) == 3:
@@ -131,7 +154,7 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                 # keep the words before it too: "bhavani amman temple" is ONE temple, not "bhavani" + "amman"
                 pre = []
                 for w in reversed(t[:tagged[idx - 1][0]].split()[-2:]):
-                    if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                    if w in (",", ".") or w.endswith(".") or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
                         break
                     pre.insert(0, w)
                 name = " ".join(pre + [tagged[idx - 1][3][0]])
@@ -146,7 +169,7 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
         if kind == "named" and idx not in used_named and not any(a <= s < b for a, b in cat_spans):
             pre = []                                   # "bhavani amman" (no "temple" after it) is one name too
             for w in reversed(t[:s].split()[-2:]):
-                if w == "," or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
+                if w in (",", ".") or w.endswith(".") or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
                     break
                 pre.insert(0, w)
             start = s - (len(" ".join(pre)) + 1 if pre else 0)
@@ -163,6 +186,23 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                             not any(a <= mm.start() < b for a, b in area_spans):
                         mentions.append({"start": mm.start(), "end": mm.end(), "category": gcat, "name": gname})
                         covered.append((mm.start(), mm.end()))
+        # ...or said with speech-to-text spelling ("sennai silk" = "Chennai Silks"): same number of words, by sound
+        from .locate import phonetic as _ph
+        words = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]+", t)]
+        for gname, gcat in gazetteer_names:
+            if not gname or " " not in gname or len(gname) < 8:
+                continue
+            n, kg = len(gname.split()), _ph(gname)
+            for i in range(len(words) - n + 1):
+                st, en = words[i][0], words[i + n - 1][1]
+                if words[i][2] in L.STOPWORDS or len(words[i][2]) < 3:
+                    continue
+                if any(a <= st < b for a, b in covered) or any(a <= st < b for a, b in area_spans):
+                    continue
+                kw = _ph(t[st:en])
+                if len(kw) >= 7 and fuzz.ratio(kw, kg) >= 93:
+                    mentions.append({"start": st, "end": en, "category": gcat, "name": gname})
+                    covered.append((st, en))
         toks = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]{4,}", t)]
         for s, e, w in toks:
             if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or w in L.ALONE_NEVER or any(a <= s < b for a, b in covered):

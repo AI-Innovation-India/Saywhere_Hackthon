@@ -194,11 +194,16 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
     if not mentions:
         return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "need_landmark"}
 
-    cand_lists = []
+    cand_lists, far_named = [], []
     for m in mentions:
         cl = gz.candidates_for(m, area_centre)
         if not cl and area_centre:              # area guess may be wrong; retry without it
             cl = gz.candidates_for(m, None)
+            # ...but a NAMED place we only have in another area ("Chennai Silks" said in Velachery, ours is in
+            # Chromepet, 9 km away) is not this one: our map just lacks it. Never pin the far one.
+            if m.name and cl and all(haversine(area_centre, (p["lat"], p["lon"])) > 4000 for _, p in cl[:3]):
+                far_named.append(m.text)
+                cl = []
         if cl:
             cand_lists.append((m, cl))
     # A NAMED landmark that matches nothing on our map ("Kapaleeshwarar kovil" in Pallavaram) is
@@ -211,7 +216,7 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
         return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "no_match",
                 "unmatched": off_map}
     if not cand_lists:
-        return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "no_match"}
+        return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "no_match", "unmatched": far_named}
 
     # bound the search: shrink per-mention lists until the product is small enough
     while math.prod(len(cl) for _, cl in cand_lists) > max_combos:

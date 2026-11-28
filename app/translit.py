@@ -183,6 +183,16 @@ LOANWORDS = {
     "accident": ["ஆக்சிடென்ட்", "ஆக்ஸிடென்ட்", "ஆக்சிடெண்ட்", "ஆக்ஸிடெண்ட்"], "bike": ["பைக்"],
     "mahal": ["மஹால்", "மகால்"], "road": ["ரோடு", "ரோட்"], "main road": ["மெயின் ரோடு", "மெயின் ரோட்"],
     "chromepet": ["குரோம்பேட்டை", "குரோம்பேட்", "குரோம் பேட்", "குரோம் பேட்டை", "க்ரோம்பேட்"],
+    # place / shop names as Sarvam writes them in Tamil script (28 Nov call: "சென்னை சில்க் வளைச்செரி"
+    # became "sennai silk valaicheri" and matched nothing)
+    "chennai": ["சென்னை"], "silks": ["சில்க்ஸ்", "சில்க்"],
+    "velachery": ["வேளச்சேரி", "வேலச்சேரி", "வளைச்செரி", "வளச்சேரி", "வேலைச்சேரி", "வேளச்செரி", "வேலச்செரி",
+                  "வேலைச்சி", "வேளச்சி"],
+    "pallavaram": ["பல்லாவரம்", "பல்லவரம்"], "guindy": ["கிண்டி"], "tambaram": ["தாம்பரம்"],
+    "adyar": ["அடையார்", "அடையாறு"], "t nagar": ["தி நகர்", "டி நகர்", "தியாகராய நகர்"],
+    "pammal": ["பம்மல்"], "hasthinapuram": ["ஹஸ்தினாபுரம்", "அஸ்தினாபுரம்"],
+    "vijayanagar": ["விஜயநகர்", "விஜய நகர்"], "airport": ["ஏர்போர்ட்"],
+    "phoenix": ["ஃபீனிக்ஸ்", "பீனிக்ஸ்"], "pothys": ["போத்தீஸ்"], "saravana stores": ["சரவணா ஸ்டோர்ஸ்"],
 }
 # a Tamil word is only replaced when it is the whole word (or the word plus a case ending):
 # "தீ" (fire) inside "பூதீஸ்வர்ண" is NOT fire

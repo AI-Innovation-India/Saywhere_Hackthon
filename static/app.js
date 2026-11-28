@@ -437,7 +437,7 @@ function showHospital(scene, h) {
 }
 
 // ---------- speech in
-let active = false, recog = null, listening = false, mediaRec = null, chunks = [];
+let active = false, recog = null, listening = false, mediaRec = null, chunks = [], recHeardSound = false, discardRec = false;
 let lastSaid = "", lastTurn = null, emptyListens = 0, pinShown = false, lastHospital = "", lastCondition = "";   // echo filter, yes/no re-ask, dead-mic warning
 // the mic hears the laptop speaker: drop a 'caller' line that is mostly SayWhere's own last sentence
 const CONTRACT = [[/\bi'm\b/g, "i am"], [/\bdon't\b/g, "do not"], [/\bit's\b/g, "it is"], [/\byou're\b/g, "you are"],
@@ -455,11 +455,13 @@ const YESNO = new Set(["yes", "yeah", "yep", "no", "correct", "right", "wrong", 
   "illa", "illai", "sari", "haan", "han", "nahi", "nahin", "ஆமா", "ஆமாம்", "இல்ல", "இல்லை", "சரி", "हाँ", "हां", "नहीं"]);
 let micDead = "", autoRestart = false, quickEnds = 0, startedAt = 0, lastInterim = "";
 const PAUSE_MS = 2400;
+const SARVAM_PAUSE_MS = 2800;   // Sarvam turns: real callers paused up to 2.0 s mid-sentence (28 Nov logs)
 // ---------- background noise
 // Chrome's built-in recogniser reads the raw mic: a web page cannot filter what it hears. What we CAN do:
 // (1) record with the browser's noise suppression / echo cancellation / auto gain (used by the Sarvam path),
 // (2) measure the noise floor so the operator sees a noisy line and we wait longer before answering.
-const MIC_CLEAN = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+// No auto-gain: it turns a far bystander up to the caller's loudness as soon as the caller pauses (voice test 28 Nov)
+const MIC_CLEAN = { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: 1 };
 let lineStream = null, lineCtx = null, lineTimer = null, lineLevels = [], lineNoisy = false;
 function startLineMeter(stream) {
   stopLineMeter();
@@ -577,7 +579,9 @@ function listen(auto = false) {
 }
 let sarvamRecTimer = null;
 async function recordForSarvam() {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CLEAN });   // Sarvam path: cleaned audio
+  // Sarvam path: echo + noise cleaned, but NO auto-gain: auto-gain turns a far bystander up to the caller's
+  // loudness the moment the caller stops (voice test 28 Nov), and Sarvam copes with quieter callers fine
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { ...MIC_CLEAN, autoGainControl: false } });
   mediaRec = new MediaRecorder(stream); chunks = [];
   const me = mediaRec;
   let canceledBySilence = false;
@@ -586,7 +590,7 @@ async function recordForSarvam() {
     clearTimeout(sarvamRecTimer);
     clearTimeout(silenceTimer);
     stream.getTracks().forEach(t => t.stop()); setListening(false);
-    if (canceledBySilence || !active) return;
+    if (canceledBySilence || !active || discardRec) { discardRec = false; return; }   // "are you there?" took over
     const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: "audio/webm" }), "a.webm"); fd.append("lang", sttLang()); fd.append("sid", SESSION || "");
     const r = await fetch("/api/stt", { method: "POST", body: fd });
     if (r.ok) {
@@ -600,14 +604,22 @@ async function recordForSarvam() {
   me.start(); setListening(true); armSilence(11000);
   // End the turn on a PAUSE, not a fixed clock: the old 7-second window cut callers off mid-sentence
   // ("Electronic City. So I saw" ...). Speech = louder than the line's own noise floor.
-  const recStart = Date.now();
-  let ctx = null, an = null, buf = null, floor = null, spoke = false, lastVoice = Date.now(), endWhy = "";
+  const recStart = Date.now(); recHeardSound = false; discardRec = false;
+  // A yes/no answer ("aama", "correct") needs less waiting than a description
+  const yesNo = !!(lastTurn && (lastTurn.state === "confirm" || /awake and breathing|Correct\?$/.test(lastTurn.say_en || "")));
+  const pauseMs = (yesNo ? 1400 : SARVAM_PAUSE_MS) + (lineNoisy ? 600 : 0);
+  let ctx = null, an = null, buf = null, spoke = false, lastVoice = Date.now(), lastCaller = Date.now(),
+      peak = 0, farVoice = 0, maxGap = 0, hist = [], floor = 0.004, firstVoice = 0, lastCallerMs = 0;
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     an = ctx.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize);
     ctx.createMediaStreamSource(stream).connect(an);
   } catch (_) { an = null; }
-  const stopRec = (why) => { if (mediaRec === me && me.state === "recording") { endWhy = why; dlog("SARVAM_REC_END", { why, ms: Date.now() - recStart }); me.stop(); } };
+  const stopRec = (why) => { if (mediaRec === me && me.state === "recording") {
+      dlog("SARVAM_REC_END", { why, ms: Date.now() - recStart, pause_used_ms: pauseMs, caller_peak: +peak.toFixed(3),
+                               noise_floor: +floor.toFixed(4), far_voice_ms: farVoice * 100, longest_pause_ms: maxGap, first_voice_ms: firstVoice, last_caller_ms: lastCallerMs });
+      if (farVoice >= 15) event("🗣️ Other voices in the background — only the caller's words are used for the pin; the read-back confirms it");
+      me.stop(); } };
   const tick = () => {
     if (mediaRec !== me || me.state !== "recording") { try { ctx && ctx.close(); } catch (_) {} return; }
     const now = Date.now();
@@ -615,11 +627,22 @@ async function recordForSarvam() {
       an.getFloatTimeDomainData(buf);
       let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
       const rms = Math.sqrt(sum / buf.length);
-      if (now - recStart < 400) floor = floor == null ? rms : Math.min(floor, rms);       // line noise at the start
-      const loud = rms > Math.max(0.012, (floor || 0) * 3);
-      if (loud) { spoke = true; lastVoice = now; armSilence(); }
-      const tail = (lineNoisy ? 600 : 0);
-      if (spoke && now - lastVoice > PAUSE_MS - 600 + tail) return stopRec("pause");        // finished talking
+      // Noise floor = the quiet level of the last 1.5 s, so a fan / traffic that never stops becomes "silence"
+      // (13:02 call: steady room noise kept a one-word "aama" recording open for 14 s)
+      hist.push(rms); if (hist.length > 15) hist.shift();
+      floor = Math.max(0.004, [...hist].sort((a, b) => a - b)[Math.floor(hist.length * 0.2)]);
+      const sound = rms > Math.max(0.006, floor * 2.5);   // auto-gain is off: laptop mics peaked ~0.05 (13:36 log)
+      if (sound) recHeardSound = true;
+      // The caller is near the mic and loudest. Their loudness does NOT fade over time, so background noise can
+      // never pass for the caller. Quieter sound (bystander / TV / caller trailing off) holds the turn open at most
+      // 4 s past the caller's last clear words.
+      const callerLevel = sound && (!spoke || rms > peak * 0.22);
+      if (callerLevel) {
+        if (spoke) maxGap = Math.max(maxGap, now - lastCaller);
+        if (!spoke) firstVoice = now - recStart;
+        spoke = true; lastVoice = lastCaller = now; lastCallerMs = now - recStart; peak = Math.max(peak, rms); armSilence();
+      } else if (sound) { farVoice++; if (spoke && now - lastCaller < 4000) lastVoice = now; }
+      if (spoke && now - lastVoice > pauseMs) return stopRec(yesNo ? "pause-short" : "pause");
     } else if (now - recStart > 9000) return stopRec("no-analyser-9s");
     if (now - recStart > 30000) return stopRec("max-30s");                                 // one long breath at most
     sarvamRecTimer = setTimeout(tick, 100);
@@ -654,14 +677,16 @@ function armSilence(ms = 8000) {
   clearTimeout(silenceTimer);
   silenceTimer = setTimeout(async () => {
     if (!listening || nudged || speaking || busy) return;
-    nudged = true; stopListening();
+    if (mediaRec && mediaRec.state === "recording" && recHeardSound) { armSilence(); return; }   // caller is talking, quietly
+    dlog("NUDGE", { reason: "silence " + ms + " ms" });
+    nudged = true; discardRec = true; stopListening();
     if (lastTurn && lastTurn.state === "confirm") {          // a yes/no is pending: ask the same question again
       const pre = { en: "Are you there? ", ta: "இருக்கீங்களா? ", hi: "क्या आप वहाँ हैं? " }[lastTurn.lang] || "Are you there? ";
       const msg = pre + lastTurn.say, en = "Are you there? " + (lastTurn.say_en || lastTurn.say);
-      addMsg("ai", msg); await speak(msg, lastTurn.lang, en); listen(); return;
+      addMsg("ai", msg); dlog("AI_SAYS_NUDGE", { text: msg }); await speak(msg, lastTurn.lang, en); listen(); return;
     }
     const msg = { en: "Are you there? Say anything you can see.", ta: "இருக்கீங்களா? ஏதாவது தெரியுதா சொல்லுங்க.", hi: "क्या आप वहाँ हैं? जो दिख रहा है बताइए।" }[langKey()];
-    addMsg("ai", msg); await speak(msg, langKey(), "Are you there? Say anything you can see."); listen();
+    addMsg("ai", msg); dlog("AI_SAYS_NUDGE", { text: msg }); await speak(msg, langKey(), "Are you there? Say anything you can see."); listen();
   }, ms);
 }
 
@@ -673,12 +698,14 @@ function interrupt() {                     // caller talks over the AI: stop spe
   event("✋ Caller interrupted the AI");
   stoppedByUser = false; listen();
 }
+let speakSeq = 0;
 async function speak(text, lang, textEn) {
+  const mySeq = ++speakSeq;                          // only the newest line may play (13:37: two voices at once)
   try { speechSynthesis.cancel(); } catch (_) {}
   try { curAudio && curAudio.pause(); } catch (_) {}
   speaking = true; setMicLabel(); lastSaid = text + " " + (textEn || "");
-  try { await speakInner(text, lang, textEn); await new Promise(r => setTimeout(r, 350)); }   // room echo dies down
-  finally { speaking = false; setMicLabel(); }
+  try { await speakInner(text, lang, textEn, mySeq); await new Promise(r => setTimeout(r, 350)); }   // room echo dies down
+  finally { if (mySeq === speakSeq) { speaking = false; setMicLabel(); } }
 }
 let curUtter = null, voiceWarned = {};
 function pickVoice(lang) {             // exact locale → same language → nothing
@@ -688,12 +715,17 @@ function pickVoice(lang) {             // exact locale → same language → not
   return vs.find(v => v.lang === want) || pref(vs.filter(v => v.lang.startsWith(base)))[0]
       || (base === "en" ? vs.find(v => v.default) || vs[0] : null);
 }
-async function speakInner(text, lang, textEn) {
+async function speakInner(text, lang, textEn, mySeq) {
   if (!text) return;
   if (CFG.sarvam || CFG.edge_tts) {
     try {
       const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, sid: SESSION || "" }) });
-      if (r.ok) { const j = await r.json(); return playAudio(`data:${j.mime || "audio/wav"};base64,${j.audio}`); }
+      if (r.ok) {
+        const j = await r.json();
+        if (mySeq !== undefined && mySeq !== speakSeq) { dlog("TTS_DROPPED", { text: text.slice(0, 60) }); return; }   // a newer line took over
+        try { curAudio && curAudio.pause(); } catch (_) {}
+        return playAudio(`data:${j.mime || "audio/wav"};base64,${j.audio}`);
+      }
     } catch (_) {}
   }
   if (!window.speechSynthesis) return;

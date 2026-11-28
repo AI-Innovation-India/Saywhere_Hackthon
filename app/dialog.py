@@ -415,6 +415,9 @@ def rural_clues(text: str) -> dict:
     return out
 
 
+from .lexicon import area_name as L_area_name  # noqa: E402
+
+
 def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = None) -> dict:
     text = (text or "").strip()
     if text:
@@ -584,7 +587,7 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
         # Confirm the AREA, send the ambulance there, and let an operator get the exact spot.
         from .lexicon import AREAS
         lat, lon = AREAS[result["area"]]
-        name = result["area"].title()
+        name = L_area_name(result["area"])
         top = {"lat": lat, "lon": lon, "confidence": 0.3, "radius_m": 2500,
                "landmarks": [{"name": name, "category": "area", "lat": lat, "lon": lon, "relation": None,
                               "said": result["area"], "dist_m": 0, "named": True}]}
@@ -602,7 +605,7 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
     if town_area and not result["candidates"] and not s.rural_asked and not _strong_highway(s):
         if "area:" + town_area not in s.told_off_map:   # "Pallavaram flyover", "GST road Chromepet signal"
             s.told_off_map.append("area:" + town_area)
-            return no_progress("area_need_landmark", area=town_area.title())
+            return no_progress("area_need_landmark", area=L_area_name(town_area))
     if (s.rural_asked or _rural_signals(s)) and not (town_area and not _strong_highway(s)) and not named_town:
         # a highway call: the town landmark map must not hijack it
         rural_out = _try_rural(s, reply)

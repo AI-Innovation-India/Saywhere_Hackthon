@@ -177,3 +177,55 @@ def test_open_greeting_then_ask_what_and_where():
     assert "what happened" in out[0]["say_en"].lower() and "see around you" in out[0]["say_en"]
     assert out[1]["emergency"] and out[2]["state"] in ("disc", "confirm", "listening")
     assert talk("vanakkam, help pannunga")[1][0]["lang"] == "ta"
+
+
+# ---- Dee's Tamil voice call, 28 Nov 12:25 (Sarvam wrote Tamil script; nothing matched, call went to operator)
+def test_tamil_script_chennai_silks_velachery():
+    first = "நான் இப்ப வேலைச்சில்ல இருக்கேன். சோ, நியர் டு சென்னை சில்க். சோ, அங்க பாத்தீங்கன்னா ஒரு ஓல்ட் மேன் வந்து மயங்கி வந்துட்டாரு."
+    # Our map's only Chennai Silks is in Chromepet (9 km away): it must NEVER be pinned for a Velachery caller
+    # (13:36 call: that led to "Ramraj Cotton"). The Tamil words must still be READ right.
+    from app.translit import caller_text
+    assert "chennai silks" in caller_text(first) and "velachery" in caller_text("சென்னை சில்க் வளைச்செரி")
+    for said in [first, "சென்னை சில்க் வளைச்செரி", "sennai silk valaicheri"]:
+        s, out = talk(said)
+        assert out[0]["emergency"] or said != first
+        assert out[0]["state"] != "confirm" and "Ramraj" not in out[0]["say_en"], said
+        assert all(c["lat"] > 12.965 for c in (out[0].get("result") or {}).get("candidates") or []), said
+    r = talk("சென்னை சில்க் பக்கத்துல")[1][0]             # no area said: the Chromepet one is a fair read-back
+    assert r["state"] == "confirm" and "Chennai Silks" in r["say_en"]
+
+
+def test_sarvam_tts_never_uses_retired_model(monkeypatch):
+    import asyncio
+    from app import main
+    sent = {}
+
+    class R:
+        status_code, text = 200, ""
+        def json(self): return {"audios": ["AAAA"]}
+
+    class C:
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def post(self, url, headers=None, json=None, **k):
+            sent.update(json or {}); return R()
+
+    monkeypatch.setenv("SARVAM_API_KEY", "x")
+    monkeypatch.setenv("SARVAM_TTS_MODEL", "bulbul:v2")
+    monkeypatch.setenv("SARVAM_SPEAKER", "anushka")
+    monkeypatch.setattr(main.httpx, "AsyncClient", C)
+    out = asyncio.run(main.tts(main.TTSIn(text="வணக்கம்", lang="ta")))
+    assert out["provider"] == "sarvam" and sent["model"] == "bulbul:v3" and sent["speaker"] != "anushka"
+    assert sent["text"] == "வணக்கம்" and sent["target_language_code"] == "ta-IN"
+
+
+def test_area_before_shop_name_is_not_part_of_the_name():
+    # 28 Nov 12:44: "...landmark vanthu pathinganna Velachery Chennai Silks" -> "Which Velachery?" loop
+    said = ("நான் வேலச்சேரில இருக்கேன். நியர் பைல வந்து பாத்தீங்கன்னா ஒரு ஆக்சிடென்ட். "
+            "சோ லேண்ட் மார்க் வந்து பாத்தீங்கன்னா வேலச்சேரி சென்னை சில்க்.")
+    r = talk(said)[1][0]
+    assert r["emergency"] and "Velachery" not in [m["name"] for m in r["extraction"]["mentions"]]
+    assert "chennai" in [m["name"] for m in r["extraction"]["mentions"]]       # the shop name, area left out
+    assert "Velachery" in talk("Velachery Vijayanagar bus stop")[1][0]["say_en"]
+    assert "Chromepet railway station" in talk("இண்டு குரோம் பேட் நீர் தட் ரெயில்வே ஸ்டேஷன் ஆப்போசிட்டு.")[1][0]["say_en"]
