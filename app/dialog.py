@@ -20,11 +20,11 @@ from .locate import Gazetteer, discriminating_question, haversine, locate
 
 REL = {
     "en": {"opposite": "opposite", "near": "near", "next_to": "next to", "behind": "behind",
-           "front": "in front of", "after": "just after", "corner": "at the corner of", None: "near"},
+           "front": "in front of", "after": "just after", "corner": "at the corner of", "on": "on", None: "near"},
     "ta": {"opposite": "எதிரில்", "near": "பக்கத்தில்", "next_to": "அடுத்து", "behind": "பின்னால்",
-           "front": "முன்னால்", "after": "தாண்டி", "corner": "முனையில்", None: "பக்கத்தில்"},
+           "front": "முன்னால்", "after": "தாண்டி", "corner": "முனையில்", "on": "ல", None: "பக்கத்தில்"},
     "hi": {"opposite": "के सामने", "near": "के पास", "next_to": "के बगल में", "behind": "के पीछे",
-           "front": "के आगे", "after": "के बाद", "corner": "के कोने पर", None: "के पास"},
+           "front": "के आगे", "after": "के बाद", "corner": "के कोने पर", "on": "पर", None: "के पास"},
 }
 CAT_WORD = {
     "en": {"temple": "temple", "church": "church", "mosque": "mosque", "fuel": "petrol bunk",
@@ -101,7 +101,7 @@ SAY = {
                    "hi": "जिन्हें मदद चाहिए वो {loc} हैं। सही है?"},
     # after the pin is confirmed the ambulance is already moving; two quick questions for the crew
     "confirmed_ask_what": {"en": "Thank you, the ambulance is on its way to you. What happened to the patient?",
-                           "ta": "நன்றி, ஆம்புலன்ஸ் உங்க கிட்ட வந்துட்டு இருக்கு. நோயாளிக்கு என்ன ஆச்சு?",
+                           "ta": "நன்றி, ஆம்புலன்ஸ் உங்க கிட்ட வந்துட்டு இருக்கு. அவங்களுக்கு என்ன ஆச்சு?",
                            "hi": "धन्यवाद, एम्बुलेंस आपकी ओर आ रही है। मरीज़ को क्या हुआ है?"},
     "confirmed_ask_breath": {"en": "Thank you, the ambulance is on its way to you. Is the person awake and breathing?",
                              "ta": "நன்றி, ஆம்புலன்ஸ் உங்க கிட்ட வந்துட்டு இருக்கு. அவங்க கண்ணு முழிச்சு, மூச்சு விடுறாங்களா?",
@@ -110,7 +110,7 @@ SAY = {
                    "ta": "சரி. அவங்க கண்ணு முழிச்சு, மூச்சு விடுறாங்களா?",
                    "hi": "ठीक है। क्या वह व्यक्ति होश में है और साँस ले रहा है?"},
     "triage_done": {"en": "Thank you. The ambulance crew has these details. Stay with the patient and keep the phone with you.",
-                    "ta": "நன்றி. ஆம்புலன்ஸ் குழுவுக்கு இந்த விவரம் போயிடுச்சு. நோயாளி கூடவே இருங்க, போனை கையில வெச்சுக்கோங்க.",
+                    "ta": "நன்றி. ஆம்புலன்ஸ் குழுவுக்கு இந்த விவரம் போயிடுச்சு. அவங்க பக்கத்துலயே இருங்க, போனை கையில வெச்சுக்கோங்க.",
                     "hi": "धन्यवाद। एम्बुलेंस टीम को ये जानकारी मिल गई है। मरीज़ के पास रहिए और फ़ोन अपने पास रखिए।"},
     "handoff_cpr": {"en": "Stay on the line. I am connecting you to an operator now, who will tell you what to do until the ambulance arrives.",
                     "ta": "லைன்ல இருங்க. ஆம்புலன்ஸ் வர்ற வரைக்கும் என்ன செய்யணும்னு சொல்ல ஒரு ஆபரேட்டர்கிட்ட இணைக்கிறேன்.",
@@ -118,8 +118,8 @@ SAY = {
     "confirmed_w": {"en": "Thank you. The ambulance is going to that spot. If it is safe, please go back or ask someone there to stay with the person.",
                     "ta": "நன்றி. ஆம்புலன்ஸ் அந்த இடத்துக்கு போகுது. பாதுகாப்பா இருந்தா, திரும்பி போங்க அல்லது அங்க யாரையாவது அவர் கூட இருக்க சொல்லுங்க.",
                     "hi": "धन्यवाद। एम्बुलेंस उस जगह जा रही है। सुरक्षित हो तो वापस जाइए या वहाँ किसी को उनके साथ रुकने को कहिए।"},
-    "confirmed_dup": {"en": "Thank you. An ambulance is already on its way to that place (reported {mins} minutes ago). Stay near the patient if it is safe, or dial again if you need another ambulance.",
-                      "ta": "நன்றி. அந்த இடத்துக்கு ஏற்கனவே ஆம்புலன்ஸ் போயிட்டிருக்கு ({mins} நிமிஷம் முன்னாடி இன்னொருத்தர் சொன்னாங்க). பாதுகாப்பா நோயாளி பக்கத்துல இருங்க; தேவைப்பட்டா மறுபடியும் கால் பண்ணுங்க.",
+    "confirmed_dup": {"en": "Thank you. An ambulance is already on its way to that place (reported {mins} min ago). Stay near the patient if it is safe, or dial again if you need another ambulance.",
+                      "ta": "நன்றி. அந்த இடத்துக்கு ஏற்கனவே ஆம்புலன்ஸ் போயிட்டிருக்கு ({mins} நிமிஷம் முன்னாடி இன்னொருத்தர் சொன்னாங்க). பாதுகாப்பா இருந்தா அவங்க பக்கத்துலயே இருங்க; தேவைப்பட்டா மறுபடியும் கால் பண்ணுங்க.",
                       "hi": "धन्यवाद। उस जगह के लिए एम्बुलेंस पहले से निकल चुकी है ({mins} मिनट पहले किसी और ने बताया था)। सुरक्षित हो तो मरीज़ के पास रहिए; ज़रूरत पड़े तो फिर कॉल करें।"},
     "disc_w": {"en": "Was there a {cat} near that spot?", "ta": "அந்த இடத்துக்கு பக்கத்துல {cat} இருந்துச்சா?",
                "hi": "क्या उस जगह के पास कोई {cat} था?"},
@@ -157,6 +157,26 @@ SAY = {
     "i_am_ai": {"en": "Yes, I am an AI assistant. It helps me send the ambulance faster. Say operator any time to talk to a person. Now tell me, where are you?",
                 "ta": "ஆமா, நான் AI உதவியாளர். இதனால ஆம்புலன்ஸை சீக்கிரம் அனுப்ப முடியும். எப்போ வேணும்னாலும் ஆபரேட்டர்னு சொன்னா ஆள் கிட்ட பேசலாம். இப்போ சொல்லுங்க, நீங்க எங்க இருக்கீங்க?",
                 "hi": "जी हाँ, मैं AI सहायक हूँ। इससे एम्बुलेंस जल्दी भेज पाती हूँ। कभी भी ऑपरेटर बोलिए, किसी इंसान से बात हो जाएगी। अब बताइए, आप कहाँ हैं?"},
+    # street addresses (home emergencies)
+    "street_long": {"en": "{street} is a long road. Which shop, bus stop or temple is nearest to you on it?",
+                    "ta": "{street} நீளமான ரோடு. அதுல உங்களுக்கு பக்கத்துல எந்த கடை, பஸ் ஸ்டாப் அல்லது கோவில் இருக்கு?",
+                    "hi": "{street} लंबी सड़क है। उस पर आपके सबसे पास कौन सी दुकान, बस स्टॉप या मंदिर है?"},
+    "street_which": {"en": "There is more than one {street} there. Which nagar or colony, or which shop is near your house?",
+                     "ta": "அங்க ஒண்ணுக்கு மேல {street} இருக்கு. எந்த நகர் அல்லது காலனி? இல்லன்னா வீட்டு பக்கத்துல என்ன கடை இருக்கு?",
+                     "hi": "वहाँ एक से ज़्यादा {street} हैं। कौन सा नगर या कॉलोनी, या घर के पास कौन सी दुकान है?"},
+    "street_area": {"en": "Which area is {street} in?",
+                    "ta": "{street} எந்த ஏரியால இருக்கு?",
+                    "hi": "{street} किस इलाके में है?"},
+    "street_unknown": {"en": "I can't find {street} on my map. Tell me a shop, temple or bus stop near your house.",
+                       "ta": "{street} என் வரைபடத்துல இல்ல. உங்க வீட்டு பக்கத்துல இருக்குற ஒரு கடை, கோவில் அல்லது பஸ் ஸ்டாப் சொல்லுங்க.",
+                       "hi": "{street} मेरे नक्शे में नहीं है। घर के पास कोई दुकान, मंदिर या बस स्टॉप बताइए।"},
+    # the caller is the patient ("எனக்கு வயிறு வலி"): ask about THEM, and what helps the crew get in
+    "confirmed_ask_self": {"en": "Thank you, the ambulance is on its way to you. Can you breathe normally?",
+                           "ta": "நன்றி, ஆம்புலன்ஸ் உங்க கிட்ட வந்துட்டு இருக்கு. உங்களால சாதாரணமா மூச்சு விட முடியுதா?",
+                           "hi": "धन्यवाद, एम्बुलेंस आपकी ओर आ रही है। क्या आप ठीक से साँस ले पा रहे हैं?"},
+    "triage_done_self": {"en": "Thank you. The ambulance crew has these details. If you can, unlock the door, sit or lie down, and keep the phone with you.",
+                         "ta": "நன்றி. ஆம்புலன்ஸ் குழுவுக்கு விவரம் போயிடுச்சு. முடிஞ்சா கதவைத் திறந்து வெச்சுட்டு, உட்கார்ந்தோ படுத்தோ இருங்க, போனை கையில வெச்சுக்கோங்க.",
+                         "hi": "धन्यवाद। एम्बुलेंस टीम को जानकारी मिल गई है। हो सके तो दरवाज़ा खोल दीजिए, बैठ या लेट जाइए, और फ़ोन पास रखिए।"},
     "off_map": {"en": "I can't find {name} in the area I cover. Tell me a shop, temple or bus stop right next to you.",
                 "ta": "{name} என் வரைபடத்துல இல்ல. உங்க பக்கத்துல இருக்குற ஒரு கடை, கோவில் அல்லது பஸ் ஸ்டாப் பேர் சொல்லுங்க.",
                 "hi": "{name} मेरे नक्शे में नहीं मिला। आपके बिल्कुल पास कोई दुकान, मंदिर या बस स्टॉप बताइए।"},
@@ -258,6 +278,8 @@ class Session:
     area_only: bool = False
     triage: str = ""          # after the pin: "what" -> "breath" -> "done" (questions for the ambulance crew)
     patient: dict = field(default_factory=dict)   # what happened / awake and breathing, in the caller's words
+    door: str = ""            # house / door number said ("house number 12"): for the crew, a pin can't hold it
+    self_patient: bool = False  # the caller is the one who is ill ("எனக்கு வயிறு வலி")
     reassured: bool = False   # off-map places we've already told the caller about
 
 
@@ -310,6 +332,8 @@ def sms_text(s: Session) -> str:
         flags.append("AREA ONLY - operator to get exact spot")
     if s.incident and s.incident.get("duplicate"):
         flags.append(f"SAME AS INCIDENT #{s.incident['id']} ({s.incident['callers']} callers)")
+    if s.door:
+        flags.append("DOOR/HOUSE NO: " + s.door)
     if s.patient.get("condition"):
         flags.append("PATIENT: " + s.patient["condition"])
     if s.patient.get("said"):
@@ -358,7 +382,7 @@ REASSURE = {"pregnancy / labour": {"en": "Stay calm, help is on the way.", "ta":
                   "hi": "घबराइए मत, मैं मदद भेज रही हूँ।"}}
 NO_REASSURE = {"handoff", "confirmed", "confirmed_w", "confirmed_dup", "i_am_ai", "readback", "readback_w",
                "confirmed_ask_what", "confirmed_ask_breath", "ask_breath", "triage_done", "handoff_cpr",
-               "readback_r", "readback_area"}
+               "readback_r", "readback_area", "confirmed_ask_self", "triage_done_self"}
 
 HUMAN_WORDS = ["operator", "human", "real person", "manushan", "manusha", "aal kitta", "officer",
                "insaan", "aadmi se", "ஆபரேட்டர்", "மனுஷன்", "ऑपरेटर", "इंसान"]
@@ -388,6 +412,11 @@ WITNESS_WORDS = ["i saw", "saw a", "saw one", "saw someone", "saw somebody", "i 
                  "paathen", "pathen", "paarthen", "partha", "paathom", "thaandi vandhutten", "naan anga illa",
                  "maine dekha", "dekha", "peeche", "main wahan nahi", "aage nikal",
                  "பார்த்தேன்", "பாத்தேன்", "நான் அங்க இல்ல", "देखा", "पीछे"]
+# the caller is the patient: "எனக்கு வயிறு வலி", "I have chest pain", "मुझे सीने में दर्द"
+SELF_WORDS = ["enakku", "எனக்கு", "i have", "i am having", "i'm having", "i feel", "i am feeling", "mujhe", "मुझे",
+              "mere ko", "मेरे को", "my chest", "my stomach", "my head"]
+ILL_WORDS = ["pain", "vali", "வலி", "fever", "காய்ச்சல்", "vomit", "வாந்தி", "breath", "மூச்சு", "dizzy", "mayakkam",
+             "மயக்கம்", "bleeding", "ரத்தம்", "दर्द", "बुखार", "साँस", "सांस", "चक्कर", "ஸ்டொமக்", "பெயின்"]
 MULTI_WORDS = ["two people", "three people", "many people", "lot of people", "bus accident", "bus overturned",
                "van accident", "several people", "2 people",
                "3 people", "rendu per", "moonu per", "neraya per", "do log", "teen log", "kai log", "bahut log",
@@ -416,6 +445,55 @@ def rural_clues(text: str) -> dict:
 
 
 from .lexicon import area_name as L_area_name  # noqa: E402
+from . import streets  # noqa: E402
+
+
+def _door_phrase(s: "Session", lang: str) -> str:
+    if not s.door:
+        return ""
+    return {"en": f", door {s.door}", "ta": f", வீடு {s.door}", "hi": f", मकान {s.door}"}[lang]
+
+
+def _use_street(s: "Session", st: dict, result: dict, ex, reply) -> dict | None:
+    """Turn a street the caller said into a read-back, a question, or nothing (then landmarks decide)."""
+    status = st.get("status")
+    if status not in ("unique", "ambiguous", "none"):
+        return None
+    key = "street:" + st.get("said", "")
+    top = result["candidates"][0] if result.get("candidates") else None
+    confident = result.get("status") == "confident" and top is not None
+    if status == "unique":
+        if any(haversine((st["lat"], st["lon"]), e) <= max(80, st["radius_m"]) for e in (s.excluded or [])):
+            return None                                   # the caller already said no to this street
+        area = L_area_name(ex.area) if ex.area else ""
+        label = st["street"] + (f", {area}" if area and area.lower() not in st["street"].lower() else "")
+        lm = {"name": label, "category": "street", "lat": st["lat"], "lon": st["lon"], "relation": "on",
+              "said": st.get("said", ""), "dist_m": 0, "named": True}
+        if confident and haversine((top["lat"], top["lon"]), (st["lat"], st["lon"])) <= st["radius_m"] + 300:
+            chosen = dict(top, landmarks=top["landmarks"][:1] + [lm])       # "near X, on Y street"
+        elif st["radius_m"] > 450 and not s.door:         # a long road and no door number: could be 1 km off
+            if key in s.told_off_map:
+                return None
+            s.told_off_map.append(key)
+            return _out(s, reply("street_long", street=label))
+        else:
+            chosen = {"lat": st["lat"], "lon": st["lon"], "confidence": 0.9, "radius_m": st["radius_m"],
+                      "landmarks": [lm], "street": True}
+        s.chosen, s.state, s.retries = chosen, "confirm", 0
+        s.result = dict(result, candidates=[chosen] + [c for c in (result.get("candidates") or []) if c is not top],
+                        confidence=0.9, status="confident")
+        return _out(s, reply("readback_w" if s.witness else "readback",
+                             loc=location_phrase(chosen, s.lang) + _door_phrase(s, s.lang),
+                             en_kw={"loc": location_phrase(chosen, "en") + _door_phrase(s, "en")}))
+    if confident:
+        return None                                       # landmarks already found the place
+    if key in s.told_off_map:
+        return None
+    s.told_off_map.append(key)
+    if status == "ambiguous":
+        return _out(s, reply("street_which" if ex.area else "street_area", street=st["street"]))
+    said = " ".join(w if any(c.isdigit() for c in w) else w.capitalize() for w in st.get("said", "").split())
+    return _out(s, reply("street_unknown", street=said))
 
 
 def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = None) -> dict:
@@ -450,6 +528,8 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
 
     if text and _has(text, WITNESS_WORDS):
         s.witness = True
+    if text and _has(re.sub(r"[^\w\s']", " ", text), SELF_WORDS) and _has(re.sub(r"[^\w\s']", " ", text), ILL_WORDS):
+        s.self_patient = True
     if text and _has(text, MULTI_WORDS):
         s.casualties = "more than one person"
     if text:
@@ -498,7 +578,8 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             s.chosen["confidence"] = 1.0
             s.result = dict(s.result, confidence=1.0)
             from .incidents import match_or_create
-            m = match_or_create(s.chosen["lat"], s.chosen["lon"], s.emergency, s.id, s.witness, s.casualties)
+            m = match_or_create(s.chosen["lat"], s.chosen["lon"], s.emergency, s.id, s.witness, s.casualties,
+                                door=s.door)
             s.incident = {"id": m["incident"]["id"], "duplicate": m["duplicate"], "minutes_ago": m["minutes_ago"],
                           "callers": len(m["incident"]["callers"])}
             if m["duplicate"]:
@@ -506,7 +587,9 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             if s.witness:                          # a passer-by can't check on the patient
                 return _out(s, reply("confirmed_w"), sms=sms_text(s))
             # the ambulance is already moving; now ask what the crew needs to know
-            s.triage = "breath" if s.emergency else "what"
+            s.triage = "breath" if (s.emergency or s.self_patient) else "what"
+            if s.self_patient:                     # the caller is the one who is ill: ask about THEM
+                return _out(s, reply("confirmed_ask_self"), sms=sms_text(s))
             return _out(s, reply("confirmed_ask_breath" if s.emergency else "confirmed_ask_what"), sms=sms_text(s))
         if yn == "no":
             was_rural = bool(s.chosen.get("rural"))
@@ -514,10 +597,15 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             s.state = "listening"
             # a highway pin was wrong: ask for highway things, not "a shop or temple"
             return _out(s, reply("rural_no" if was_rural else "what_else"))
-        s.retries += 1
-        if s.retries <= 1:
-            return _out(s, reply("say_yes_no"))
-        s.state = "listening"          # treat it as more location detail
+        # no yes/no but a new named place ("Chennai Silks, I said Chennai Silks"): more location detail, not
+        # "please say yes or no" (28 Nov call)
+        if any(m.name for m in extract(text, gz.names_for_extract()).mentions):
+            s.state = "listening"
+        else:
+            s.retries += 1
+            if s.retries <= 1:
+                return _out(s, reply("say_yes_no"))
+            s.state = "listening"          # treat it as more location detail
     elif s.state == "disc":
         yn = detect_yes_no(text)
         cands = s.result["candidates"]
@@ -597,6 +685,20 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             return handle_turn(s, "yes", gz, None)
         s.told_off_map.append("nodata:" + result["area"])
         return _out(s, reply("readback_area", loc=name, en_kw={"loc": name}))
+    # a street address ("Nehru Nagar 3rd Street, house number 12"): home emergencies are called in by family who
+    # CAN say the street (28 Nov: such an address was read back as "Chromepet railway station")
+    joined = " , ".join(s.location_text)
+    s.door = streets.door_number(caller_text(joined)) or s.door
+    if not s.rural_asked and not _rural_signals(s) and not _strong_highway(s):   # highways: app/rural.py
+        try:
+            from .lexicon import AREAS, AREA_RADIUS_M
+            st = streets.find(caller_text(joined), s.city, AREAS.get(ex.area) if ex.area else None,
+                              AREA_RADIUS_M.get(ex.area or "", 3000))
+        except Exception:
+            st = {"status": "not_said"}
+        street_out = _use_street(s, st, result, ex, reply)
+        if street_out:
+            return street_out
     town_area = _town_area(ex, gz)
     # the caller named real town landmarks ("near Vetri theatre, Shell bunk next to it"): the street map wins,
     # even if they also said "GST road" or "I was driving"
@@ -708,6 +810,7 @@ STRANGER_WORDS = ["don't know this place", "dont know this place", "do not know 
                   "காடு", "வயல்", "மலை", "ஒண்ணும் இல்ல", "जंगल", "खेत", "पहाड़"]
 RURAL_LADDER = ["rural_road", "rural_trip", "rural_feature", "rural_link"]
 AREA_KINDS = {"suburb", "neighbourhood", "quarter", "locality", "city"}
+CITY_ONLY = {"chennai", "madras", "bengaluru", "bangalore", "bengalooru"}
 
 
 def _conflicting_pair(ex, gz):
@@ -826,6 +929,8 @@ def _try_rural(s: Session, reply) -> dict | None:
     # spots the caller already said "no" to are never read back again
     cands = [x for x in rr["candidates"]
              if all(haversine((x["lat"], x["lon"]), e) > 80 for e in (s.excluded or []))]
+    # "Chennai" alone is the whole city, not a place to send an ambulance to (28 Nov: "You are in the Chennai area")
+    cands = [x for x in cands if not all((lm.get("name") or "").lower() in CITY_ONLY for lm in x["landmarks"])]
     if cands:
         s.fails = 0
         top = cands[0]
@@ -913,11 +1018,15 @@ def _triage(s: Session, text: str, reply) -> dict:
     good = _has(t, OK_WORDS) and not bad
     s.triage = "done"
     if bad or yn == "no":
-        s.patient["condition"] = "NOT AWAKE OR NOT BREATHING - CRITICAL"
+        s.patient["condition"] = ("CALLER (THE PATIENT) CAN'T BREATHE NORMALLY - CRITICAL" if s.self_patient
+                                  else "NOT AWAKE OR NOT BREATHING - CRITICAL")
         s.emergency = s.emergency or "unconscious / fainted"
         s.state, s.handoff_reason = "handoff", "patient not awake / not breathing: operator to guide the caller"
         return _out(s, reply("handoff_cpr"), sms=sms_text(s))
     s.patient["condition"] = "awake and breathing" if (yn == "yes" or good) else f'unclear ("{text[:40]}")'
+    if s.self_patient:
+        s.patient["condition"] = "CALLER IS THE PATIENT, " + s.patient["condition"]
+        return _out(s, reply("triage_done_self"), sms=sms_text(s))
     return _out(s, reply("triage_done"), sms=sms_text(s))
 
 

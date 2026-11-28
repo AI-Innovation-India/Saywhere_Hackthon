@@ -236,3 +236,44 @@ def test_area_before_shop_name_is_not_part_of_the_name():
     assert "chennai" in [m["name"] for m in r["extraction"]["mentions"]]       # the shop name, area left out
     assert "Velachery" in talk("Velachery Vijayanagar bus stop")[1][0]["say_en"]
     assert "Chromepet railway station" in talk("இண்டு குரோம் பேட் நீர் தட் ரெயில்வே ஸ்டேஷன் ஆப்போசிட்டு.")[1][0]["say_en"]
+
+
+# ---- Home emergencies with a street address (28 Nov): read back as "Chromepet railway station" before
+def test_street_address_is_read_back_with_door_number():
+    for said in ["My wife is pregnant, pain started. We are in Chromepet, Nehru Nagar 3rd street, house number 12",
+                 "என் மனைவி கர்ப்பிணி, வலி ஆரம்பிச்சிடுச்சு. நாங்க குரோம்பேட் நேரு நகர் மூணாவது தெருவுல இருக்கோம், வீட்டு நம்பர் 12"]:
+        s, out = talk(said, "yes")
+        r = out[0]
+        assert r["state"] == "confirm" and "3rd Street" in r["say_en"] and "door 12" in r["say_en"], said
+        assert r["emergency"] == "pregnancy / labour"
+        assert "DOOR/HOUSE NO: 12" in out[1]["sms"]
+
+
+def test_street_said_with_wrong_number_or_unknown_is_never_guessed():
+    r = talk("my wife is pregnant, we are in Chromepet, 45th cross street")[1][0]
+    assert r["state"] == "listening" and "can't find" in r["say_en"]
+    r = talk("My mother fell down at home, Gandhi street, Chromepet")[1][0]
+    assert r["state"] == "listening" and "more than one Gandhi Street" in r["say_en"]
+
+
+def test_words_of_a_street_are_not_landmarks():
+    r = talk("Accident on Velachery main road")[1][0]
+    assert "long road" in r["say_en"] and "Gandhi" not in r["say_en"]
+    assert "fell down on the road" not in talk("an old man fell down on the road near Saravana Stores")[1][0]["say_en"].lower()
+
+
+def test_caller_who_is_the_patient_is_asked_about_themselves():
+    s, out = talk("எனக்கு நெஞ்சு வலி, நான் சிட்லபாக்கம் 2nd மெயின் ரோடு, வீடு நம்பர் 4", "ஆமா", "no")
+    assert "door 4" in out[0]["say_en"]
+    assert "Can you breathe normally" in out[1]["say_en"]
+    assert out[2]["state"] == "handoff" and "CAN'T BREATHE" in out[2]["sms"]
+
+
+def test_two_home_emergencies_on_one_street_are_two_ambulances():
+    from app import incidents
+    incidents.reset_incidents()
+    a = talk("My wife is pregnant, pain started. Chromepet, Nehru Nagar 3rd street, house number 12", "yes")[1][1]
+    b = talk("My father has chest pain. Chromepet, Nehru Nagar 3rd street, house number 30", "yes")[1][1]
+    c = talk("My mother is pregnant, pain started. Chromepet, Nehru Nagar 3rd street, house number 40", "yes")[1][1]
+    assert not b["incident"]["duplicate"] and not c["incident"]["duplicate"]
+    assert "already on its way" not in b["say_en"] + c["say_en"]

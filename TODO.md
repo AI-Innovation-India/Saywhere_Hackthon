@@ -114,3 +114,14 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 - [x] M3. Full-city names found when said loosely: "Phoenix Marketcity" = Phoenix Market City, "Infosys gate" = Infosys Gate 6 (first-word index, fast). Big areas (Whitefield 7 km, Electronic City 5 km) have a wider radius.
 - [x] M4. "Indian Oil + HDFC opposite" asking "which Indian Oil?" is correct: two Indian Oil/HDFC pairs ~3 km apart, neither actually opposite.
 - Bench: Chennai 91.3% / wrong 0.5%; Bengaluru 81.7% / 2.6% (no new wrong pins). p95: Chennai 116 ms, Bengaluru 222 ms. 146 tests.
+
+## N. Calls 28 Nov 17:33 (Dee) and 17:36 (Dee's wife) – fixed and pushed
+- [x] N1. "நோயாளி" (formal "patient") sounded odd → "அவங்க" (them) in all Tamil lines.
+- [x] N2. Wife: "ஸ்டொமக் பெயின்… ஹாஸ்பிட்டலுக்கு போகணும்" not seen as an emergency → English medical words in Tamil script + "severe pain / illness" type.
+- [x] N3. A helper prompting ("லொகேஷன் சொல்லு டி") got glued into the shop name → "sollu/di/location…" ignored.
+- [x] N4. "You are somewhere in the Chennai area" (whole city as a pin) → a city name alone is never a pin.
+- [x] N5. In read-back, a caller repeating a place ("சென்னை சில்க்ஸ்") got "say yes or no" → now treated as more location detail.
+- [x] N6. Home emergencies with a street address ("Nehru Nagar 3rd Street, door 12"): street matched from our road data (app/streets.py), read back with the door number, door number in the crew SMS. Long road without a door → asks for a landmark; two streets of that name → asks which nagar; unknown street → says so, never guesses.
+- [x] N7. Caller IS the patient ("எனக்கு…") → asks "Can you breathe normally?"; "no" → CRITICAL + operator.
+- [x] N8. SAFETY: two home patients on the same street were merged as one incident ("ambulance already on its way"). Now only road accidents / fires merge, and never across different door numbers.
+- [x] N9. Bug found by benchmark: a place listed twice in the map data was counted twice (over-confident pin). Fixed.

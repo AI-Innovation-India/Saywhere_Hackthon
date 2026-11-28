@@ -51,8 +51,14 @@ def _save():
 INCIDENTS: list[dict] = [] if os.getenv("SAYWHERE_NO_FETCH") else _load()   # survive a server restart
 
 
+# Only an event many people SEE (a crash, a fire) is merged into one incident. Two families on one street calling
+# about a labour pain and a chest pain are two patients: merging them would leave one without an ambulance.
+SCENE_TYPES = {"road accident", "fire"}
+
+
 def match_or_create(lat: float, lon: float, emergency: str | None, session_id: str,
-                    witness: bool = False, casualties: str | None = None, now: float | None = None) -> dict:
+                    witness: bool = False, casualties: str | None = None, now: float | None = None,
+                    door: str = "") -> dict:
     """Return {"incident": {...}, "duplicate": bool, "minutes_ago": int}.
     A caller confirming a spot near an open incident is linked to it instead of opening a new one."""
     now = now or time.time()
@@ -62,8 +68,9 @@ def match_or_create(lat: float, lon: float, emergency: str | None, session_id: s
             if now - inc["opened"] > DUP_WINDOW_S or inc.get("closed"):
                 continue
             d = haversine((lat, lon), (inc["lat"], inc["lon"]))
-            same_kind = not emergency or not inc["emergency"] or emergency == inc["emergency"]
-            if d <= DUP_RADIUS_M and same_kind and (best is None or d < best[0]):
+            same_kind = emergency in SCENE_TYPES and emergency == inc["emergency"]
+            other_door = door and inc.get("door") and door != inc.get("door")
+            if d <= DUP_RADIUS_M and same_kind and not other_door and (best is None or d < best[0]):
                 best = (d, inc)
         if best:
             inc = best[1]
@@ -75,7 +82,7 @@ def match_or_create(lat: float, lon: float, emergency: str | None, session_id: s
             return {"incident": dict(inc), "duplicate": True,
                     "minutes_ago": max(1, round((now - inc["opened"]) / 60)), "distance_m": round(best[0])}
         inc = {"id": max((i["id"] for i in INCIDENTS), default=0) + 1, "lat": lat, "lon": lon, "emergency": emergency, "opened": now,
-               "callers": [session_id], "witness": witness, "casualties": casualties}
+               "callers": [session_id], "witness": witness, "casualties": casualties, "door": door}
         INCIDENTS.append(inc)
         _save()
         return {"incident": dict(inc), "duplicate": False, "minutes_ago": 0, "distance_m": 0}

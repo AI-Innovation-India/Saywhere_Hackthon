@@ -86,6 +86,10 @@ EMERGENCY_WORDS = {
                               "மயக்கம்", "बेहोश"],
     "fire": ["fire", "thee", "தீ", "आग"],
     "bleeding / injury": ["bleeding", "blood", "ratham", "injury", "ரத்தம்", "खून"],
+    # 28 Nov call: "எனக்கு ஸ்டொமக் பெயின் ... ஹாஸ்பிட்டலுக்கு போகணும்" was not recognised as an emergency
+    "severe pain / illness": ["stomach pain", "stomach", "vayiru vali", "vayitru vali", "வயிறு வலி", "வயித்து வலி",
+                              "pain", "vali", "fever", "kaichal", "காய்ச்சல்", "vomiting", "vomit", "fits", "seizure",
+                              "valippu", "headache", "पेट में दर्द", "पेट दर्द", "दर्द", "बुखार", "उल्टी"],
     "fall": ["fell", "fell down", "vizhundhu", "vizhunthutar", "விழுந்து", "गिर",
              "gir gaya", "gir gayi", "gir gaye", "gir pada", "gir padi", "vizhunthutaanga", "vizhunthutanga"],
 }
@@ -118,7 +122,9 @@ STOPWORDS = set(
     # spoken fillers ("landmark vanthu pathinganna Velachery Chennai Silks", 28 Nov call)
     "pathinganna paathinganna pathingana paathingana pathinga vanthu vandhu landmark land lend mark "
     "ana aana aanaa illaiya illaya intha indha antha andha angathan inga "
-    "du tu".split()   # "நியர் டு" = "near to" (Sarvam): "du" is not part of a shop name
+    "du tu "
+    # a helper prompting the caller ("location sollu di", 28 Nov) and words around a name
+    "sollu solu sollunga di da location logeshan lokeshan loceshan theliva clearly".split()   # "நியர் டு" = "near to" (Sarvam): "du" is not part of a shop name
 )
 # words that are part of many names but never a landmark ON THEIR OWN ("Electronic City" -> "UB City").
 # Kept out of STOPWORDS so "UB City mall" still reads as one name.

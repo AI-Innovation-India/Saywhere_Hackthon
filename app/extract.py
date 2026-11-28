@@ -136,6 +136,13 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                 if w != ex.area and w[0] == ex.area[0] and (fuzz.ratio(w, ex.area) >= 80 or fuzz.ratio(_pa(w), ka) >= 82):
                     area_spans.append((mm.start(), mm.end()))
 
+    # a street the caller said ("Gandhi Street", "Ayyasami School Street", "2nd Main Road") is an ADDRESS for
+    # app/streets.py: its words are not landmarks ("gandhi" -> Gandhi Medicals, "main road" -> a bus stop of that name)
+    street_spans = [(m.start(1) if m.group(1) else m.start(2), m.end()) for m in re.finditer(
+        r"((?:[a-z0-9]+ ){1,3}?)(main road|cross street|cross road|street|road|lane|cross|avenue|salai)\b(?! ?(?:bus|metro|signal|junction|stop|station|bunk|depot))", t)]
+    # every area name, not only the one we picked: "chromepet" is never the railway station by itself
+    other_area_spans = [(m.start(), m.end()) for a in L.AREAS
+                        for m in re.finditer(r"(?<![a-z])" + re.escape(a) + r"(?![a-z])", t)]
     area_tokens = {t[a:b] for a, b in area_spans if " " not in t[a:b] and t[a:b] != ex.area}   # "velachedi" for Velachery
     mentions: list[dict] = []
     used_named = set()
@@ -184,16 +191,22 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
             mentions.append({"start": max(start, 0), "end": e, "category": val[1], "name": " ".join(pre + [val[0]])})
 
     # unknown proper names that match a real landmark in the gazetteer ("vetri", "janatha")
+    mentions = [m for m in mentions if not any(a <= m["start"] and m["end"] <= b for a, b in street_spans)]
     if gazetteer_names:
-        covered = [(m["start"], m["end"]) for m in mentions]
+        covered = [(m["start"], m["end"]) for m in mentions] + street_spans
         # a multi-word name said exactly ("UB City"): its short words would be skipped below
+        not_street = [(a, b) for a, b in covered if (a, b) not in street_spans]
+        road_words = {"main", "road", "street", "cross", "lane", "avenue", "salai", "1st", "2nd", "3rd", "4th", "5th"}
         for gname, gcat in gazetteer_names:
-            if gname and " " in gname and len(gname) >= 6:
+            # "Dickenson Road", "Double Road": a place named after its road is still that place, but a name made
+            # only of road words ("main road", "2nd street") is not
+            if gname and " " in gname and len(gname) >= 6 and not set(gname.split()) <= road_words:
                 for mm in re.finditer(r"(?<![a-z])" + re.escape(gname) + r"(?![a-z])", t):
-                    if not any(a <= mm.start() < b for a, b in covered) and \
+                    if not any(a <= mm.start() < b for a, b in not_street) and \
                             not any(a <= mm.start() < b for a, b in area_spans):
                         mentions.append({"start": mm.start(), "end": mm.end(), "category": gcat, "name": gname})
                         covered.append((mm.start(), mm.end()))
+                        not_street.append((mm.start(), mm.end()))     # same name listed twice = still ONE place
         # ...or said with speech-to-text spelling ("sennai silk" = "Chennai Silks"): same number of words, by sound
         from .locate import phonetic as _ph
         words = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]+", t)]
@@ -201,11 +214,15 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
             if not gname or " " not in gname or len(gname) < 8:
                 continue
             n, kg = len(gname.split()), _ph(gname)
+            # a street span blocks a sound-match unless the place itself is named after a road ("Double Road
+            # Indiranagara" bus stop said as "double road idiranagara")
+            named_after_road = bool(set(gname.split()) & road_words)
             for i in range(len(words) - n + 1):
                 st, en = words[i][0], words[i + n - 1][1]
                 if words[i][2] in L.STOPWORDS or len(words[i][2]) < 3:
                     continue
-                if any(a <= st < b for a, b in covered) or any(a <= st < b for a, b in area_spans):
+                block = [c for c in covered if c not in street_spans] if named_after_road else covered
+                if any(a <= st < b for a, b in block) or any(a <= st < b for a, b in area_spans):
                     continue
                 kw = _ph(t[st:en])
                 if len(kw) >= 7 and fuzz.ratio(kw, kg) >= 93:
@@ -229,6 +246,7 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                         mentions.append({"start": hit[0], "end": hit[1], "category": gcat, "name": t[hit[0]:hit[1]]})
                         covered.append(hit)
                         break
+        covered = covered + other_area_spans      # a lone area word is never a place ("chromepet" -> the station)
         toks = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]{4,}", t)]
         for s, e, w in toks:
             if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or w in L.ALONE_NEVER or any(a <= s < b for a, b in covered):
