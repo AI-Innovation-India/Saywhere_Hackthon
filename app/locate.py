@@ -69,6 +69,8 @@ def name_similarity(said: str, p: dict) -> float:
     target = p["match_text"]
     if not target:
         return 0.08                     # unnamed POI: the caller named something specific
+    if all(w in L.ALONE_NEVER for w in said_core.split()):   # "city" alone: only a place called exactly that
+        return 1.0 if said_core == p["core"] else 0.05
     cov = _word_coverage(said_core, target)
     # "Indian Bank" fully inside "Indian Overseas Bank": a good match, but the exact name must win
     extra = [w for w in p["core"].split() if w not in said_core.split() and len(w) > 2]
@@ -149,6 +151,14 @@ class Gazetteer:
         """Where the map opens: the active city's centre (not the average of every city's landmarks)."""
         return L.CITY_CENTRES.get(city or self.city or "chennai", L.CITY_CENTRES["chennai"])
 
+    def places_near(self, centre, radius_m=2500) -> int:
+        """How many of our landmarks lie near a point: 0 means we have no map data for that area."""
+        key = (round(centre[0], 4), round(centre[1], 4), radius_m)
+        cache = self.__dict__.setdefault("_near_cache", {})
+        if key not in cache:
+            cache[key] = sum(1 for p in self.pois if haversine((p["lat"], p["lon"]), centre) < radius_m)
+        return cache[key]
+
     def candidates_for(self, m: Mention, area_centre=None, area_radius=3000, k=12):
         out = []
         for p in self.pois:
@@ -177,6 +187,10 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
     mentions = [m for m in ex.mentions if m.category]
     rough = {"lat": (area_centre or gz.centre())[0], "lon": (area_centre or gz.centre())[1],
              "radius_m": 2500 if area_centre else 4000}
+    # The caller named an area we have NO landmarks for (e.g. Electronic City; our Bengaluru data is central
+    # only). Searching the rest of the city would put a confident pin kilometres away, so say so instead.
+    if area_centre and gz.places_near(area_centre) == 0:
+        return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "area_no_data", "area": ex.area}
     if not mentions:
         return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "need_landmark"}
 

@@ -39,13 +39,17 @@ def test_pregnancy_gets_its_own_reassurance():
 
 def test_wording_varies_across_calls():
     random.seed(0)
-    says = {handle_turn(Session(), "help me please", GZ)["say_en"] for _ in range(20)}
+    def second(s):                       # turn 1 asks "what happened and what can you see" (one fixed line)
+        handle_turn(s, "help me please", GZ)
+        return handle_turn(s, "help me please", GZ)["say_en"]
+    says = {second(Session()) for _ in range(20)}
     assert len(says) >= 2
 
 
 def test_english_copy_matches_spoken_variant():
     random.seed(3)
     s = Session()
+    handle_turn(s, "எனக்கு உதவி வேணும்", GZ)            # turn 1: "what happened, what can you see"
     r = handle_turn(s, "எனக்கு உதவி வேணும்", GZ)
     assert s.lang == "ta"
     assert r["say"] != r["say_en"] and r["say_en"]          # Tamil spoken, English copy of the SAME variant

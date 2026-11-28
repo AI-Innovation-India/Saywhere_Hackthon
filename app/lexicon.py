@@ -116,16 +116,27 @@ STOPWORDS = set(
     "sikkiram vanga nan naan irukku irukken iruken periya chinna big small peru theriyala "
     "ennoda enga ange inge pakkam".split()
 )
+# words that are part of many names but never a landmark ON THEIR OWN ("Electronic City" -> "UB City").
+# Kept out of STOPWORDS so "UB City mall" still reads as one name.
+# Same for city names: "Bangalore" -> "Bangalore Educational Society", "Chennai" -> "Chennai Airport" (28 Nov test).
+ALONE_NEVER = set("city town layout phase sector stage nagar colony bangalore bengaluru bengalooru chennai madras".split()
+)
 
 # known locality names for the demo zone (spoken area hint -> centre)
 # ---- cities. Each call searches ONE city's landmarks: mixing cities made common names ("Indian Oil", "SBI",
 # "Palace") collide across 300 km. The default city is SAYWHERE_CITY; a caller naming a Bengaluru area switches.
 CITY_CENTRES = {"chennai": (12.9559, 80.1420), "bengaluru": (12.9634, 77.6158)}
+# Language SayWhere GREETS in, per city (before the caller speaks; it then follows the caller's language).
+# Bengaluru greets in English: Kannada replies are not built yet.
+CITY_LANG = {"chennai": "ta", "bengaluru": "en"}
 CITY_WORDS = {
     "bengaluru": ["bengaluru", "bangalore", "bengalooru", "koramangala", "indiranagar", "indira nagar", "jayanagar",
                   "mg road", "brigade road", "residency road", "richmond road", "shivajinagar", "ulsoor", "halasuru",
                   "domlur", "ejipura", "btm layout", "hsr layout", "madiwala", "wilson garden", "lalbagh",
-                  "cubbon park", "majestic", "basavanagudi", "frazer town", "cooke town", "commercial street"],
+                  "cubbon park", "majestic", "basavanagudi", "frazer town", "cooke town", "commercial street",
+                  "electronic city", "electronics city", "whitefield", "hebbal", "yelahanka", "marathahalli",
+                  "jp nagar", "bellandur", "silk board", "banashankari", "rajajinagar", "malleshwaram",
+                  "yeshwanthpur", "kr puram", "kengeri", "hosur road", "sarjapur road", "bommanahalli", "hennur"],
     "chennai": ["chennai", "madras", "chromepet", "chrompet", "pallavaram", "pammal", "velachery", "guindy",
                 "tambaram", "hasthinapuram", "chitlapakkam", "adyar", "t nagar", "gst road"],
 }
@@ -148,4 +159,14 @@ AREAS = {
     "bengaluru": (12.9716, 77.5946), "bangalore": (12.9716, 77.5946),
     "koramangala": (12.9352, 77.6245), "indiranagar": (12.9784, 77.6408),
     "mg road": (12.9756, 77.6066), "jayanagar": (12.9308, 77.5838),
+    # Bengaluru areas OUTSIDE our landmark data (central only): recognised so we never guess a central place,
+    # and so the caller is asked for a road/landmark there instead
+    "electronic city": (12.8452, 77.6602), "electronics city": (12.8452, 77.6602), "e city": (12.8452, 77.6602),
+    "whitefield": (12.9698, 77.7500), "hebbal": (13.0358, 77.5970), "yelahanka": (13.1007, 77.5963),
+    "marathahalli": (12.9569, 77.7011), "hsr layout": (12.9116, 77.6474), "btm layout": (12.9166, 77.6101),
+    "jp nagar": (12.9063, 77.5857), "bellandur": (12.9304, 77.6784), "silk board": (12.9177, 77.6238),
+    "banashankari": (12.9255, 77.5468), "rajajinagar": (12.9910, 77.5525), "malleshwaram": (13.0031, 77.5643),
+    "yeshwanthpur": (13.0285, 77.5409), "kr puram": (13.0076, 77.6950), "kengeri": (12.9081, 77.4827),
+    "majestic": (12.9767, 77.5713), "hosur road": (12.8900, 77.6400), "sarjapur road": (12.9100, 77.6850),
+    "bommanahalli": (12.9030, 77.6240), "hennur": (13.0390, 77.6380), "basavanagudi": (12.9422, 77.5760),
 }

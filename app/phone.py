@@ -230,7 +230,8 @@ class CallSession:
         self.encoding = "audio/x-mulaw"
         self.vad = NoiseAwareVAD()
         self.s = Session()
-        self.s.lang = os.getenv("PHONE_LANG", "ta")
+        from .lexicon import CITY_LANG
+        self.s.lang = os.getenv("PHONE_LANG") or CITY_LANG.get(os.getenv("SAYWHERE_CITY", "chennai"), "en")
         self.buf = bytearray()
         self.preroll: list[bytes] = []
         self.playing = False

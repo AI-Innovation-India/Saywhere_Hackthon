@@ -7,3 +7,4 @@ data/road_feedback.json
 .pytest_cache/
 bench/results.csv
 bench/report_*.json
+logs/

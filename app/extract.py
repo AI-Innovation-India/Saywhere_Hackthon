@@ -79,7 +79,7 @@ def _detect_emergency(t: str) -> str | None:
 
 def _detect_area(t: str) -> str | None:
     for area in sorted(L.AREAS, key=len, reverse=True):
-        if area in t:
+        if re.search(r"(?<![a-z])" + re.escape(area) + r"(?![a-z])", t):   # whole words: "mysore city" is not "e city"
             return area
     # fuzzy: "pallavarm", "chrompettu"
     for tok in t.split():
@@ -155,9 +155,17 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
     # unknown proper names that match a real landmark in the gazetteer ("vetri", "janatha")
     if gazetteer_names:
         covered = [(m["start"], m["end"]) for m in mentions]
+        # a multi-word name said exactly ("UB City"): its short words would be skipped below
+        for gname, gcat in gazetteer_names:
+            if gname and " " in gname and len(gname) >= 6:
+                for mm in re.finditer(r"(?<![a-z])" + re.escape(gname) + r"(?![a-z])", t):
+                    if not any(a <= mm.start() < b for a, b in covered) and \
+                            not any(a <= mm.start() < b for a, b in area_spans):
+                        mentions.append({"start": mm.start(), "end": mm.end(), "category": gcat, "name": gname})
+                        covered.append((mm.start(), mm.end()))
         toks = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]{4,}", t)]
         for s, e, w in toks:
-            if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or any(a <= s < b for a, b in covered):
+            if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or w in L.ALONE_NEVER or any(a <= s < b for a, b in covered):
                 continue
             if any(a <= s < b for a, b in area_spans):
                 continue

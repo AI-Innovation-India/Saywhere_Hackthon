@@ -45,9 +45,15 @@ CAT_WORD = {
            "supermarket": "सुपरमार्केट", "bakery": "बेकरी", "post_office": "डाकघर"},
 }
 SAY = {
-    "greet": {"en": "SayWhere emergency help. I am an AI assistant. What happened, and where are you?",
-              "ta": "SayWhere அவசர உதவி. நான் AI உதவியாளர். என்ன ஆச்சு? நீங்க எங்க இருக்கீங்க?",
-              "hi": "SayWhere इमरजेंसी सहायता। मैं AI सहायक हूँ। क्या हुआ, और आप कहाँ हैं?"},
+    # No address needed: the caller describes what they SEE. That is the whole idea, so the first line asks for it.
+    # Opens like a real emergency line; the next lines ask what happened and what the caller can SEE (no address)
+    "greet": {"en": "SayWhere emergency line, AI assistant speaking. How can I help you?",
+              "ta": "SayWhere அவசர உதவி, AI உதவியாளர் பேசுறேன். சொல்லுங்க, என்ன உதவி வேணும்?",
+              "hi": "SayWhere आपातकालीन सेवा, AI सहायक बोल रही हूँ। बताइए, मैं आपकी क्या मदद करूँ?"},
+    # caller said nothing usable yet ("hello", "I need help"): ask both things a dispatcher needs
+    "what_where": {"en": "Tell me what happened, and what you can see around you: a shop, temple or bus stop.",
+                   "ta": "என்ன ஆச்சு? உங்களைச் சுத்தி என்ன தெரியுது: கடை, கோவில், பஸ் ஸ்டாப்?",
+                   "hi": "बताइए क्या हुआ, और आपके आसपास क्या दिख रहा है: दुकान, मंदिर या बस स्टॉप?"},
     "which_one": {"en": "Which {cat}? Tell me its name, or the name of a shop right next to it.",
                   "ta": "எந்த {cat}? அதோட பேரு, இல்லன்னா பக்கத்துல இருக்குற கடை பேரு சொல்லுங்க.",
                   "hi": "कौन सा {cat}? उसका नाम बताइए, या उसके पास की किसी दुकान का नाम।"},
@@ -159,9 +165,22 @@ SAY = {
               "hi": "साफ़ सुनाई नहीं दिया। बस एक दुकान या मंदिर का नाम बोलिए।"},
 }
 TA_HINTS = {"pakkathula", "irukom", "irukken", "kovil", "koil", "aama", "illa", "ethirla", "kitta",
-            "aachu", "aayiduchu", "vaanga", "romba", "pinnadi", "munnadi", "thaandi", "kashtam"}
+            "aachu", "aayiduchu", "vaanga", "romba", "pinnadi", "munnadi", "thaandi", "kashtam",
+            "vanakkam", "pannunga", "seekiram", "sikkiram", "enna", "ennaachu", "mayakkam", "vizhundhutaanga"}
 HI_HINTS = {"hai", "hain", "paas", "samne", "saamne", "gaya", "haan", "nahi", "peeche", "bagal",
             "mein", "jaldi", "yahan", "ho"}
+
+
+# Indian scripts Sarvam can transcribe but SayWhere can't reply in yet -> reply in English (and the log says so)
+OTHER_SCRIPTS = {"kn": r"[\u0C80-\u0CFF]", "te": r"[\u0C00-\u0C7F]", "ml": r"[\u0D00-\u0D7F]",
+                 "bn": r"[\u0980-\u09FF]", "mr_gu": r"[\u0A80-\u0AFF]"}
+
+
+def unsupported_lang(text: str) -> str | None:
+    for code, rx in OTHER_SCRIPTS.items():
+        if re.search(rx, text or ""):
+            return code
+    return None
 
 
 def detect_lang(text: str) -> str:
@@ -460,6 +479,9 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
 
     if s.state == "confirm":
         yn = detect_yes_no(text)
+        said_area = (s.chosen or {}).get("landmarks", [{}])[0].get("said") if s.area_only else None
+        if yn == "no" and said_area and said_area in text.lower():   # "No, it's Electronic City" = the area is right
+            yn = "yes"
         if yn == "yes" and s.area_only:
             area = s.chosen["landmarks"][0]["name"]
             s.state, s.handoff_reason = "handoff", f"area only ({area}): operator to get the exact spot"
@@ -557,6 +579,21 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
     s.result = result
     if result["candidates"]:
         s.fails = 0
+    if result.get("status") == "area_no_data":
+        # an area we have no landmarks for (Electronic City): never guess a place elsewhere in the city.
+        # Confirm the AREA, send the ambulance there, and let an operator get the exact spot.
+        from .lexicon import AREAS
+        lat, lon = AREAS[result["area"]]
+        name = result["area"].title()
+        top = {"lat": lat, "lon": lon, "confidence": 0.3, "radius_m": 2500,
+               "landmarks": [{"name": name, "category": "area", "lat": lat, "lon": lon, "relation": None,
+                              "said": result["area"], "dist_m": 0, "named": True}]}
+        s.result = dict(result, candidates=[top], confidence=0.3)
+        s.chosen, s.state, s.retries, s.area_only = top, "confirm", 0, True
+        if "nodata:" + result["area"] in s.told_off_map:       # asked once already: don't loop, get an operator
+            return handle_turn(s, "yes", gz, None)
+        s.told_off_map.append("nodata:" + result["area"])
+        return _out(s, reply("readback_area", loc=name, en_kw={"loc": name}))
     town_area = _town_area(ex, gz)
     # the caller named real town landmarks ("near Vetri theatre, Shell bunk next to it"): the street map wins,
     # even if they also said "GST road" or "I was driving"
@@ -652,6 +689,9 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
         if off:
             s.told_off_map.append(off[-1])                                    # tell the caller WHY we can't use it, instead of repeating ourselves
             return no_progress("off_map", name=off[-1].title())
+        if not s.emergency and not ex.mentions and "what_where" not in s.told_off_map:
+            s.told_off_map.append("what_where")          # "hello" / "I need help": not "Ambulance is starting" yet
+            return no_progress("what_where")
         return no_progress("need_landmark")
     return _out(s, reply("need_landmark"))
 

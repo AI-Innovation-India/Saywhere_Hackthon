@@ -120,3 +120,60 @@ def test_map_opens_on_the_active_city():
 def test_road_names_still_work():
     r = talk("near MG Road metro station Bangalore")[1][0]
     assert r["state"] == "confirm" and "MG Road" in r["say_en"]
+
+
+# ---- Dee's Bengaluru voice test, 28 Nov: "Electronic City" was read back as "UB City" at 95%
+def test_electronic_city_is_never_ub_city():
+    r = talk("I'm in Bangalore, Electronic City. So I saw")[1][0]
+    assert "UB City" not in r["say_en"]
+    assert r["state"] == "confirm" and "Electronic City area" in r["say_en"]
+
+
+def test_no_its_the_same_area_means_yes_and_operator_takes_over():
+    s, out = talk("I'm in Bangalore, Electronic City", "No, it's Electronic City and Trane Technologies")
+    assert out[1]["state"] == "handoff" and "Electronic City" in out[1]["say_en"]
+
+
+def test_area_without_map_data_does_not_guess_elsewhere():
+    s, out = talk("I'm in Bangalore, Electronic City", "no", "near Infosys gate, Electronic City")
+    for o in out:
+        for c in (o.get("result") or {}).get("candidates") or []:
+            assert c["lat"] < 12.88, "a pin outside Electronic City"
+    assert out[-1]["state"] == "handoff"
+
+
+def test_city_word_alone_is_not_a_landmark():
+    for said in ["Bangalore, City clinic pakkathula", "Mysore city bus stand"]:
+        r = talk(said)[1][0]
+        assert "UB City" not in r["say_en"] and "E City" not in r["say_en"], said
+
+
+def test_short_multiword_names_still_match():
+    assert "UB City" in talk("Bangalore, near UB City")[1][0]["say_en"]
+    assert "Chennai Silks" in talk("The Chennai Silks opposite")[1][0]["say_en"]
+
+
+def test_kannada_script_is_flagged_and_answered_in_english():
+    from app.dialog import unsupported_lang
+    assert unsupported_lang("ನಾನು ಇಲ್ಲಿ ಇದ್ದೀನಿ") == "kn"
+    r = talk("ನಾನು ಇಲ್ಲಿ ಇದ್ದೀನಿ")[1][0]
+    assert r["lang"] == "en"
+
+
+def test_greeting_follows_the_city(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    monkeypatch.delenv("PHONE_LANG", raising=False)
+    monkeypatch.setenv("SAYWHERE_CITY", "bengaluru")
+    assert TestClient(app).get("/api/config").json()["default_lang"] == "en"
+    monkeypatch.setenv("SAYWHERE_CITY", "chennai")
+    assert TestClient(app).get("/api/config").json()["default_lang"] == "ta"
+
+
+def test_open_greeting_then_ask_what_and_where():
+    from app.dialog import SAY
+    assert "How can I help" in SAY["greet"]["en"] and "AI" in SAY["greet"]["en"]
+    s, out = talk("hello", "my father collapsed", "near Velachery bus stop")
+    assert "what happened" in out[0]["say_en"].lower() and "see around you" in out[0]["say_en"]
+    assert out[1]["emergency"] and out[2]["state"] in ("disc", "confirm", "listening")
+    assert talk("vanakkam, help pannunga")[1][0]["lang"] == "ta"
