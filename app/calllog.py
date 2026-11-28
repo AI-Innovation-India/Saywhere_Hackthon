@@ -1,8 +1,7 @@
-"""TEMPORARY debug call log (remove after the voice bugs are fixed).
+"""Developer call log, OFF by default (nothing is written unless SAYWHERE_DEBUG_LOG=1).
 
-Writes one file per call: logs/<date>/<HHMMSS>_<session>.log  (readable lines)
-Each line: clock  +seconds-into-call  EVENT  details
-Turn it off with SAYWHERE_DEBUG_LOG=0.
+Used while fixing voice bugs: one file per call, logs/<date>/<HHMMSS>_<session>.log
+Each line: clock  +seconds-into-call  EVENT  details. Never enable it with real callers.
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ def _t(now: float):
 
 
 def enabled() -> bool:
-    return os.getenv("SAYWHERE_DEBUG_LOG", "1") != "0"
+    return os.getenv("SAYWHERE_DEBUG_LOG", "0").strip().lower() in ("1", "true", "on", "yes")
 
 
 def _file(sid: str) -> tuple[Path, float]:

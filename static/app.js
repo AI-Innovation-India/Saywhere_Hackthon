@@ -202,6 +202,7 @@ let starting = false;
 // ---- TEMP debug log (remove after voice bugs are fixed): sends what the mic heard to logs/<date>/*.log
 let _dlLastInterim = "", _dlLastFinal = "", _dlEchoT = 0;
 function dlog(event, data = {}) {
+  if (!CFG.debug_log) return;                     // developer call log is off unless SAYWHERE_DEBUG_LOG=1
   try { fetch("/api/debuglog", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ sid: SESSION || "", event, data }) }).catch(() => {}); } catch (_) {}
 }

@@ -25,7 +25,7 @@ from . import route as routing
 from . import incidents
 from . import rural
 from . import guard
-from . import calllog  # TEMP debug log
+from . import calllog  # developer call log, off unless SAYWHERE_DEBUG_LOG=1
 from .extract import extract
 from .locate import locate
 
@@ -101,7 +101,8 @@ def config():
             "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
             "centre": [lat, lon], "pois": len(GZ.pois), "city": os.getenv("SAYWHERE_CITY", "chennai"),
             "greet": SAY["greet"],
-            "sarvam_usage": guard.sarvam_usage()}
+            "sarvam_usage": guard.sarvam_usage(),
+            "debug_log": calllog.enabled()}
 
 
 @app.get("/api/pois")
@@ -370,5 +371,7 @@ class ClientLog(BaseModel):
 
 @app.post("/api/debuglog")
 def api_debuglog(c: ClientLog):
+    if not calllog.enabled():
+        return {"ok": False}
     calllog.log(c.sid or None, c.event[:20], **{k: v for k, v in (c.data or {}).items()})
     return {"ok": True}

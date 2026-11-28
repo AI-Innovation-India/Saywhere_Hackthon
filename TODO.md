@@ -69,7 +69,7 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 
 ## E. Temporary debug logging (added 28 Nov) – REMOVE before final submit
 - [x] E1. Per-call log in `logs/<date>/<time>_<session>.log`: mic interim/final words, pauses, echo drops, Stop, errors, what was sent, how the AI normalised/understood it (mentions, top 3 places, confidence), what the AI said, which voice engine. Off with `SAYWHERE_DEBUG_LOG=0`.
-- [ ] E2. Remove before submit: delete `app/calllog.py`, the `calllog.log` lines + `/api/debuglog` in `app/main.py`, `dlog(...)` calls in `static/app.js`, the `logs` volume in `docker-compose.yml`. (`logs/` is gitignored.)
+- [x] E2. Developer call log is now OFF by default (only with SAYWHERE_DEBUG_LOG=1); browser sends nothing, no logs volume in docker-compose.
 
 ## G. Call log 28 Nov 11:04 (Electronic City, voice, Sarvam) – findings
 - [x] G1. Full 11 s sentence captured, ended on pause (7 s cut fixed). Area read back, "yes" → operator. Correct flow.

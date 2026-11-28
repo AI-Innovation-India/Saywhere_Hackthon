@@ -8,6 +8,4 @@ services:
     env_file:
       - path: .env
         required: false
-    volumes:
-      - ./logs:/app/logs   # TEMP debug call logs (remove with app/calllog.py)
     restart: unless-stopped
