@@ -29,6 +29,8 @@ falls back to the browser's own voice when offline.
 | `SAYWHERE_CITY` | Which city the map opens on and searches first: `chennai` (default) or `bengaluru` |
 | `OPENAI_API_KEY` / `GEMINI_API_KEY` | Understands unusual phrasing |
 | `GOOGLE_MAPS_KEY` | Google map tiles (OpenStreetMap / CARTO otherwise) |
+| `OLA_MAPS_KEY` | Optional street-address lookup (Ola Maps) when a street is not in our local map. Off without a key |
+| `NOMINATIM_GEOCODE=on` | Optional free OpenStreetMap address lookup (light use only; same data as our local map, small gain) |
 | `PUBLIC_URL`, `PHONE_WS_TOKEN` (+ a Vobiz number) | Real phone line (see PHONE_SETUP.md) |
 
 ## Try it in 60 seconds
@@ -50,10 +52,11 @@ falls back to the browser's own voice when offline.
 | Central Bengaluru (Koramangala, Indiranagar, MG Road, Jayanagar) | 2,221 | Added in Round 2 |
 | Chennai–Madurantakam highway (NH32 / GST Road) | road graph, km stones, tolls, fuel | Highway engine, Chennai only |
 
-Hospitals: 775 (480 Chennai, 295 Bengaluru). All map data is from OpenStreetMap and stored locally,
-so the engine works offline. Each call searches **one city at a time**. Outside these areas
-(e.g. Porur, Perungalathur), SayWhere reads back the area, sends the ambulance there, and hands the call to a
-human operator for the exact spot.
+Beyond these hand-checked areas, the **whole of Chennai (11,096 places) and Bengaluru (31,901 places)** is
+searched for strong name matches, and **~140 neighbourhoods** (Anna Nagar, Mylapore, Tambaram, Porur, Peenya,
+HSR Layout…) are known as areas. Hospitals: 775 (480 Chennai, 295 Bengaluru). All map data is from OpenStreetMap
+and stored locally, so the engine works offline. Each call searches **one city at a time**. When it cannot find
+the exact spot, SayWhere says so, reads back the area and hands the call to a human operator.
 
 ## What it understands
 - **Landmarks:** temples, shops, jewellers, malls, schools, bus stops, banks, hospitals… with "opposite",
@@ -68,6 +71,15 @@ human operator for the exact spot.
   - corrections mid-sentence ("Pallavaram… illa illa, petrol bunk pakkathula").
 - **Never sure on thin evidence:** a pin is only read back as certain when at least one *named, distinctive*
   landmark fits. Chains ("HDFC opposite Kotak") and unnamed places ("a bakery") always get one more question.
+- **Home emergencies with a street address:** "Nehru Nagar, 3rd Street, door 12" is read back as
+  "You are on 3rd Street, Nehru Nagar, door 12. Correct?" and the door number goes to the ambulance crew.
+  A numbered street ("2nd Street", "3rd Cross") is only pinned inside the nagar the caller named, never just
+  "somewhere in Velachery"; two streets of the same name → "which nagar?"; a street not on our map → it says so
+  and asks for a landmark. It never guesses. Coverage depends on OpenStreetMap street names (good in most of
+  Chennai, weaker in Bengaluru's Main/Cross grid).
+- **Says what is NOT there:** "no temple, no bus stop" (கோயில் எதுவும் கிடையாது / koi mandir nahi) is never
+  taken as a temple or a bus stop.
+- **When the caller is the patient:** "I have chest pain" → "Can you breathe normally?"; "no" → critical + operator.
 - **After the pin:** "What happened?" and "Is the person awake and breathing?" Not breathing goes
   straight to a human operator (CPR guidance) and the SMS is marked CRITICAL; the hospital is chosen from the answer.
 - **Highways and villages:** road names ("GST road" = NH32), km stones, hectometre stones, tolls, bridges,
@@ -85,15 +97,16 @@ human operator for the exact spot.
 python -m pytest -q                                              # 132 tests
 python bench/run_benchmark.py --n 500 --seed 42 --city chennai   # or --city bengaluru
 ```
-500 synthetic calls per city (30% of names misheard, 15% with no names), searched exactly as a live call is:
+500 synthetic calls per city (30% of names misheard, 15% with no names), searched exactly as a live call is
+(re-run 28 Nov; the default 300-call run gives Chennai 91.3% / 0.5% and Bengaluru 81.7% / 2.6%):
 
 | | Chennai (702 places) | Bengaluru (2,221 places) |
 |---|---|---|
-| Within 100 m after read-back | 85.8% | 80.0% |
-| First guess within 100 m | 82.0% | 74.6% |
-| Median error | 32 m | 34 m |
-| **Confidently wrong** | **0.6%** | **1.7%** |
-| Reads back straight away / asks one question | 69% / 24% | 48% / 45% |
+| Within 100 m after read-back | 85.2% | 82.2% |
+| First guess within 100 m | 82.0% | 76.4% |
+| Median error | 32 m | 33 m |
+| **Confidently wrong** | **0.9%** | **2.8%** |
+| Reads back straight away / asks one question | 69% / 25% | 49% / 44% |
 | Rough-area baseline (median error) | 1,796 m | 2,787 m |
 
 Honest limits: the synthetic calls come from the same map the engine searches, so field accuracy needs

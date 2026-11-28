@@ -277,3 +277,64 @@ def test_two_home_emergencies_on_one_street_are_two_ambulances():
     c = talk("My mother is pregnant, pain started. Chromepet, Nehru Nagar 3rd street, house number 40", "yes")[1][1]
     assert not b["incident"]["duplicate"] and not c["incident"]["duplicate"]
     assert "already on its way" not in b["say_en"] + c["say_en"]
+
+
+def test_call_1835_numbered_street_is_pinned_in_the_nagar_the_caller_named():
+    # 28 Nov 18:35 (address changed here for privacy): a numbered street + nagar + door; a same-numbered street
+    # 2.6 km away was nearly read back
+    from app.locate import haversine
+    s, out = talk("வைஃப்க்கு வந்து பிரெக்னன்சி பெயின் வந்துருச்சு",
+                  "அட்ரஸ் வந்து பாத்தீங்கன்னா நம்பர் 7B, ஃபர்ஸ்ட் ஸ்ட்ரீட், முத்தமிழ் நகர்.")
+    assert out[0]["emergency"] == "pregnancy / labour"
+    assert "ambulance" not in out[0]["say_en"].lower().split("so the ambulance")[0]   # no "ambulance has left" lie
+    r = out[1]
+    assert r["state"] == "confirm" and "1st Street, Muthamizh Nagar" in r["say_en"] and "door 7B" in r["say_en"]
+    import json
+    g = json.load(open("data/gazetteer.json", encoding="utf-8"))
+    nagar = next(c for c in (g if isinstance(g, list) else g.get("landmarks", g.get("places")))
+                 if c["name"] == "Muthamizh Nagar")
+    assert haversine((s.chosen["lat"], s.chosen["lon"]), (nagar["lat"], nagar["lon"])) <= 900
+
+
+def test_bare_numbered_street_in_a_big_area_is_never_pinned():
+    r = talk("my mother fainted, Velachery, 2nd street, door no 5")[1][0]
+    assert r["state"] != "confirm" and "2nd Street" in r["say_en"]
+
+
+def test_what_the_caller_says_is_not_there_is_not_a_landmark():
+    from app.extract import extract
+    g = GZ.for_city("chennai").names_for_extract()
+    for t in ["anga temple ethuvum kidaiyathu, bus stop ethuvum kidaiyathu", "there is no temple here, no bus stop",
+              "illa bus stop ethuvum kidaiyathu", "koi mandir nahi hai"]:
+        assert extract(t, g, use_llm=False).mentions == [], t
+    assert [m.category for m in extract("near the school, no temple", g, use_llm=False).mentions] == ["school"]
+    assert [m.name for m in extract("near kumaran temple", g, use_llm=False).mentions] == ["kumaran"]
+
+
+def test_my_father_is_a_person_not_a_shop_and_big_areas_are_known():
+    r = talk("my father fell, T Nagar, Usman road, house 30")[1][0]
+    assert "My Father" not in r["say_en"] and "Usman Road" in r["say_en"] and "door 30" in r["say_en"]
+    r = talk("my mother fainted, Anna Nagar, 2nd avenue, door no 10")[1][0]
+    assert "Krishna Nagar" not in r["say_en"] and r["state"] != "confirm"     # not on our map: ask, never guess
+    from app import lexicon as L
+    for a in ["anna nagar", "mylapore", "tambaram", "porur", "koramangala", "peenya"]:
+        assert a in L.AREAS, a
+    assert "vijayanagar" not in L.CITY_WORDS["chennai"]        # in both cities: never switches the city
+
+
+def test_wedding_hall_word_is_not_an_area():
+    from app.extract import extract
+    from app.translit import caller_text
+    e = extract(caller_text("ஐ சி அ போத்திஸ்வர்ண மஹால்."), GZ.for_city("chennai").names_for_extract(), use_llm=False)
+    assert e.area != "manapakkam"
+
+
+def test_hindi_in_devanagari_finds_the_place():
+    # Sarvam writes Hindi speech in Devanagari; place names must still be found (28 Nov: none were)
+    cases = [("मेरे पापा को सीने में दर्द हो रहा है, क्रोमपेट में सरवणा स्टोर्स के सामने", "chest pain / heart", "Saravana Stores"),
+             ("एक्सीडेंट हो गया, पल्लावरम में वेत्री थिएटर के पास", "road accident", "Vetri Theatre"),
+             ("मेरी पत्नी गर्भवती है, दर्द शुरू हो गया, वेलाचेरी में फीनिक्स मॉल के पास", "pregnancy / labour", "Phoenix Mall")]
+    for said, emg, place in cases:
+        s, out = talk(said, "हाँ")
+        assert out[0]["emergency"] == emg and out[0]["state"] == "confirm" and place in out[0]["say_en"], said
+        assert out[1]["state"] == "confirmed"

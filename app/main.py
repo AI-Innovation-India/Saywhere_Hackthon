@@ -95,6 +95,8 @@ def config():
     return {"sarvam": bool(os.getenv("SARVAM_API_KEY")),
             "edge_tts": _has_edge_tts(),
             "default_lang": os.getenv("PHONE_LANG") or _city_lang(),
+            "geocode": ("ola" if os.getenv("OLA_MAPS_KEY", "").strip()
+                        else ("nominatim" if os.getenv("NOMINATIM_GEOCODE", "").strip().lower() in ("1", "true", "on", "yes") else "off")),
             "llm": bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")),
             "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
             "centre": [lat, lon], "pois": len(GZ.pois), "city": os.getenv("SAYWHERE_CITY", "chennai"),

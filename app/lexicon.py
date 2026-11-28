@@ -78,9 +78,10 @@ NO_WORDS = ["no", "nope", "illa", "illai", "ille", "illey", "nahi", "nahin", "na
 
 EMERGENCY_WORDS = {
     "road accident": ["accident", "vibathu", "crash", "hit", "bike fell", "விபத்து", "एक्सीडेंट"],
-    "chest pain / heart": ["chest pain", "nenju vali", "heart", "நெஞ்சு வலி", "सीने में दर्द"],
+    "chest pain / heart": ["chest pain", "nenju vali", "heart", "நெஞ்சு வலி", "सीने में दर्द", "सीने mein दर्द", "seene mein dard", "seene me dard", "chhati mein dard", "छाती mein दर्द", "छाती"],
     "breathing problem": ["breathing", "moochu", "breath", "மூச்சு", "सांस"],
-    "pregnancy / labour": ["pregnant", "delivery", "labour", "labor", "prasavam", "pain started",
+    "pregnancy / labour": ["pregnant", "pregnancy", "pregnent", "piregnansi", "pregnansi", "piregnant", "pregnend",
+                           "delivery", "labour", "labor", "prasavam", "pain started", "water broke", "garbini",
                            "கர்ப்பிணி", "பிரசவம்", "प्रसव", "गर्भवती"],
     "unconscious / fainted": ["unconscious", "fainted", "mayakkam", "mayangi", "collapsed",
                               "மயக்கம்", "बेहोश"],
@@ -89,7 +90,7 @@ EMERGENCY_WORDS = {
     # 28 Nov call: "எனக்கு ஸ்டொமக் பெயின் ... ஹாஸ்பிட்டலுக்கு போகணும்" was not recognised as an emergency
     "severe pain / illness": ["stomach pain", "stomach", "vayiru vali", "vayitru vali", "வயிறு வலி", "வயித்து வலி",
                               "pain", "vali", "fever", "kaichal", "காய்ச்சல்", "vomiting", "vomit", "fits", "seizure",
-                              "valippu", "headache", "पेट में दर्द", "पेट दर्द", "दर्द", "बुखार", "उल्टी"],
+                              "valippu", "headache", "पेट में दर्द", "पेट mein दर्द", "pet mein dard", "पेट दर्द", "दर्द", "बुखार", "उल्टी"],
     "fall": ["fell", "fell down", "vizhundhu", "vizhunthutar", "விழுந்து", "गिर",
              "gir gaya", "gir gayi", "gir gaye", "gir pada", "gir padi", "vizhunthutaanga", "vizhunthutanga"],
 }
@@ -142,7 +143,10 @@ AREA_RADIUS_M = {"whitefield": 7000, "electronic city": 5000, "hosur road": 6000
 
 # how an area is SAID back (spelling variants share one name)
 AREA_DISPLAY = {"velacheri": "Velachery", "chrompet": "Chromepet", "vijaya nagar": "Vijayanagar",
-                "electronics city": "Electronic City", "e city": "Electronic City", "bangalore": "Bengaluru"}
+                "electronics city": "Electronic City", "e city": "Electronic City", "bangalore": "Bengaluru",
+                "mayilappur": "Mylapore", "mailapur": "Mylapore", "sozhinganallur": "Sholinganallur",
+                "solinganallur": "Sholinganallur", "thambaram": "Tambaram", "tnagar": "T Nagar", "annanagar": "Anna Nagar",
+                "halasuru": "Ulsoor", "rr nagar": "Rajarajeshwari Nagar", "thiruvallikeni": "Triplicane", "ezhumbur": "Egmore"}
 
 
 def area_name(a: str) -> str:
@@ -194,3 +198,111 @@ AREAS = {
     "majestic": (12.9767, 77.5713), "hosur road": (12.8900, 77.6400), "sarjapur road": (12.9100, 77.6850),
     "bommanahalli": (12.9030, 77.6240), "hennur": (13.0390, 77.6380), "basavanagudi": (12.9422, 77.5760),
 }
+# 28 Nov: big areas callers name first (Anna Nagar, Mylapore, Tambaram...). Position = median of the places on our
+# map named after the area (post office, bus stop, station...), only where those places sit close together.
+_AREAS_BEFORE = set(AREAS)
+AREAS.update({
+    "anna nagar": (13.0851, 80.2076),
+    "mylapore": (13.0355, 80.2691),
+    "tambaram": (12.9271, 80.1188),
+    "porur": (13.0354, 80.1584),
+    "kodambakkam": (13.0519, 80.23),
+    "vadapalani": (13.0499, 80.2121),
+    "ashok nagar": (13.0316, 80.2114),
+    "k k nagar": (13.0378, 80.2039),
+    "nungambakkam": (13.0601, 80.2428),
+    "egmore": (13.0739, 80.2619),
+    "royapettah": (13.0542, 80.2642),
+    "triplicane": (13.061, 80.2736),
+    "besant nagar": (12.9995, 80.2658),
+    "thiruvanmiyur": (12.9858, 80.2594),
+    "perungudi": (12.9693, 80.2471),
+    "sholinganallur": (12.901, 80.2277),
+    "medavakkam": (12.9198, 80.1879),
+    "madipakkam": (12.9629, 80.19),
+    "nanganallur": (12.985, 80.1885),
+    "alandur": (13.0031, 80.202),
+    "saidapet": (13.0233, 80.2237),
+    "virugambakkam": (13.0491, 80.1945),
+    "ambattur": (13.1167, 80.1513),
+    "avadi": (13.1178, 80.1018),
+    "kilpauk": (13.0785, 80.2432),
+    "perambur": (13.1084, 80.2444),
+    "villivakkam": (13.1054, 80.2088),
+    "madhavaram": (13.1461, 80.2358),
+    "tondiarpet": (13.1245, 80.2876),
+    "washermanpet": (13.1087, 80.281),
+    "selaiyur": (12.9232, 80.1398),
+    "vandalur": (12.8801, 80.0814),
+    "koyambedu": (13.0696, 80.1989),
+    "mogappair": (13.0824, 80.1705),
+    "thirumangalam": (13.0857, 80.1988),
+    "teynampet": (13.0408, 80.2485),
+    "alwarpet": (13.0384, 80.2579),
+    "mandaveli": (13.0281, 80.2661),
+    "poonamallee": (13.0502, 80.0972),
+    "ramapuram": (13.0318, 80.179),
+    "manapakkam": (13.0158, 80.1746),
+    "puzhuthivakkam": (12.9735, 80.2036),
+    "adambakkam": (12.9894, 80.202),
+    "kotturpuram": (13.0236, 80.2449),
+    "ayanavaram": (13.0986, 80.2385),
+    "chetpet": (13.0715, 80.2429),
+    "rt nagar": (13.0235, 77.5938),
+    "frazer town": (13.0009, 77.6128),
+    "shivajinagar": (12.9856, 77.6031),
+    "ulsoor": (12.9781, 77.6289),
+    "banaswadi": (13.0133, 77.6478),
+    "kalyan nagar": (13.0265, 77.6378),
+    "ramamurthy nagar": (13.01, 77.6675),
+    "rajarajeshwari nagar": (12.9215, 77.5201),
+    "madiwala": (12.9217, 77.6176),
+    "wilson garden": (12.9484, 77.5961),
+    "shanthinagar": (12.954, 77.6004),
+    "richmond town": (12.9638, 77.6029),
+    "cox town": (12.9965, 77.6216),
+    "sadashivanagar": (13.0108, 77.5761),
+    "mathikere": (13.0352, 77.5568),
+    "peenya": (13.0287, 77.5222),
+    "jalahalli": (13.044, 77.532),
+    "vidyaranyapura": (13.076, 77.5567),
+    "hulimavu": (12.8777, 77.6005),
+    "begur": (12.8737, 77.6263),
+    "konanakunte": (12.8874, 77.5664),
+    "uttarahalli": (12.9057, 77.5433),
+    "nagarbhavi": (12.9608, 77.512),
+    "mahadevapura": (12.9924, 77.6901),
+    "kundalahalli": (12.9616, 77.7156),
+    "hoodi": (12.9926, 77.7167),
+    "kadugodi": (12.9957, 77.7579),
+    "varthur": (12.9379, 77.7468),
+    "ejipura": (12.9392, 77.6318),
+    "vivek nagar": (12.9519, 77.6227),
+    "austin town": (12.9572, 77.6154),
+    "kk nagar": (13.0378, 80.2039),
+    "annanagar": (13.0851, 80.2076),
+    "rr nagar": (12.9215, 77.5201),
+    "thiruvallikeni": (13.061, 80.2736),
+    "mylapur": (13.0355, 80.2691),
+    "nungambakam": (13.0601, 80.2428),
+    "sholinganalur": (12.901, 80.2277),
+    "madipakam": (12.9629, 80.19),
+    "kodambakam": (13.0519, 80.23),
+    "vadapalni": (13.0499, 80.2121),
+    "ezhumbur": (13.0739, 80.2619),
+    "mayilappur": (13.0355, 80.2691), "mailapur": (13.0355, 80.2691), "sozhinganallur": (12.901, 80.2277),
+    "solinganallur": (12.901, 80.2277), "thambaram": (12.9271, 80.1188),
+})
+
+# matched only when said exactly (or a listed spelling): fuzzy matching 80+ more names caused false hits
+# ("chettiad" -> Chetpet, a 16 km wrong pin in the benchmark)
+EXACT_ONLY_AREAS = set(AREAS) - _AREAS_BEFORE
+
+# every area we know also tells us the city (28 Nov: "Mylapore", "Anna Nagar" must switch the map to Chennai)
+for _a, (_la, _lo) in list(AREAS.items()):
+    _c = "chennai" if _lo > 79.0 else "bengaluru"
+    # "Vijayanagar", "Nehru Nagar", "Gandhi Nagar" exist in BOTH cities: such names never switch the city
+    if _a not in CITY_WORDS[_c] and len(_a) >= 5 and _a not in ("airport", "chennai airport") \
+            and not __import__("re").search(r"(nagar|nagara|colony|layout|puram|town|garden|block)$", _a):
+        CITY_WORDS[_c].append(_a)
+

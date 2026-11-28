@@ -125,3 +125,14 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 - [x] N7. Caller IS the patient ("எனக்கு…") → asks "Can you breathe normally?"; "no" → CRITICAL + operator.
 - [x] N8. SAFETY: two home patients on the same street were merged as one incident ("ambulance already on its way"). Now only road accidents / fires merge, and never across different door numbers.
 - [x] N9. Bug found by benchmark: a place listed twice in the map data was counted twice (over-confident pin). Fixed.
+
+## O. Call 28 Nov 18:35 (pregnancy, street + nagar + door number) – fixed
+- [x] O1. "Ambulance has left" said before the location was known → removed; asks for a landmark honestly.
+- [x] O2. Tamil "பிரெக்னன்சி" heard as general pain → pregnancy / labour.
+- [x] O3. Door numbers like "7B" not read; numbered street ("2nd Street") pinned 2.6 km away → only inside the nagar named.
+- [x] O4. "No temple, no bus stop" became a temple and a bus stop → negation understood (ta/en/hi).
+- [x] O5. After End call the AI kept speaking + nudged → End stops voice, mic and timers.
+- [x] O6. "My father fell" → "My Father Shop"; Anna Nagar → Krishna Nagar; 80+ big areas added (exact match only).
+- [ ] O7. Street addresses in Bengaluru's Main/Cross grid and streets missing from OSM: needs Ola/Mappls key (code ready, app/geocode.py). Round 3.
+- [ ] O8. Apartment names ("Narayana Garden apartment") are not on our map.
+- [x] O9. Hindi in Devanagari (what Sarvam writes) found no places at all → Devanagari converted to Latin like Tamil; known Hindi words kept.

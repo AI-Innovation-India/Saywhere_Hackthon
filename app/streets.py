@@ -21,12 +21,18 @@ SUFFIX = {"st": "street", "st.": "street", "str": "street", "rd": "road", "rd.":
           "theru": "street", "street": "street", "road": "road", "lane": "lane", "cross": "cross", "avenue": "avenue",
           "ave": "avenue", "main": "main", "nagar": "nagar", "colony": "colony", "layout": "layout"}
 KINDS = ("street", "road", "lane", "cross", "avenue")
+# a locality name: a numbered street ("2nd Street") is only ever pinned near one of these
+LOCALITY_RE = re.compile(r"(nagar|nagara|colony|layout|puram|pakkam|block|garden|gardens|enclave|extension|"
+                         r"park|town|kuppam|palayam|pettai)$")
 # words that are never part of a street name when said before it
 NOT_NAME = set("we are am is in on at the a near opposite behind next to our my house home flat door number no "
                "veedu irukom irukken iruken irukkom located staying living so and from".split())
 STREET_RE = re.compile(r"((?:[a-z0-9]+ ){0,4}?)(main road|cross street|cross road|street|road|lane|cross|avenue)\b")
 DOOR_RE = re.compile(r"\b(?:house|door|flat|plot|veedu|veettu|apartment)\s*(?:no\.?|number|num|nambar|nampar)?"
-                     r"\s*[:#-]?\s*([0-9]{1,5}[a-z]?(?:/[0-9]{1,4})?)\b|\bno\.?\s*([0-9]{1,5}[a-z]?(?:/[0-9]{1,4})?)\b")
+                     r"\s*[:#-]?\s*([0-9]{1,5}[a-z]?(?:/[0-9]{1,4})?)\b|\bno\.?\s*([0-9]{1,5}[a-z]?(?:/[0-9]{1,4})?)\b"
+                     # "number 7B, 2nd street": a bare "number N" only when a street / nagar follows (not a bus number)
+                     r"|\b(?:number|nambar|nampar|nomber)\s*([0-9]{1,5}[a-z]?(?:/[0-9]{1,4})?)\b"
+                     r"(?=[ ,.]*(?:[a-z0-9]+ ){0,4}?(?:street|road|cross|lane|nagar|salai|avenue|colony|main)\b)")
 
 
 ALIASES = {"gst": "grand southern trunk", "omr": "old mahabalipuram", "ecr": "east coast",
@@ -52,16 +58,22 @@ def door_number(text: str) -> str | None:
     m = DOOR_RE.search((text or "").lower())
     if not m:
         return None
-    return m.group(1) or m.group(2)
+    return (m.group(1) or m.group(2) or m.group(3)).upper()
 
 
 def said_streets(text: str) -> list[str]:
     """Street phrases the caller said, normalised: "nehru nagar 3rd street"."""
-    t = norm(text)
     out = []
-    for m in STREET_RE.finditer(t):
+    # a street name never runs across a comma: "my father fell, T Nagar, Usman Road" -> "t nagar usman road"
+    for clause in re.split(r"[,.;!?]", (text or "").lower()):
+      t = norm(clause)
+      for m in STREET_RE.finditer(t):
         words = []
         for w in reversed(m.group(1).split()):     # "fell down on the road": no street name before "road"
+            # "anna" is a filler word, but "anna nagar" is a place
+            if words and f"{w} {words[0]}" in L.AREAS:
+                words.insert(0, w)
+                continue
             if w in NOT_NAME or w in L.STOPWORDS or any(w in ws for ws in L.RELATION_WORDS.values()):
                 break
             words.insert(0, w)
@@ -150,13 +162,16 @@ def find(text: str, city: str, area_centre=None, area_radius: int = 3000, anchor
     if gr is None:
         return {"status": "none", "said": phrases[-1]}
     idx = _index(gr)
-    if anchor is None:                  # the area said LAST before the street is the most specific one
-        tn, last = norm(text), (-1, None)
-        for a in L.AREAS:
-            for m in re.finditer(r"(?<![a-z])" + re.escape(a) + r"(?![a-z])", tn):
-                if m.start() > last[0]:
-                    last = (m.start(), a)
+    explicit_anchor = anchor            # a nagar the caller named that is a place on our map ("Muthamizh Nagar")
+    tn, last = norm(text), (-1, None)    # else: the area said LAST before the street is the most specific one
+    for a in L.AREAS:
+        for m in re.finditer(r"(?<![a-z])" + re.escape(a) + r"(?![a-z])", tn):
+            if m.start() > last[0]:
+                last = (m.start(), a)
+    if anchor is None:
         anchor = L.AREAS.get(last[1]) if last[1] else None
+    # an anchor good enough for a bare numbered street: a named nagar / colony, never a big area ("Velachery")
+    small_anchor = explicit_anchor or (L.AREAS.get(last[1]) if last[1] and LOCALITY_RE.search(last[1]) else None)
     best = None
     for said in reversed(phrases):                       # the latest street said wins
         nums = _numbers(said)
@@ -167,6 +182,8 @@ def find(text: str, city: str, area_centre=None, area_radius: int = 3000, anchor
             if not kn <= nums or (nums and not kn & nums):   # "3rd street" never matches "2nd street"
                 continue
             kw = key.split()
+            if len(kw) > 2 and kw[0] in ("north", "south", "east", "west") and kw[0] not in said_w:
+                kw = kw[1:]                        # callers say "Usman Road" for North / South Usman Road
             # every word of the street's name must have been said (fuzzily): "3rd street" fits
             # "nehru nagar 3rd street"; "indira gandhi street" does not fit "gandhi street"
             same = lambda w, x: w == x or (len(w) >= 4 and fuzz.ratio(w, x) >= 85)
@@ -194,6 +211,16 @@ def find(text: str, city: str, area_centre=None, area_radius: int = 3000, anchor
         if not pts:
             best = {"status": "none", "said": said}
             continue
+        # "2nd Street", "3rd Cross": hundreds in a city. Pinned ONLY near a nagar the caller named, else we ask.
+        generic = all(w in KINDS or w == "main" or _numbers(w) for w in scored[0][1].split())
+        if generic:
+            if not small_anchor:
+                return {"status": "ambiguous", "said": said, "street": sorted(names, key=len)[-1], "options": [],
+                        "count": 99, "generic": True}
+            pts = [p for p in pts if haversine(small_anchor, p) <= 700]
+            if not pts:
+                best = {"status": "none", "said": said}
+                continue
         cl = _clusters(pts)
         name = sorted(names, key=len)[-1]
         if len(cl) > 1 and anchor:      # "Chromepet, Nehru Nagar 3rd Street": the one in Nehru Nagar

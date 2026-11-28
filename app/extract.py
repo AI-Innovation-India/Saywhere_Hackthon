@@ -77,25 +77,50 @@ def _detect_emergency(t: str) -> str | None:
     return None
 
 
+NOT_AREA_WORDS = {"mandapam", "mandabam", "mandapa", "kalyana", "mahal", "hospital", "apartment", "appartment",
+                  "apartments", "garden", "gardens", "station", "temple", "school", "college", "market", "pakkathula",
+                  "pakkathile", "pakkam", "nagar", "colony", "layout", "street", "theatre", "theater", "stores",
+                  "medical", "medicals", "pharmacy", "complex", "church", "mosque", "masjid", "petrol", "bunk",
+                  "signal", "junction", "bridge", "flyover", "office", "police", "railway", "metro", "bakery"}
+
+
 def _detect_area(t: str) -> str | None:
     for area in sorted(L.AREAS, key=len, reverse=True):
         if re.search(r"(?<![a-z])" + re.escape(area) + r"(?![a-z])", t):   # whole words: "mysore city" is not "e city"
             return area
-    # fuzzy: "pallavarm", "chrompettu"
+    # fuzzy: "pallavarm", "chrompettu" - but never an everyday word ("mandapam" is not Manapakkam)
+    not_area = NOT_AREA_WORDS | L.STOPWORDS | set(getattr(L, "GENERIC_NAME_WORDS", ()))
     for tok in t.split():
+        if tok in not_area:
+            continue
         for area in L.AREAS:
+            if area in L.EXACT_ONLY_AREAS:
+                continue
             if len(tok) >= 5 and fuzz.ratio(tok, area) >= 85:
                 return area
     # by sound: speech-to-text spellings "valaicheri" / "velacheri" = Velachery (same first letter only)
     from .locate import phonetic
     for tok in t.split():
-        if len(tok) < 6:
+        if len(tok) < 6 or tok in not_area:
             continue
         kt = phonetic(tok)
         for area in L.AREAS:
+            if area in L.EXACT_ONLY_AREAS:
+                continue
             if " " not in area and len(area) >= 6 and tok[0] == area[0] and fuzz.ratio(kt, phonetic(area)) >= 82:
                 return area
     return None
+
+
+def _drop_pronoun(names, pronouns):
+    """Same list type (keeps .tier2_index), minus names starting with my / our / en..."""
+    kept = [g for g in names if not (g[0] and g[0].split()[0] in pronouns)]
+    try:
+        out = type(names)(kept)
+        out.tier2_index = {k: v for k, v in names.tier2_index.items() if k not in pronouns}
+        return out
+    except Exception:
+        return kept
 
 
 def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> Extraction:
@@ -197,6 +222,12 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
         # a multi-word name said exactly ("UB City"): its short words would be skipped below
         not_street = [(a, b) for a, b in covered if (a, b) not in street_spans]
         road_words = {"main", "road", "street", "cross", "lane", "avenue", "salai", "1st", "2nd", "3rd", "4th", "5th"}
+        # a shop called "My Father" / "Our Home": "my father fell" is about a person, never that shop
+        PRONOUN = {"my", "our", "your", "his", "her", "their", "we", "i", "en", "enga", "namma", "mera", "meri",
+                   "hamara", "mere", "nanna", "namma"}
+        gazetteer_names = type(gazetteer_names)(g for g in gazetteer_names
+                                                if not (g[0] and g[0].split()[0] in PRONOUN)) \
+            if not hasattr(gazetteer_names, "tier2_index") else _drop_pronoun(gazetteer_names, PRONOUN)
         for gname, gcat in gazetteer_names:
             # "Dickenson Road", "Double Road": a place named after its road is still that place, but a name made
             # only of road words ("main road", "2nd street") is not
@@ -287,6 +318,26 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                 if d < best_d:
                     best, best_d = v, d
         m["relation"] = best
+
+    # "no temple there", "kovil ethuvum kidaiyathu", "bus stop illa", "koi mandir nahi": the caller says what is
+    # NOT there (18:35 call: "no temple, no bus stop" became Ramar Temple, then a wrong pin)
+    neg_after = re.compile(r"^[\s,.]*(?:(?:here|there|anga|inga|pakkathula|near|nearby|around|ah|um)\s+){0,2}"
+                           r"(?:(?:ethuvum|ethum|onnum|ethuvume|kuda|bhi|koi)\s+)?"
+                           r"(?:kidaiyathu|kidayathu|kidaiyadhu|kedaiyathu|illa|illai|ille|illey|nahi|nahin|nahi hai|"
+                           r"nahin hai|not there|isn't there|is not there)\b")
+    neg_before = re.compile(r"(?:^|[\s,.])(?:no|not a|not any|illa|illai|koi nahi|without|there is no|there's no)\s*$")
+    NEG_NAME = {"no", "illa", "illai", "not", "any", "koi"}
+    kept = []
+    for m in mentions:
+        name_neg = m["name"] and set(m["name"].split()) <= NEG_NAME
+        if neg_after.match(t[m["end"]:m["end"] + 45]):
+            continue
+        if (not m["name"] or name_neg) and neg_before.search(t[max(0, m["start"] - 14):m["start"]] + (" " if name_neg else "")):
+            continue
+        if name_neg:                                      # "no temple" -> never a temple named "no"
+            continue
+        kept.append(m)
+    mentions = kept
 
     ex.mentions = [Mention(text=t[m["start"]:m["end"]].strip(), category=m["category"],
                            name=m["name"], relation=m["relation"]) for m in mentions]

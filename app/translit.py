@@ -63,8 +63,105 @@ def ta_to_latin(word: str) -> str:
     return "".join(out)
 
 
+# ----------------------------------------------------------------------- Hindi (Devanagari) -> Latin
+# Sarvam writes Hindi speech in Devanagari: "क्रोमपेट में सरवणा स्टोर्स के सामने". Place names must become Latin
+# ("kromapet", "saravana stors") to match our map; Hindi words our rules already know stay as they are.
+_HI_V = {"अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o",
+         "औ": "au", "ऑ": "o", "ॲ": "e"}
+_HI_M = {"ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
+         "ॉ": "o", "ॅ": "e"}
+_HI_C = {"क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
+         "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+         "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "ळ": "l", "व": "v",
+         "श": "sh", "ष": "sh", "स": "s", "ह": "h", "क़": "q", "ख़": "kh", "ग़": "g", "ज़": "z", "ड़": "d", "ढ़": "dh",
+         "फ़": "f", "य़": "y"}
+_HI = re.compile("[\u0900-\u097f]+")
+
+
+def hi_to_latin(word: str) -> str:
+    sylls = []                                   # [consonant, vowel, inherent?]
+    i, w = 0, word
+    while i < len(w):
+        ch = w[i]
+        if i + 1 < len(w) and w[i + 1] == "\u093c" and ch + "\u093c" in _HI_C:   # nukta
+            ch = ch + "\u093c"
+            i += 1
+        if ch in _HI_C:
+            sylls.append([_HI_C[ch], "a", True])
+        elif ch in _HI_M and sylls:
+            sylls[-1][1], sylls[-1][2] = _HI_M[ch], False
+        elif ch == "्" and sylls:                 # virama: no vowel
+            sylls[-1][1], sylls[-1][2] = "", False
+        elif ch in _HI_V:
+            sylls.append(["", _HI_V[ch], False])
+        elif ch in "ंँ":                          # anusvara / chandrabindu
+            if sylls:
+                sylls[-1][1] += "n"
+                sylls[-1][2] = False
+        elif ch == "ः":
+            if sylls:
+                sylls[-1][1] += "h"
+        i += 1
+    # only the final inherent "a" is dropped: place names here are mostly Tamil / Kannada, which keep their
+    # middle vowels ("सरवणा" = Saravana, "पल्लावरम" = Pallavaram)
+    if len(sylls) > 1 and sylls[-1][2]:
+        sylls[-1][1] = ""
+    out = "".join(c + v for c, v, _ in sylls)
+    # map spellings write long vowels short: "pallaavaram" -> "pallavaram", "velaacheree" -> "velacheri"
+    out = out.replace("aa", "a").replace("ee", "i").replace("oo", "u")
+    if out.startswith("ph"):                     # फोरम / फीनिक्स: English "f"
+        out = "f" + out[2:]
+    return _HI_LOAN.get(out, out)
+
+
+# English words written in Devanagari, as the map spells them
+_HI_LOAN = {"mol": "mall", "mal": "mall", "thietar": "theatre", "thiyetar": "theatre", "theatar": "theatre",
+            "stors": "stores", "stor": "store", "finiks": "phoenix", "finix": "phoenix", "foram": "forum",
+            "aspatal": "hospital", "haspital": "hospital", "hospitl": "hospital", "steshan": "station",
+            "stesan": "station", "relve": "railway", "skul": "school", "iskul": "school", "benk": "bank",
+            "baink": "bank", "petrol": "petrol", "pamp": "pump", "panp": "pump", "sigal": "signal",
+            "signal": "signal", "metro": "metro", "kolej": "college", "kalej": "college", "medikal": "medical",
+            "sentar": "center", "tavar": "tower", "kompleks": "complex", "rod": "road", "strit": "street",
+            "mandir": "mandir", "masjid": "masjid", "charch": "church", "bekari": "bakery", "hotal": "hotel",
+            "restorent": "restaurant", "bas": "bus", "stop": "stop", "dipo": "depot", "brij": "bridge",
+            "flaiovar": "flyover", "jankshan": "junction", "sarkal": "circle", "get": "gate", "nambar": "number",
+            "kros": "cross", "men": "main", "blok": "block", "leaut": "layout", "nagar": "nagar",
+            "kromapet": "chromepet", "krompet": "chromepet", "kromepet": "chromepet", "gindi": "guindy",
+            "adayar": "adyar", "tambaram": "tambaram", "pammal": "pammal", "vaitfild": "whitefield",
+            "vhaitfild": "whitefield", "indiranagar": "indiranagar", "jayanagar": "jayanagar"}
+
+
+def _hi_keep() -> set:
+    from . import lexicon as L
+    keep = set()
+    for group in (L.RELATION_WORDS, L.EMERGENCY_WORDS, getattr(L, "CATEGORY_WORDS", {})):
+        for words in group.values():
+            for ph in words:
+                keep.update(t for t in ph.split() if _HI.fullmatch(t))
+    for ph in list(getattr(L, "YES_WORDS", [])) + list(getattr(L, "NO_WORDS", [])) + list(L.STOPWORDS):
+        keep.update(t for t in str(ph).split() if _HI.fullmatch(t))
+    return keep - set(_HI_FUNC)
+
+
+# small Hindi words -> the Latin spelling our rules already use ("में" breaks a name like "mein" does)
+_HI_FUNC = {"में": "mein", "के": "ke", "की": "ki", "का": "ka", "से": "se", "पर": "par", "है": "hai", "हैं": "hain",
+            "हाँ": "haan", "हां": "haan", "जी": "ji", "नहीं": "nahi", "ना": "na", "को": "ko", "हम": "hum",
+            "मैं": "main", "यहाँ": "yahan", "यहां": "yahan", "वहाँ": "wahan", "और": "aur", "भी": "bhi", "एक": "ek",
+            "है।": "hai", "गया": "gaya", "गई": "gayi", "हो": "ho", "रहा": "raha", "रही": "rahi"}
+
+
+_HI_KEEP: set | None = None
+
+
 def romanize(text: str) -> str:
-    return _TA.sub(lambda m: ta_to_latin(m.group()), text)
+    global _HI_KEEP
+    text = _TA.sub(lambda m: ta_to_latin(m.group()), text)
+    if _HI.search(text):
+        if _HI_KEEP is None:
+            _HI_KEEP = _hi_keep()
+        text = _HI.sub(lambda m: _HI_FUNC.get(m.group()) or (m.group() if m.group() in _HI_KEEP
+                                                             else hi_to_latin(m.group())), text)
+    return text
 
 
 # ----------------------------------------------------------------------- number words -> digits
@@ -190,15 +287,16 @@ LOANWORDS = {
     "stomach pain": ["ஸ்டொமக் பெயின்", "ஸ்டமக் பெயின்", "ஸ்டோமக் பெயின்"], "stomach": ["ஸ்டொமக்", "ஸ்டமக்", "ஸ்டோமக்"],
     "chest pain": ["செஸ்ட் பெயின்"], "pain": ["பெயின்", "பெய்ன்"], "fever": ["ஃபீவர்", "பீவர்"],
     "emergency": ["எமர்ஜென்சி", "எமர்ஜன்சி"], "heart attack": ["ஹார்ட் அட்டாக்"], "breathing": ["ப்ரீத்திங்", "பிரீத்திங்"],
-    "vomiting": ["வாமிட்டிங்"], "bleeding": ["ப்ளீடிங்"], "fits": ["ஃபிட்ஸ்"], "delivery": ["டெலிவரி"],
+    "vomiting": ["வாமிட்டிங்"], "bleeding": ["ப்ளீடிங்"], "fits": ["ஃபிட்ஸ்"], "delivery": ["டெலிவரி"], "pregnancy": ["பிரெக்னன்சி", "ப்ரெக்னன்சி", "பிரக்னன்சி", "ப்ரக்னன்சி", "பிரெக்னென்சி"],
+    "pregnant": ["பிரெக்னன்ட்", "ப்ரெக்னன்ட்", "பிரக்னன்ட்", "ப்ரெக்னென்ட்"], "emergency support": ["எம்என்ஜி சப்போர்ட்"],
     "location": ["லொகேஷன்", "லோகேஷன்"], "ambulance": ["ஆம்புலன்ஸ்"],
     # home addresses: "நேரு நகர் மூணாவது தெருவுல, வீட்டு நம்பர் 12"
     "street": ["தெரு", "ஸ்ட்ரீட்"], "main road": ["மெயின் ரோடு", "மெயின் ரோட்", "மெயின் சாலை"], "cross": ["கிராஸ்"],
     "nagar": ["நகர்"], "nehru": ["நேரு"], "chitlapakkam": ["சிட்லபாக்கம்", "சிட்லப்பாக்கம்", "சிட்லபாக்"],
     "radha nagar": ["ராதா நகர்"], "krishna nagar": ["கிருஷ்ணா நகர்"], "zameen pallavaram": ["ஜமீன் பல்லாவரம்"], "gandhi": ["காந்தி"], "house": ["வீட்டு", "வீடு", "ஹவுஸ்"],
     "door": ["டோர்"], "flat": ["ஃப்ளாட்", "பிளாட்"], "number": ["நம்பர்", "நெம்பர்"],
-    "1st": ["முதல்", "ஒண்ணாவது", "ஒன்றாவது", "பர்ஸ்ட்"], "2nd": ["ரெண்டாவது", "இரண்டாவது", "செகண்ட்"],
-    "3rd": ["மூணாவது", "மூன்றாவது", "தேர்ட்"], "4th": ["நாலாவது", "நான்காவது"], "5th": ["அஞ்சாவது", "ஐந்தாவது"],
+    "1st": ["முதல்", "ஒண்ணாவது", "ஒன்றாவது", "பர்ஸ்ட்", "ஃபர்ஸ்ட்", "ஃபஸ்ட்", "பஸ்ட்"], "2nd": ["ரெண்டாவது", "இரண்டாவது", "செகண்ட்"],
+    "3rd": ["மூணாவது", "மூன்றாவது", "தேர்ட்", "தர்ட்"], "4th": ["நாலாவது", "நான்காவது", "ஃபோர்த்", "போர்த்"], "5th": ["அஞ்சாவது", "ஐந்தாவது"],
     "6th": ["ஆறாவது"], "7th": ["ஏழாவது"], "8th": ["எட்டாவது"], "9th": ["ஒன்பதாவது"], "10th": ["பத்தாவது"],
     "velachery": ["வேளச்சேரி", "வேலச்சேரி", "வளைச்செரி", "வளச்சேரி", "வேலைச்சேரி", "வேளச்செரி", "வேலச்செரி",
                   "வேலைச்சி", "வேளச்சி"],

@@ -234,6 +234,10 @@ async function startCallInner() {
 function endCall() {
   if (active) dlog("CALL_END", {});
   active = false; stopLineMeter();
+  speakSeq++;                                        // 18:36: ended mid-sentence, AI kept talking + nudged
+  try { speechSynthesis.cancel(); } catch (_) {}
+  try { curAudio && curAudio.pause(); } catch (_) {}
+  speaking = false; autoRestart = false;
   stopListening(); clearInterval(timer); clearTimeout(silenceTimer);
   $("btn-call").disabled = false; $("btn-mic").disabled = true; $("btn-end").disabled = true;
   event("Call ended");
@@ -506,6 +510,7 @@ function restartListening() {                 // hands-free: Chrome ends after e
   setTimeout(() => { if (!autoRestart) return; autoRestart = false; if (!stoppedByUser && !speaking && !busy) listen(true); else setMicLabel(); }, 300);
 }
 function listen(auto = false) {
+  if (!active) return;                               // call ended: never reopen the mic
   if (listening || busy || speaking) return;
   if (!auto) { micDead = ""; quickEnds = 0; }            // a press of Speak always tries again
   if (micDead) return;
@@ -676,7 +681,7 @@ function setMicLabel() {
 function armSilence(ms = 8000) {
   clearTimeout(silenceTimer);
   silenceTimer = setTimeout(async () => {
-    if (!listening || nudged || speaking || busy) return;
+    if (!active || !listening || nudged || speaking || busy) return;
     if (mediaRec && mediaRec.state === "recording" && recHeardSound) { armSilence(); return; }   // caller is talking, quietly
     dlog("NUDGE", { reason: "silence " + ms + " ms" });
     nudged = true; discardRec = true; stopListening();
@@ -716,13 +721,13 @@ function pickVoice(lang) {             // exact locale → same language → not
       || (base === "en" ? vs.find(v => v.default) || vs[0] : null);
 }
 async function speakInner(text, lang, textEn, mySeq) {
-  if (!text) return;
+  if (!text || !active) return;
   if (CFG.sarvam || CFG.edge_tts) {
     try {
       const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, sid: SESSION || "" }) });
       if (r.ok) {
         const j = await r.json();
-        if (mySeq !== undefined && mySeq !== speakSeq) { dlog("TTS_DROPPED", { text: text.slice(0, 60) }); return; }   // a newer line took over
+        if (!active || (mySeq !== undefined && mySeq !== speakSeq)) { dlog("TTS_DROPPED", { text: text.slice(0, 60) }); return; }   // a newer line took over / call ended
         try { curAudio && curAudio.pause(); } catch (_) {}
         return playAudio(`data:${j.mime || "audio/wav"};base64,${j.audio}`);
       }

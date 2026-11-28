@@ -75,9 +75,9 @@ SAY = {
     "area_handoff": {"en": "The ambulance is heading to {area}. I am connecting you to an operator now to get the exact spot. Please stay on the line.",
                      "ta": "ஆம்புலன்ஸ் {area} பக்கம் வந்துட்டு இருக்கு. சரியான இடம் கேட்க இப்போ ஒரு ஆபரேட்டர்கிட்ட இணைக்கிறேன். லைன்ல இருங்க.",
                      "hi": "एम्बुलेंस {area} की ओर आ रही है। सही जगह के लिए मैं आपको अभी ऑपरेटर से जोड़ रही हूँ। लाइन पर रहिए।"},
-    "need_landmark": {"en": "Ambulance is starting. Tell me any shop, temple or bus stop you can see.",
-                      "ta": "ஆம்புலன்ஸ் கிளம்புது. பக்கத்துல ஏதாவது கடை, கோவில், பஸ் ஸ்டாப் தெரியுதா? சொல்லுங்க.",
-                      "hi": "एम्बुलेंस निकल रही है। आसपास कोई दुकान, मंदिर या बस स्टॉप दिख रहा है? बताइए।"},
+    "need_landmark": {"en": "Tell me any shop, temple or bus stop you can see.",
+                      "ta": "பக்கத்துல ஏதாவது கடை, கோவில், பஸ் ஸ்டாப் தெரியுதா? சொல்லுங்க.",
+                      "hi": "आसपास कोई दुकान, मंदिर या बस स्टॉप दिख रहा है? बताइए।"},
     "readback": {"en": "You are {loc}. Correct?", "ta": "நீங்க {loc} இருக்கீங்க. சரியா?",
                  "hi": "आप {loc} हैं। सही है?"},
     "confirmed": {"en": "Thank you. Your location is confirmed and is being sent to the ambulance. Please stay on the line.",
@@ -88,6 +88,9 @@ SAY = {
                   "hi": "ठीक है। आसपास और क्या दिख रहा है? दुकान, बस स्टॉप, स्कूल?"},
     "disc": {"en": "Is there a {cat} near you?", "ta": "உங்க பக்கத்துல {cat} இருக்கா?",
              "hi": "क्या आपके पास कोई {cat} है?"},
+    "say_yes_no_q": {"en": "Just yes or no, please. You are {loc}. Correct?",
+                     "ta": "ஆமா இல்லைன்னு மட்டும் சொல்லுங்க. நீங்க {loc} இருக்கீங்க. சரியா?",
+                     "hi": "बस हाँ या ना बोलिए। आप {loc} हैं। सही है?"},
     "say_yes_no": {"en": "Please say yes or no.", "ta": "ஆமா அல்லது இல்லைன்னு சொல்லுங்க.",
                    "hi": "कृपया हाँ या ना बोलिए।"},
     "repeat": {"en": "Sorry, I didn't catch that clearly. Please say it again.",
@@ -220,6 +223,8 @@ def short_name(lm: dict, lang: str) -> str:
     name = lm["name"]
     if not name or name == lm["category"]:
         return lm.get("said") or CAT_WORD[lang].get(lm["category"], lm["category"])
+    if lm.get("category") == "street":                 # "2nd Street, Nehru Nagar": the whole address, never cut
+        return name.strip(" ,")
     words = name.split()
     while len(words) > 2 and words[0].lower().strip(".") in ("sri", "shri", "shree", "sree", "the", "arulmigu"):
         words = words[1:]
@@ -334,6 +339,8 @@ def sms_text(s: Session) -> str:
         flags.append(f"SAME AS INCIDENT #{s.incident['id']} ({s.incident['callers']} callers)")
     if s.door:
         flags.append("DOOR/HOUSE NO: " + s.door)
+    if c.get("geocoded_address"):
+        flags.append("ADDRESS (geocoded): " + c["geocoded_address"])
     if s.patient.get("condition"):
         flags.append("PATIENT: " + s.patient["condition"])
     if s.patient.get("said"):
@@ -361,11 +368,11 @@ def asks_if_ai(text: str) -> bool:
 # Index i is the same sentence in every language (the English copy must match what was spoken).
 SAY_ALT = {
     "need_landmark": {"en": ["What can you see around you? A shop, temple, or bus stop?",
-                             "Okay, the ambulance is moving. Look around and tell me one shop or temple name."],
+                             "Okay. Look around and tell me one shop or temple name, so the ambulance comes to the right place."],
                       "ta": ["சுத்தி என்ன தெரியுது? கடை, கோவில், பஸ் ஸ்டாப்?",
-                             "சரி, ஆம்புலன்ஸ் கிளம்பிடுச்சு. சுத்தி பார்த்து ஒரு கடை அல்லது கோவில் பேர் சொல்லுங்க."],
+                             "சரி. ஆம்புலன்ஸ் சரியான இடத்துக்கு வர, சுத்தி பார்த்து ஒரு கடை அல்லது கோவில் பேர் சொல்லுங்க."],
                       "hi": ["आसपास क्या दिख रहा है? कोई दुकान, मंदिर या बस स्टॉप?",
-                             "ठीक है, एम्बुलेंस निकल चुकी है। आसपास देखकर किसी दुकान या मंदिर का नाम बताइए।"]},
+                             "ठीक है। एम्बुलेंस सही जगह पहुँचे, इसलिए आसपास देखकर किसी दुकान या मंदिर का नाम बताइए।"]},
     "what_else": {"en": ["Got it. Anything else nearby? A school, a bank, a petrol bunk?",
                          "Okay. Tell me any shop, temple, or bus stop right next to you."],
                   "ta": ["புரிஞ்சுது. பக்கத்துல வேற ஏதாவது? ஸ்கூல், பேங்க், பெட்ரோல் பங்க்?",
@@ -454,6 +461,43 @@ def _door_phrase(s: "Session", lang: str) -> str:
     return {"en": f", door {s.door}", "ta": f", வீடு {s.door}", "hi": f", मकान {s.door}"}[lang]
 
 
+def _try_geocode(s: "Session", st: dict, result: dict, ex, reply,
+                 top: dict | None, confident: bool) -> dict | None:
+    """Optional Ola Maps fallback for street addresses when our own map isn't confident enough."""
+    from . import geocode
+    said = st.get("said") or st.get("street") or ""
+    if not said:
+        return None
+    # send the nagar the caller named with the street ("1st street, muthamizh nagar"), not the street alone
+    where = st.get("locality") or ""
+    if not where:
+        import re as _re
+        m = _re.search(r"([a-z]+ ?(?:nagar|colony|layout|block|puram|pakkam)(?: [0-9]+(?:st|nd|rd|th)? ?(?:block|stage|sector)?)?)",
+                       caller_text(" , ".join(s.location_text)).lower())
+        where = m.group(1) if m and m.group(1) not in said else ""
+    q = f"{said}, {where}" if where else said
+    geo = geocode.geocode_address(q, s.city, ex.area, door=s.door, sid=s.id)
+    lm_pos = (top["lat"], top["lon"]) if (confident and top) else None
+    if not geocode.safe_to_use(geo, s.city, ex.area, q, landmark_pos=lm_pos):
+        return None
+    if any(haversine((geo["lat"], geo["lon"]), e) <= 150 for e in (s.excluded or [])):
+        return None
+    area = st.get("locality") or (L_area_name(ex.area) if ex.area else "")
+    label = " ".join(w if any(c.isdigit() for c in w) else w.capitalize() for w in said.split())
+    if area and area.lower() not in label.lower():
+        label = f"{label}, {area}"
+    lm = {"name": label, "category": "street", "lat": geo["lat"], "lon": geo["lon"],
+          "relation": "on", "said": said, "dist_m": 0, "named": True}
+    chosen = {"lat": geo["lat"], "lon": geo["lon"], "confidence": 0.85, "radius_m": 150,
+              "landmarks": [lm], "street": True, "geocoded_address": geo["formatted"]}
+    s.chosen, s.state, s.retries = chosen, "confirm", 0
+    s.result = dict(result, candidates=[chosen] + [c for c in (result.get("candidates") or []) if c is not top],
+                    confidence=0.85, status="confident")
+    return _out(s, reply("readback_w" if s.witness else "readback",
+                         loc=location_phrase(chosen, s.lang) + _door_phrase(s, s.lang),
+                         en_kw={"loc": location_phrase(chosen, "en") + _door_phrase(s, "en")}))
+
+
 def _use_street(s: "Session", st: dict, result: dict, ex, reply) -> dict | None:
     """Turn a street the caller said into a read-back, a question, or nothing (then landmarks decide)."""
     status = st.get("status")
@@ -465,13 +509,18 @@ def _use_street(s: "Session", st: dict, result: dict, ex, reply) -> dict | None:
     if status == "unique":
         if any(haversine((st["lat"], st["lon"]), e) <= max(80, st["radius_m"]) for e in (s.excluded or [])):
             return None                                   # the caller already said no to this street
-        area = L_area_name(ex.area) if ex.area else ""
-        label = st["street"] + (f", {area}" if area and area.lower() not in st["street"].lower() else "")
+        area = st.get("locality") or (L_area_name(ex.area) if ex.area else "")
+        from rapidfuzz import fuzz as _fz                 # "Vijayanagar 2nd Main Road" + "Vijaynagar": said already
+        label = st["street"] + (f", {area}" if area and area.lower() not in st["street"].lower()
+                                and _fz.partial_ratio(area.lower().split()[-1], st["street"].lower()) < 85 else "")
         lm = {"name": label, "category": "street", "lat": st["lat"], "lon": st["lon"], "relation": "on",
               "said": st.get("said", ""), "dist_m": 0, "named": True}
         if confident and haversine((top["lat"], top["lon"]), (st["lat"], st["lon"])) <= st["radius_m"] + 300:
             chosen = dict(top, landmarks=top["landmarks"][:1] + [lm])       # "near X, on Y street"
         elif st["radius_m"] > 450 and not s.door:         # a long road and no door number: could be 1 km off
+            geo_out = _try_geocode(s, st, result, ex, reply, top, confident)
+            if geo_out:
+                return geo_out
             if key in s.told_off_map:
                 return None
             s.told_off_map.append(key)
@@ -487,6 +536,9 @@ def _use_street(s: "Session", st: dict, result: dict, ex, reply) -> dict | None:
                              en_kw={"loc": location_phrase(chosen, "en") + _door_phrase(s, "en")}))
     if confident:
         return None                                       # landmarks already found the place
+    geo_out = _try_geocode(s, st, result, ex, reply, top, confident)
+    if geo_out:
+        return geo_out
     if key in s.told_off_map:
         return None
     s.told_off_map.append(key)
@@ -603,7 +655,10 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
             s.state = "listening"
         else:
             s.retries += 1
-            if s.retries <= 1:
+            if s.retries <= 1:              # repeat the question itself: a bare "say yes or no" is confusing
+                if s.chosen and s.chosen.get("landmarks"):
+                    return _out(s, reply("say_yes_no_q", loc=location_phrase(s.chosen, s.lang) + _door_phrase(s, s.lang),
+                                         en_kw={"loc": location_phrase(s.chosen, "en") + _door_phrase(s, "en")}))
                 return _out(s, reply("say_yes_no"))
             s.state = "listening"          # treat it as more location detail
     elif s.state == "disc":
@@ -692,8 +747,18 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
     if not s.rural_asked and not _rural_signals(s) and not _strong_highway(s):   # highways: app/rural.py
         try:
             from .lexicon import AREAS, AREA_RADIUS_M
+            # "1st Street, Muthamizh Nagar": Muthamizh Nagar is a place on our map (not an area word) - the
+            # numbered street is looked for THERE (18:35 call: a 2nd Street 2.6 km away was read back)
+            loc_anchor = None
+            top0 = result["candidates"][0] if result.get("candidates") else None
+            if top0 and result.get("status") == "confident":
+                if any(streets.LOCALITY_RE.search((lm.get("name") or "").lower()) for lm in top0.get("landmarks", [])):
+                    loc_anchor = (top0["lat"], top0["lon"])
             st = streets.find(caller_text(joined), s.city, AREAS.get(ex.area) if ex.area else None,
-                              AREA_RADIUS_M.get(ex.area or "", 3000))
+                              AREA_RADIUS_M.get(ex.area or "", 3000), anchor=loc_anchor)
+            if loc_anchor and st.get("status") == "unique":   # read back "1st Street, Muthamizh Nagar", not the big area
+                st["locality"] = next(lm["name"] for lm in top0["landmarks"]
+                                      if streets.LOCALITY_RE.search((lm.get("name") or "").lower()))
         except Exception:
             st = {"status": "not_said"}
         street_out = _use_street(s, st, result, ex, reply)

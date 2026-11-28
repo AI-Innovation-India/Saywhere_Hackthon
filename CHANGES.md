@@ -99,3 +99,15 @@ Bengaluru confidently-wrong: 4.5% → 1.7%; Chennai 0.9% → 0.6%.
 - **Curated Superset Merge**: Merged all `2,923` hand-checked rows from `data/gazetteer.json` into `data/gazetteer_chennai.json.gz` (`11,096` places, `0.23 MB`, `702/702` curated Chennai places present) and `data/gazetteer_bengaluru.json.gz` (`31,901` places, `0.63 MB`), deduplicating same name within `150 m`.
 - **Two-Tier `Gazetteer` (`app/locate.py`)**: Added `PLACES=tiered|curated|full` (default `tiered`). Tier 1 searches the hand-checked set; Tier 2 (`data/gazetteer_{city}.json.gz`) is queried only for named mentions with no Tier 1 match `>= WEAK_MATCH` within the named area (`area_centre`). Unnamed mentions never use Tier 2.
 - **Dependencies & Tests**: Added `tzdata>=2024.1` to `requirements.txt` (fixing Windows `ZoneInfo("Asia/Kolkata")` test) and updated the 4 specified tests in `tests/test_human_calls.py` (`144 passed, 1 failed` due to `app/translit.py` mapping `"போத்திஸ்வர்ண மஹால்"` to `"pothys kalyana mandapam"`).
+
+---
+
+## 9. Street-Address Geocoding Fallback (Ola Maps + Zero-Key Nominatim)
+- **Files**: `app/geocode.py` (new), `app/dialog.py`, `app/main.py`, `.env.example`, `README.md`, `tests/test_geocode.py` (new)
+- **Geocoder (`app/geocode.py`)**:
+  - `geocode_address(text, city, area, door, sid)` queries **Ola Maps** (`https://api.olamaps.io/places/v1/geocode`) when `OLA_MAPS_KEY` is set, or **OpenStreetMap Nominatim** (`https://nominatim.openstreetmap.org/search`, zero API key) when `NOMINATIM_GEOCODE=on`.
+  - Enforces `2.5 s` timeout, in-memory query cache, `OLA_DAILY_LIMIT=300` cap, and `GEOCODE_FAIL` logging via `app/calllog.py`.
+  - `safe_to_use()` rejects locality centroids (`locality`/`other`), results `> 30 km` from `CITY_CENTRES`, wrong-locality matches (`partial_ratio < 85`), and pins `> 1.5 km` from a confident landmark.
+- **Dialog Hook (`app/dialog.py`)**: `_try_geocode()` runs inside `_use_street()` only when `st["status"]` is `"none"`, `"ambiguous"`, or `"unique"` with `radius_m > 450` and no door number; reads back the caller's street + door for `"yes"` confirmation and appends `ADDRESS (geocoded): ...` to `sms_text()`.
+- **Config & Docs (`app/main.py`, `.env.example`, `README.md`)**: `/api/config` reports `"geocode": "ola" | "nominatim" | "off"`; documented `OLA_MAPS_KEY=` and `NOMINATIM_GEOCODE=`.
+- **Tests (`tests/test_geocode.py`)**: 7 mocked-HTTP tests covering no-key, Koramangala door 22, wrong locality, centroid rejection, landmark conflict, timeout/500, and Nominatim fallback (`161 passed` across full `pytest -q`).
