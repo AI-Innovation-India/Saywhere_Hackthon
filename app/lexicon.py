@@ -72,7 +72,8 @@ RELATION_SIGMA = {"opposite": 45, "next_to": 40, "front": 50, "corner": 60,
 
 YES_WORDS = ["yes", "ya", "yeah", "yep", "aama", "aamaa", "ama", "amam", "aam", "haan", "han",
              "ha", "haa", "sari", "seri", "correct", "right", "ok", "okay", "crt",
-             "ஆமா", "ஆமாம்", "சரி", "हाँ", "हां", "सही"]
+             "ஆமா", "ஆமாம்", "சரி", "हाँ", "हां", "सही",
+             "es", "yess", "எஸ்", "யெஸ்", "एस", "येस"]     # "yes" written in Tamil / Hindi letters
 NO_WORDS = ["no", "nope", "illa", "illai", "ille", "illey", "nahi", "nahin", "nai", "wrong",
             "thappu", "இல்ல", "இல்லை", "தப்பு", "नहीं", "गलत"]
 
@@ -80,7 +81,7 @@ EMERGENCY_WORDS = {
     "road accident": ["accident", "vibathu", "crash", "hit", "bike fell", "விபத்து", "एक्सीडेंट"],
     "chest pain / heart": ["chest pain", "nenju vali", "heart", "நெஞ்சு வலி", "सीने में दर्द", "सीने mein दर्द", "seene mein dard", "seene me dard", "chhati mein dard", "छाती mein दर्द", "छाती"],
     "breathing problem": ["breathing", "moochu", "breath", "மூச்சு", "सांस"],
-    "pregnancy / labour": ["pregnant", "pregnancy", "pregnent", "piregnansi", "pregnansi", "piregnant", "pregnend",
+    "pregnancy / labour": ["karpini", "karppini", "garppini", "கற்பிணி", "கர்பிணி", "pregnant", "pregnancy", "pregnent", "piregnansi", "pregnansi", "piregnant", "pregnend",
                            "delivery", "labour", "labor", "prasavam", "pain started", "water broke", "garbini",
                            "கர்ப்பிணி", "பிரசவம்", "प्रसव", "गर्भवती"],
     "unconscious / fainted": ["unconscious", "fainted", "mayakkam", "mayangi", "collapsed",

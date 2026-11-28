@@ -641,12 +641,14 @@ async function recordForSarvam() {
       // The caller is near the mic and loudest. Their loudness does NOT fade over time, so background noise can
       // never pass for the caller. Quieter sound (bystander / TV / caller trailing off) holds the turn open at most
       // 4 s past the caller's last clear words.
-      const callerLevel = sound && (!spoke || rms > peak * 0.22);
+      // 28 Nov 20:42: a caller whose first words were loud (peak 0.25) and the rest softer was cut off before the
+      // house number: 12% of the peak still counts as the caller, and quieter speech holds the turn up to 8 s
+      const callerLevel = sound && (!spoke || rms > peak * 0.12);
       if (callerLevel) {
         if (spoke) maxGap = Math.max(maxGap, now - lastCaller);
         if (!spoke) firstVoice = now - recStart;
         spoke = true; lastVoice = lastCaller = now; lastCallerMs = now - recStart; peak = Math.max(peak, rms); armSilence();
-      } else if (sound) { farVoice++; if (spoke && now - lastCaller < 4000) lastVoice = now; }
+      } else if (sound) { farVoice++; if (spoke && now - lastCaller < 8000) lastVoice = now; }
       if (spoke && now - lastVoice > pauseMs) return stopRec(yesNo ? "pause-short" : "pause");
     } else if (now - recStart > 9000) return stopRec("no-analyser-9s");
     if (now - recStart > 30000) return stopRec("max-30s");                                 // one long breath at most
