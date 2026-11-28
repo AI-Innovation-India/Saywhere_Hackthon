@@ -25,6 +25,7 @@ from . import route as routing
 from . import incidents
 from . import rural
 from . import guard
+from . import calllog  # TEMP debug log
 from .extract import extract
 from .locate import locate
 
@@ -83,12 +84,17 @@ def kit_page():
     return FileResponse(ROOT / "static" / "kit.html")
 
 
+def _city_lang() -> str:
+    from .lexicon import CITY_LANG
+    return CITY_LANG.get(os.getenv("SAYWHERE_CITY", "chennai"), "en")
+
+
 @app.get("/api/config")
 def config():
     lat, lon = GZ.centre(os.getenv("SAYWHERE_CITY", "chennai"))
     return {"sarvam": bool(os.getenv("SARVAM_API_KEY")),
             "edge_tts": _has_edge_tts(),
-            "default_lang": os.getenv("PHONE_LANG", "ta"),
+            "default_lang": os.getenv("PHONE_LANG") or _city_lang(),
             "llm": bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY")),
             "gmaps_key": os.getenv("GOOGLE_MAPS_KEY", ""),
             "centre": [lat, lon], "pois": len(GZ.pois), "city": os.getenv("SAYWHERE_CITY", "chennai"),
@@ -114,15 +120,18 @@ def road_grid():
         if gr is None or not routing.ROADS_FILE.exists():
             _ROAD_GRID_CACHE = []
         else:
-            raw = json.loads(routing.ROADS_FILE.read_text(encoding="utf-8"))
-            nodes = raw.get("nodes", {})
             lines = []
-            for w in raw.get("ways", []):
-                if w.get("h") in routing.NOT_FOR_VEHICLES:
+            for rf in (routing.ROADS_FILE, routing.EXTRA_ROADS_FILE):
+                if not rf.exists():
                     continue
-                pts = [nodes[str(n)] for n in w.get("nd", []) if str(n) in nodes]
-                if len(pts) >= 2:
-                    lines.append(pts)
+                raw = json.loads(rf.read_text(encoding="utf-8"))
+                nodes = raw.get("nodes", {})
+                for w in raw.get("ways", []):
+                    if w.get("h") in routing.NOT_FOR_VEHICLES:
+                        continue
+                    pts = [nodes[str(n)] for n in w.get("nd", []) if str(n) in nodes]
+                    if len(pts) >= 2:
+                        lines.append(pts)
             _ROAD_GRID_CACHE = lines
     return _ROAD_GRID_CACHE
 
@@ -142,8 +151,17 @@ def turn(t: Turn):
         s = SESSIONS.get(t.session or "") or Session()
     SESSIONS[s.id] = s
     t0 = time.perf_counter()
+    from .dialog import unsupported_lang
+    calllog.log(t.session or s.id, "TURN_IN", raw=t.text, asr_conf=t.asr_conf, other_language=unsupported_lang(t.text or ""))
+    try:
+        from .translit import caller_text as _ct
+        calllog.log(t.session or s.id, "NORMALISED", text=_ct(t.text or ""))
+    except Exception:
+        pass
     out = handle_turn(s, t.text, GZ, t.asr_conf)
     out["server_ms"] = round((time.perf_counter() - t0) * 1000)
+    calllog.log(t.session or s.id, "UNDERSTOOD", **calllog.summarize_turn(out))
+    calllog.log(t.session or s.id, "AI_SAYS", say=out.get("say"), say_en=out.get("say_en") if out.get("say_en") != out.get("say") else None, ms=out["server_ms"])
     return out
 
 
@@ -230,7 +248,7 @@ SARVAM_LANG = {"ta": "ta-IN", "hi": "hi-IN", "en": "en-IN"}
 
 
 @app.post("/api/stt")
-async def stt(audio: UploadFile = File(...), lang: str = Form("unknown")):
+async def stt(audio: UploadFile = File(...), lang: str = Form("unknown"), sid: str = Form("")):
     """Sarvam speech-to-text (code-mixed). Returns 501 if no key -> browser falls back."""
     key = os.getenv("SARVAM_API_KEY")
     if not key:
@@ -246,6 +264,7 @@ async def stt(audio: UploadFile = File(...), lang: str = Form("unknown")):
             r = await c.post("https://api.sarvam.ai/speech-to-text",
                              headers={"api-subscription-key": key}, data=form, files=files)
         j = r.json()
+        calllog.log(sid or None, "SARVAM_STT", text=j.get("transcript", ""), lang=j.get("language_code"), bytes=len(data))
         return {"text": j.get("transcript", ""), "lang": j.get("language_code"), "raw": j}
     except Exception as e:  # never let the demo die on a network error
         return JSONResponse({"error": str(e)}, status_code=502)
@@ -254,6 +273,7 @@ async def stt(audio: UploadFile = File(...), lang: str = Form("unknown")):
 class TTSIn(BaseModel):
     text: str
     lang: str = "en"
+    sid: str = ""
 
 
 EDGE_VOICES = {
@@ -299,11 +319,26 @@ async def tts(t: TTSIn):
                 r = await c.post("https://api.sarvam.ai/text-to-speech",
                                  headers={"api-subscription-key": key}, json=body)
             audio = r.json()["audios"][0]
+            calllog.log(t.sid or None, "TTS", engine="sarvam", lang=t.lang)
             return {"audio": audio, "mime": "audio/wav", "provider": "sarvam"}
         except Exception:
             pass
     try:
         audio = await _edge_tts_audio(t.text, t.lang)
+        calllog.log(t.sid or None, "TTS", engine="edge", lang=t.lang)
         return {"audio": audio, "mime": "audio/mpeg", "provider": "edge"}
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=501)
+
+
+# ---- TEMP debug log: the browser reports what the mic heard (interim words, finals, echo, stop, errors)
+class ClientLog(BaseModel):
+    sid: str = ""
+    event: str
+    data: dict = {}
+
+
+@app.post("/api/debuglog")
+def api_debuglog(c: ClientLog):
+    calllog.log(c.sid or None, c.event[:20], **{k: v for k, v in (c.data or {}).items()})
+    return {"ok": True}

@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ROADS_FILE = ROOT / "data" / "roads.json"
+EXTRA_ROADS_FILE = ROOT / "data" / "roads_extra.json"
 FEEDBACK_FILE = ROOT / "data" / "road_feedback.json"
 BBOX = (12.935, 80.125, 12.990, 80.170)          # south, west, north, east (Pallavaram-Chromepet)
 
@@ -204,7 +205,12 @@ def graph() -> RoadGraph | None:
                 fetch_roads()
             except Exception:
                 return None
-        _GRAPH = RoadGraph(json.loads(ROADS_FILE.read_text(encoding="utf-8")))
+        data = json.loads(ROADS_FILE.read_text(encoding="utf-8"))
+        if ROADS_FILE.parent == ROOT / "data" and EXTRA_ROADS_FILE.exists():
+            extra = json.loads(EXTRA_ROADS_FILE.read_text(encoding="utf-8"))
+            data["nodes"].update(extra.get("nodes", {}))
+            data["ways"].extend(extra.get("ways", []))
+        _GRAPH = RoadGraph(data)
     return _GRAPH
 
 

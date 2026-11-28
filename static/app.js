@@ -120,8 +120,8 @@ async function roadRoute(from, to) {
 }
 async function dispatchAmbulance(lat, lon, final) {
   let from;
-  if (!amb) {   // 2.5 km away "station", pushed NE-ish so it visibly travels
-    from = [Math.min(lat + 0.016, 12.988), Math.min(lon + 0.012, 80.168)];   // keep inside the mapped road area
+  if (!amb) {   // ~1.8 km away "station", NE of the incident
+    from = [lat + 0.014, lon + 0.010];
     L.marker(from, { icon: L.divIcon({ className: "", html: '<div class="amb-icon">🏥</div>', iconSize: [28, 28] }) })
       .bindTooltip("Ambulance station").addTo(ambLayer);
     amb = { pos: from, marker: L.marker(from, { icon: L.divIcon({ className: "", html: '<div class="amb-icon">🚑</div>', iconSize: [28, 28] }), zIndexOffset: 1000 }).addTo(ambLayer),
@@ -145,7 +145,7 @@ async function dispatchAmbulance(lat, lon, final) {
     const seg = (cum[i] - cum[i - 1]) || 1, t = Math.min(1, Math.max(0, (d - cum[i - 1]) / seg));
     const pos = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t];
     my.pos = pos; my.marker.setLatLng(pos); my.trail.addLatLng(pos);
-    $("amb-eta").textContent = f >= 1 ? "🚑 Ambulance arrived" : `🚑 SIMULATED · ETA ${Math.max(1, Math.ceil(realMin * (1 - f)))} min · ${(dist * (1 - f) / 1000).toFixed(1)} km`;
+    $("amb-eta").textContent = f >= 1 ? (final ? "🚑 Ambulance arrived" : "🚑 In the area · waiting for the exact spot") : `🚑 SIMULATED · ETA ${Math.max(1, Math.ceil(realMin * (1 - f)))} min · ${(dist * (1 - f) / 1000).toFixed(1)} km`;
     if (f >= 1) { clearInterval(my.iv); if (final) event("🚑 Ambulance arrived at pin"); }
   }, TICK);
 }
@@ -189,6 +189,12 @@ function setPill(id, text, on) { $(id).textContent = text; $(id).classList.toggl
 
 // ---------- call lifecycle
 let starting = false;
+// ---- TEMP debug log (remove after voice bugs are fixed): sends what the mic heard to logs/<date>/*.log
+let _dlLastInterim = "", _dlLastFinal = "", _dlEchoT = 0;
+function dlog(event, data = {}) {
+  try { fetch("/api/debuglog", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sid: SESSION || "", event, data }) }).catch(() => {}); } catch (_) {}
+}
 async function startCall() {
   if (starting || active) return;                  // a double click used to start two calls (two greetings)
   starting = true; $("btn-call").disabled = true;
@@ -201,6 +207,7 @@ async function startCallInner() {
     catch (_) { event("🎙️ Microphone blocked — allow it in the address bar, or type instead"); }
   }
   SESSION = (await (await fetch("/api/session", { method: "POST" })).json()).session; SNAP = null;
+  dlog("CALL_START", { dropdown: $("lang").value, stt: CFG.sarvam ? "sarvam" : "chrome", tts: CFG.sarvam ? "sarvam" : (CFG.edge_tts ? "edge" : "browser"), city: CFG.city, autolisten: $("autolisten").checked, pause_ms: PAUSE_MS, ua: navigator.userAgent.slice(0, 80) });
   T0 = performance.now();
   timer = setInterval(() => $("st-time").textContent = ((performance.now() - T0) / 1000).toFixed(1) + "s", 100);
   $("btn-call").disabled = true; $("btn-mic").disabled = false; $("btn-end").disabled = false;
@@ -210,11 +217,12 @@ async function startCallInner() {
   showOpenIncidents();
   fetch("/api/rural_status").then(x => x.json()).then(j => { if (j.downloading) event("🌾 Highway & village data still downloading (first run only)"); else if (j.error) event("🌾 Highway data download failed: " + j.error); }).catch(() => {});
   const greet = CFG.greet[langKey()] || CFG.greet.en;
-  addMsg("ai", greet);
+  addMsg("ai", greet); dlog("AI_GREETS", { text: greet, lang: langKey() });
   await speak(greet, langKey(), CFG.greet.en);
   if ($("autolisten").checked) listen();
 }
 function endCall() {
+  if (active) dlog("CALL_END", {});
   active = false; stopLineMeter();
   stopListening(); clearInterval(timer); clearTimeout(silenceTimer);
   $("btn-call").disabled = false; $("btn-mic").disabled = true; $("btn-end").disabled = true;
@@ -235,7 +243,7 @@ const browserLang = () => ($("lang").value === "auto" ? "en-IN" : $("lang").valu
 async function send(text) {
   if (!SESSION) await startCall();
   stopListening(); clearTimeout(silenceTimer); clearTimeout(livePeek.t);
-  addMsg("caller", text);
+  addMsg("caller", text); dlog("SENT_TO_AI", { text, asr_conf: lastConf });
   busy = true;
   const tStart = performance.now(), conf = lastConf; lastConf = null;
   const r = await (await fetch("/api/turn", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -274,7 +282,7 @@ function render(r) {
       event("🚑 Ambulance heading to rough area (SIMULATED)");
       dispatchAmbulance(res.rough.lat, res.rough.lon);
     }
-    $("st-conf").textContent = r.state === "confirmed" ? "Caller-confirmed" : res.candidates.length ? Math.min(95, Math.round(res.confidence * 100)) + "% · estimated" : "—";
+    $("st-conf").textContent = r.state === "confirmed" ? "Caller-confirmed" : res.candidates.length ? Math.min(95, Math.round(res.confidence * 100)) + "% · guess, not confirmed" : "—";
     if (res.unmatched && res.unmatched.length) event(`⚠ Not on map: "${res.unmatched.join('", "')}" — asking for more`);
     candLayer.clearLayers();
     $("cands").innerHTML = res.candidates.length ? res.candidates.map((c, i) => {
@@ -498,7 +506,11 @@ function listen(auto = false) {
   let finalText = "", pauseTimer = null; lastInterim = "";
   me.onresult = (e) => {
     if (recog !== me) return;
-    if (speaking) return;                                // our own voice, not the caller
+    if (speaking) {                                      // our own voice, not the caller
+      const t = [...e.results].map(r => r[0].transcript).join(" ").trim();
+      if (t && Date.now() - _dlEchoT > 800) { _dlEchoT = Date.now(); dlog("HEARD_WHILE_AI", { text: t }); }
+      return;
+    }
     let interim = "", finals = [];
     for (const r of e.results) {
       if (r.isFinal) { finals.push(r[0].transcript.trim()); lastConf = r[0].confidence || null; }   // Chrome reports 0 when it has no estimate
@@ -506,13 +518,17 @@ function listen(auto = false) {
     }
     finalText = finals.join(" ");
     lastInterim = interim;
+    if (finalText !== _dlLastFinal) { dlog("STT_FINAL", { text: finalText, conf: lastConf, alts: [...e.results].filter(r => r.isFinal).slice(-1).flatMap(r => [...r].slice(1, 3).map(a => a.transcript)) }); _dlLastFinal = finalText; }
+    if (interim.trim() && interim !== _dlLastInterim) { dlog("STT_INTERIM", { text: interim }); }
+    _dlLastInterim = interim;
     heardSoFar = (finalText + " " + interim).trim();
     armSilence();                                        // still talking: no "are you there?"
     clearTimeout(pauseTimer);
     // finished words + a pause = done; words still forming get a little longer
     const tail = (finalText + " " + interim).trim().toLowerCase().split(/\s+/).pop() || "";
     const unfinished = UNFINISHED.has(tail);             // "we are near ..." -> the caller is still thinking
-    pauseTimer = setTimeout(() => { if (recog === me) { try { me.stop(); } catch (_) {} } },
+    const _wait = PAUSE_MS + (interim.trim() ? 900 : 0) + (unfinished ? 1800 : 0) + (lineNoisy ? 600 : 0);
+    pauseTimer = setTimeout(() => { if (recog === me) { dlog("PAUSE_ENDS_TURN", { waited_ms: _wait, last_word: tail, unfinished, noisy: !!lineNoisy }); try { me.stop(); } catch (_) {} } },
       PAUSE_MS + (interim.trim() ? 900 : 0) + (unfinished ? 1800 : 0) + (lineNoisy ? 600 : 0));
     $("transcript").textContent = finalText || interim;
     livePeek(finalText || interim);
@@ -524,7 +540,9 @@ function listen(auto = false) {
     heardSoFar = "";
     // send everything heard, including words Chrome had not finalised yet when it stopped
     const heard = (finalText + " " + lastInterim).replace(/\s+/g, " ").trim();
-    if (heard && isEcho(heard)) { event("🔁 Ignored SayWhere's own voice coming back through the mic (use headphones)"); restartListening(); return; }
+    dlog("MIC_END", { heard, final: finalText, unfinalised: lastInterim, open_ms: Date.now() - startedAt });
+    _dlLastFinal = ""; _dlLastInterim = "";
+    if (heard && isEcho(heard)) { dlog("ECHO_DROPPED", { heard, ai_said: lastSaid }); event("🔁 Ignored SayWhere's own voice coming back through the mic (use headphones)"); restartListening(); return; }
     if (heard) { emptyListens = 0; quickEnds = 0; send(heard); return; }
     if (micDead) return;
     if (Date.now() - startedAt < 1000 && ++quickEnds >= 3) {          // the mic keeps dying at once: stop the loop
@@ -535,6 +553,7 @@ function listen(auto = false) {
     restartListening();                                  // heard nothing: keep listening
   };
   me.onerror = (e) => {
+    dlog("MIC_ERROR", { error: e.error, current: recog === me });
     if (recog !== me) return;
     if (FATAL_MIC[e.error]) {                            // retrying can't fix these: say so once, stop the loop
       if (micDead !== e.error) event(FATAL_MIC[e.error]);
@@ -558,17 +577,44 @@ async function recordForSarvam() {
     clearTimeout(silenceTimer);
     stream.getTracks().forEach(t => t.stop()); setListening(false);
     if (canceledBySilence || !active) return;
-    const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: "audio/webm" }), "a.webm"); fd.append("lang", sttLang());
+    const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: "audio/webm" }), "a.webm"); fd.append("lang", sttLang()); fd.append("sid", SESSION || "");
     const r = await fetch("/api/stt", { method: "POST", body: fd });
     if (r.ok) {
       const j = await r.json();
       if (j.lang && $("lang").value === "auto" && ["ta-IN", "hi-IN", "en-IN"].includes(j.lang)) $("lang").value = j.lang;
+      dlog("SARVAM_HEARD", { text: j.text, lang: j.lang });
       if (j.text && j.text.trim()) send(j.text); else restartListening();
     }
     else { CFG.sarvam = false; event("Sarvam unavailable — switched to browser speech"); listen(); }
   };
   me.start(); setListening(true); armSilence(11000);
-  sarvamRecTimer = setTimeout(() => { if (mediaRec === me && me.state === "recording") me.stop(); }, 7000);
+  // End the turn on a PAUSE, not a fixed clock: the old 7-second window cut callers off mid-sentence
+  // ("Electronic City. So I saw" ...). Speech = louder than the line's own noise floor.
+  const recStart = Date.now();
+  let ctx = null, an = null, buf = null, floor = null, spoke = false, lastVoice = Date.now(), endWhy = "";
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    an = ctx.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(an.fftSize);
+    ctx.createMediaStreamSource(stream).connect(an);
+  } catch (_) { an = null; }
+  const stopRec = (why) => { if (mediaRec === me && me.state === "recording") { endWhy = why; dlog("SARVAM_REC_END", { why, ms: Date.now() - recStart }); me.stop(); } };
+  const tick = () => {
+    if (mediaRec !== me || me.state !== "recording") { try { ctx && ctx.close(); } catch (_) {} return; }
+    const now = Date.now();
+    if (an) {
+      an.getFloatTimeDomainData(buf);
+      let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+      const rms = Math.sqrt(sum / buf.length);
+      if (now - recStart < 400) floor = floor == null ? rms : Math.min(floor, rms);       // line noise at the start
+      const loud = rms > Math.max(0.012, (floor || 0) * 3);
+      if (loud) { spoke = true; lastVoice = now; armSilence(); }
+      const tail = (lineNoisy ? 600 : 0);
+      if (spoke && now - lastVoice > PAUSE_MS - 600 + tail) return stopRec("pause");        // finished talking
+    } else if (now - recStart > 9000) return stopRec("no-analyser-9s");
+    if (now - recStart > 30000) return stopRec("max-30s");                                 // one long breath at most
+    sarvamRecTimer = setTimeout(tick, 100);
+  };
+  sarvamRecTimer = setTimeout(tick, 100);
 }
 let stoppedByUser = false;
 let heardSoFar = "";                                     // what the mic has heard in the current round
@@ -576,6 +622,7 @@ function stopListening() {
   autoRestart = false;                                   // also cancels a hands-free restart that is about to happen
   // the caller pressed Stop mid-sentence: send what was heard (the session is detached below, so its
   // own end-of-speech handler will no longer do it)
+  if (stoppedByUser && (listening || heardSoFar)) dlog("STOP_PRESSED", { heard_so_far: heardSoFar });
   if (stoppedByUser && active && heardSoFar.trim() && !speaking && !busy) {
     const h = heardSoFar.trim(); heardSoFar = "";
     setTimeout(() => send(h), 0);
@@ -635,7 +682,7 @@ async function speakInner(text, lang, textEn) {
   if (!text) return;
   if (CFG.sarvam || CFG.edge_tts) {
     try {
-      const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang }) });
+      const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, sid: SESSION || "" }) });
       if (r.ok) { const j = await r.json(); return playAudio(`data:${j.mime || "audio/wav"};base64,${j.audio}`); }
     } catch (_) {}
   }
@@ -652,6 +699,7 @@ async function speakInner(text, lang, textEn) {
     const u = new SpeechSynthesisUtterance(say);
     curUtter = u;                                    // keep a reference: Chrome drops onend for garbage-collected utterances
     u.voice = v; u.lang = v.lang; u.rate = 1.05;
+    dlog("TTS", { engine: "browser", voice: v ? v.name : "none", lang });
     let done = false; const fin = () => { if (!done) { done = true; clearInterval(keep); res(); } };
     u.onend = fin; u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") event("🔇 Speech error: " + e.error); fin(); };
     // Chrome often never fires onend (esp. the first Google-voice line): finish on an estimate of the speaking time
