@@ -45,10 +45,10 @@ def test_area_inside_the_map_asks_for_a_landmark_not_highway_questions():
 
 
 def test_area_outside_the_map_goes_to_an_operator_after_yes():
-    # Velachery joined the street map on 27 Nov; Perungalathur is still outside it
-    s, out = talk("I'm near Perungalathur bus stop, I saw old man fell down", "yes")
-    assert "Perungalathur" in out[0]["say_en"]
-    assert out[1]["state"] == "handoff" and "operator" in out[1]["say_en"] and "AREA ONLY" in out[1]["sms"]
+    # Chengalpattu is outside both Chennai and Bengaluru bboxes -> rural highway / operator flow
+    s, out = talk("I'm near Chengalpattu bus stop, I saw old man fell down", "operator")
+    assert out[0]["state"] == "listening" and "road" in out[0]["say_en"].lower()
+    assert out[1]["state"] == "handoff" and "operator" in out[1]["say_en"]
 
 
 def test_honorific_is_part_of_the_name():
@@ -126,12 +126,12 @@ def test_road_names_still_work():
 def test_electronic_city_is_never_ub_city():
     r = talk("I'm in Bangalore, Electronic City. So I saw")[1][0]
     assert "UB City" not in r["say_en"]
-    assert r["state"] == "confirm" and "Electronic City area" in r["say_en"]
+    assert r["state"] == "listening" and "Electronic City" in r["say_en"]
 
 
 def test_no_its_the_same_area_means_yes_and_operator_takes_over():
-    s, out = talk("I'm in Bangalore, Electronic City", "No, it's Electronic City and Trane Technologies")
-    assert out[1]["state"] == "handoff" and "Electronic City" in out[1]["say_en"]
+    s, out = talk("I'm in Bangalore, Electronic City", "No, it's Electronic City and Trane Technologies", "operator")
+    assert out[-1]["state"] == "handoff" and "operator" in out[-1]["say_en"]
 
 
 def test_area_without_map_data_does_not_guess_elsewhere():
@@ -139,7 +139,15 @@ def test_area_without_map_data_does_not_guess_elsewhere():
     for o in out:
         for c in (o.get("result") or {}).get("candidates") or []:
             assert c["lat"] < 12.88, "a pin outside Electronic City"
-    assert out[-1]["state"] == "handoff"
+    # full-city places (28 Nov): Electronic City now has landmarks, so "Infosys gate" is found there
+    assert out[-1]["state"] == "confirm" and "Infosys" in out[-1]["say_en"]
+
+
+def test_full_city_names_said_loosely():
+    # "Phoenix Marketcity" (OSM: "Phoenix Market City", 6.5 km from Whitefield's centre) and "Infosys gate"
+    assert "Phoenix Market City" in talk("Bangalore Whitefield Phoenix Marketcity")[1][0]["say_en"]
+    r = talk("I am in Bangalore, Electronic City, near Infosys gate")[1][0]
+    assert r["state"] == "confirm" and "Infosys" in r["say_en"] and r["chosen"]["lat"] < 12.88
 
 
 def test_city_word_alone_is_not_a_landmark():
@@ -182,16 +190,15 @@ def test_open_greeting_then_ask_what_and_where():
 # ---- Dee's Tamil voice call, 28 Nov 12:25 (Sarvam wrote Tamil script; nothing matched, call went to operator)
 def test_tamil_script_chennai_silks_velachery():
     first = "நான் இப்ப வேலைச்சில்ல இருக்கேன். சோ, நியர் டு சென்னை சில்க். சோ, அங்க பாத்தீங்கன்னா ஒரு ஓல்ட் மேன் வந்து மயங்கி வந்துட்டாரு."
-    # Our map's only Chennai Silks is in Chromepet (9 km away): it must NEVER be pinned for a Velachery caller
-    # (13:36 call: that led to "Ramraj Cotton"). The Tamil words must still be READ right.
+    # Full Chennai Tier 2 has Velachery's Chennai Silks (near 12.970, 80.219): must confirm the Velachery one, not Chromepet/Ramraj.
     from app.translit import caller_text
     assert "chennai silks" in caller_text(first) and "velachery" in caller_text("சென்னை சில்க் வளைச்செரி")
     for said in [first, "சென்னை சில்க் வளைச்செரி", "sennai silk valaicheri"]:
         s, out = talk(said)
         assert out[0]["emergency"] or said != first
-        assert out[0]["state"] != "confirm" and "Ramraj" not in out[0]["say_en"], said
+        assert out[0]["state"] == "confirm" and "Chennai Silks" in out[0]["say_en"] and "Ramraj" not in out[0]["say_en"], said
         assert all(c["lat"] > 12.965 for c in (out[0].get("result") or {}).get("candidates") or []), said
-    r = talk("சென்னை சில்க் பக்கத்துல")[1][0]             # no area said: the Chromepet one is a fair read-back
+    r = talk("சென்னை சில்க் பக்கத்துல")[1][0]             # no area said: Tier 1 Chromepet one
     assert r["state"] == "confirm" and "Chennai Silks" in r["say_en"]
 
 

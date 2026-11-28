@@ -101,6 +101,14 @@ def _detect_area(t: str) -> str | None:
 def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> Extraction:
     t = _norm(transcript)
     ex = Extraction(emergency=_detect_emergency(t), area=_detect_area(t), source="rules")
+    # "Adyar Bakery" (a shop in Pallavaram) is a NAME, not the area Adyar: if every time the area word is said
+    # it is followed by a kind-of-place word, and our map has a place of that kind called that, it's the shop
+    if ex.area and gazetteer_names and " " not in ex.area:
+        named_as = {cat for gname, cat in gazetteer_names if gname == ex.area}
+        if named_as:
+            occ = [t[mm.end():].split()[:1] for mm in re.finditer(r"(?<![a-z])" + re.escape(ex.area) + r"(?![a-z])", t)]
+            if occ and all(nx and any(nx[0].strip(".,") in L.CATEGORY_WORDS.get(c, []) for c in named_as) for nx in occ):
+                ex.area = None
 
     vocab = {w for gname, _ in (gazetteer_names or []) for w in (gname or "").split() if len(w) >= 4}
     tagged = []  # (start, end, kind, value)
@@ -203,6 +211,24 @@ def extract_rules(transcript: str, gazetteer_names: list[str] | None = None) -> 
                 if len(kw) >= 7 and fuzz.ratio(kw, kg) >= 93:
                     mentions.append({"start": st, "end": en, "category": gcat, "name": gname})
                     covered.append((st, en))
+        # full-city names (tiered mode): "phoenix marketcity" = "Phoenix Market City", "infosys gate" = "Infosys
+        # Gate 6". Same words (spaces ignored), or the first 2+ words of the name. Looked up by first word: fast.
+        t2idx = getattr(gazetteer_names, "tier2_index", None) or {}
+        if t2idx:
+            for i, (st0, _e0, w0) in enumerate(words):
+                if w0 not in t2idx or any(a <= st0 < b for a, b in covered) or any(a <= st0 < b for a, b in area_spans):
+                    continue
+                for gname, gcat in t2idx[w0]:
+                    gw = gname.split()
+                    hit = None
+                    for n in range(min(len(gw) + 1, len(words) - i), 1, -1):    # longest window first
+                        said = [x[2] for x in words[i:i + n]]
+                        if "".join(said) == "".join(gw) or (n >= 2 and said == gw[:n]):
+                            hit = (st0, words[i + n - 1][1]); break
+                    if hit:
+                        mentions.append({"start": hit[0], "end": hit[1], "category": gcat, "name": t[hit[0]:hit[1]]})
+                        covered.append(hit)
+                        break
         toks = [(m.start(), m.end(), m.group()) for m in re.finditer(r"[a-z]{4,}", t)]
         for s, e, w in toks:
             if w in L.STOPWORDS or w in L.GENERIC_NAME_WORDS or w in L.ALONE_NEVER or any(a <= s < b for a, b in covered):

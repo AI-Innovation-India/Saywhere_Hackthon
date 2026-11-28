@@ -107,3 +107,10 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 - [x] L3. "வெளச்செடி" (velachedi) recognised as Velachery and kept out of the shop name; "." ends a name; fillers ana/intha/angathan ignored; said back as "Velachery" (not "Velacheri").
 - [ ] L4. **Map data gap**: only 2,923 landmarks (Pallavaram/Chromepet, Velachery/Guindy, central Bengaluru). Big shops like Chennai Silks Velachery are missing. Option: full-city OSM landmark download (Antigravity, like roads) + faster name index.
 - [ ] L5. First reply in L2 case says "Okay, Velachery. Which shop…" without saying Chennai Silks isn't on our map (second reply does).
+
+## M. Full-city landmarks (Antigravity + fixes, 28 Nov) – not pushed yet
+- [x] M1. Two tiers: hand-checked places first; full-city OSM (Chennai 11,096 / Bengaluru 31,901) only for a named place with a STRONG name match. PLACES=tiered|curated|full.
+- [x] M2. "Adyar Bakery" no longer read as area Adyar (was the Chennai 1.8% wrong-pin source). "sennai" = Chennai by sound. Pothys Swarna Tamil spelling fixed.
+- [x] M3. Full-city names found when said loosely: "Phoenix Marketcity" = Phoenix Market City, "Infosys gate" = Infosys Gate 6 (first-word index, fast). Big areas (Whitefield 7 km, Electronic City 5 km) have a wider radius.
+- [x] M4. "Indian Oil + HDFC opposite" asking "which Indian Oil?" is correct: two Indian Oil/HDFC pairs ~3 km apart, neither actually opposite.
+- Bench: Chennai 91.3% / wrong 0.5%; Bengaluru 81.7% / 2.6% (no new wrong pins). p95: Chennai 116 ms, Bengaluru 222 ms. 146 tests.

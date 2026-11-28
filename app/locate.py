@@ -7,13 +7,16 @@ Many temples / many bunks is fine: only the right combination has them all close
 """
 from __future__ import annotations
 
+import gzip
 import itertools
 import json
 import math
+import os
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process as fuzz_process
 
 from . import lexicon as L
 from .extract import Extraction, Mention
@@ -60,6 +63,7 @@ NAME_WEIGHT = 3.0   # how much a name match matters relative to distance
 CONF_MIN = 0.6      # relative confidence needed to read a pin back straight away
 FIT_MAX = 1.5       # each landmark within 1.5x its relation distance of the pin
 OUTLIER_COST = -6.0  # log-cost of ignoring one spoken landmark that does not fit the others
+TIER2_MATCH = 0.81  # tier-2 place: name must match >= 0.9 before squaring (see name_similarity)
 WEAK_MATCH = 0.2    # a named landmark scoring below this did not really match anything
 
 
@@ -81,6 +85,8 @@ def name_similarity(said: str, p: dict) -> float:
               fuzz.ratio(said_core, p["core"]) / 100)
     # speech-to-text runs words together and swaps letters: "pothisvarna" / "puthisvarnamagal" = Pothys Swarna Mahal
     ks, kt = phonetic(said_core), p.get("pkey") or phonetic(p["name"])
+    if len(ks) >= 4 and p.get("core") and ks == phonetic(p["core"]):   # "sennai" = "Chennai" (same sound)
+        sim = max(sim, 0.9)
     if len(ks) >= 6 and len(kt) >= 6:
         if fuzz.ratio(ks, kt) >= 85 or (fuzz.partial_ratio(ks, kt) >= 90 and len(ks) >= 0.5 * len(kt)):
             sim = max(sim, 0.9)
@@ -117,35 +123,111 @@ class Candidate:
     score: float
 
 
+_ROOT = Path(__file__).resolve().parent.parent
+CITY_GAZETTEER_FILES = {
+    "chennai": _ROOT / "data" / "gazetteer_chennai.json.gz",
+    "bengaluru": _ROOT / "data" / "gazetteer_bengaluru.json.gz",
+}
+_EXTRACT_PRIORITY = {
+    "hospital": 0, "bus_station": 1, "railway_station": 2, "mall": 3, "college": 4,
+    "temple": 5, "fuel": 6, "police": 7, "bank": 8, "market": 9, "cinema": 10,
+    "school": 11, "supermarket": 12, "bus_stop": 13, "clinic": 14, "pharmacy": 15,
+}
+
+
+def _load_gazetteer_file(path: Path) -> list[dict]:
+    if path.suffix == ".gz":
+        with gzip.open(path, "rb") as f:
+            return json.loads(f.read())
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+class NameList(list):
+    """Names for extract(); in tiered mode also carries the full-city first-word index (tier2_index)."""
+    tier2_index: dict = {}
+
+
 class Gazetteer:
-    def __init__(self, path: str | Path | None = None, pois: list | None = None, city: str | None = None):
-        self.pois = pois if pois is not None else json.loads(Path(path).read_text(encoding="utf-8"))
+    def __init__(self, path: str | Path | None = None, pois: list | None = None,
+                 city: str | None = None, lazy_cities: bool = True, tier2_path: Path | None = None):
+        self._path = Path(path) if path is not None else None
+        self.pois = pois if pois is not None else _load_gazetteer_file(self._path)
         self.city = city
+        self._lazy_cities = lazy_cities
+        self._tier2_path = tier2_path
+        self._tier2_obj: Gazetteer | None = None
         self._cities: dict = {}
-        for p in self.pois:
+        self._by_cat: dict[str, list[dict]] = defaultdict(list)
+        self._grid: dict[tuple[int, int], list[dict]] = defaultdict(list)
+        self._tok_idx: dict[str, list[int]] = defaultdict(list)
+        self._pkey_idx: dict[str, list[int]] = defaultdict(list)
+        for idx, p in enumerate(self.pois):
             if "core" not in p:
                 p["core"] = core_name(p["name"])
                 p["match_text"] = " ".join(x for x in [p["core"], p.get("alias", ""), p.get("brand", "").lower()] if x)
                 p["pkey"] = phonetic(p["name"])
                 p["city"] = L.city_of(p["lat"], p["lon"])
+            self._by_cat[p["category"]].append(p)
+            self._grid[(int(p["lat"] * 100), int(p["lon"] * 100))].append(p)
+            for tok in set(p["match_text"].split()):
+                if len(tok) >= 3:
+                    self._tok_idx[tok].append(idx)
+            if len(p["pkey"]) >= 3:
+                self._pkey_idx[p["pkey"][:3]].append(idx)
+
+    @property
+    def _tier2(self) -> "Gazetteer | None":
+        if self._tier2_obj is None and self._tier2_path and self._tier2_path.exists():
+            self._tier2_obj = Gazetteer(path=self._tier2_path, city=self.city, lazy_cities=False)
+        return self._tier2_obj
 
     def name_count(self, name: str) -> int:
         """How many places in this map carry this name ("HDFC Bank" -> 40 in central Bengaluru)."""
         if not hasattr(self, "_name_counts"):
-            from collections import Counter
             self._name_counts = Counter(p["name"].lower() for p in self.pois)
         return self._name_counts.get((name or "").lower(), 0)
 
     def for_city(self, city: str) -> "Gazetteer":
-        """The landmarks of one city only (cached). Unknown city -> everything."""
+        """Lazily load one city's gazetteer (tiered | curated | full). Unknown city -> everything."""
         if self.city or city not in L.CITY_CENTRES:
             return self
         if city not in self._cities:
-            self._cities[city] = Gazetteer(pois=[p for p in self.pois if p["city"] == city], city=city)
+            mode = os.getenv("PLACES", "tiered").strip().lower() if self._lazy_cities else "curated"
+            city_file = CITY_GAZETTEER_FILES.get(city)
+            if mode == "full" and city_file and city_file.exists():
+                self._cities[city] = Gazetteer(path=city_file, city=city, lazy_cities=False)
+            else:
+                t2 = city_file if (mode == "tiered" and city_file and city_file.exists()) else None
+                self._cities[city] = Gazetteer(
+                    pois=[p for p in self.pois if p["city"] == city],
+                    city=city, lazy_cities=False, tier2_path=t2,
+                )
         return self._cities[city]
 
     def names_for_extract(self):
-        return [(p["core"], p["category"]) for p in self.pois if p["core"]]
+        if not hasattr(self, "_extract_names"):
+            if len(self.pois) <= 3000:
+                self._extract_names = [(p["core"], p["category"]) for p in self.pois if p["core"]]
+            else:
+                seen, ranked = set(), []
+                for p in self.pois:
+                    c = p["core"]
+                    if not c or len(c) < 4 or (c, p["category"]) in seen:
+                        continue
+                    seen.add((c, p["category"]))
+                    ranked.append((_EXTRACT_PRIORITY.get(p["category"], 20), len(c), (c, p["category"])))
+                ranked.sort()
+                self._extract_names = [k for _, _, k in ranked[:900]]
+            t2 = self._tier2
+            if t2 is not None:                  # full-city names, looked up by first word (fast), see extract.py
+                idx: dict = {}
+                for q in t2.pois:
+                    c = q.get("core") or ""
+                    if len(c) >= 4 and c.split()[0] not in L.ALONE_NEVER:
+                        idx.setdefault(c.split()[0], set()).add((c, q["category"]))
+                self._extract_names = NameList(self._extract_names)
+                self._extract_names.tier2_index = {k: sorted(v, key=lambda x: -len(x[0])) for k, v in idx.items()}
+        return self._extract_names
 
     def centre(self, city: str | None = None):
         """Where the map opens: the active city's centre (not the average of every city's landmarks)."""
@@ -156,12 +238,22 @@ class Gazetteer:
         key = (round(centre[0], 4), round(centre[1], 4), radius_m)
         cache = self.__dict__.setdefault("_near_cache", {})
         if key not in cache:
-            cache[key] = sum(1 for p in self.pois if haversine((p["lat"], p["lon"]), centre) < radius_m)
+            ci, cj = int(centre[0] * 100), int(centre[1] * 100)
+            step = max(1, int(radius_m / 1000) + 1)
+            cnt = 0
+            for i in range(ci - step, ci + step + 1):
+                for j in range(cj - step, cj + step + 1):
+                    for p in self._grid.get((i, j), ()):
+                        if haversine((p["lat"], p["lon"]), centre) < radius_m:
+                            cnt += 1
+            if cnt == 0 and self._tier2 is not None:
+                cnt = self._tier2.places_near(centre, radius_m)
+            cache[key] = cnt
         return cache[key]
 
-    def candidates_for(self, m: Mention, area_centre=None, area_radius=3000, k=12):
+    def _score_pool(self, m: Mention, pool: list[dict], area_centre, area_radius: float, k: int):
         out = []
-        for p in self.pois:
+        for p in pool:
             c = 1.0 if p["category"] == m.category else CAT_COMPAT.get((m.category, p["category"]), 0)
             if c == 0 and m.category == "shop" and p["category"] in SHOP_KINDS:
                 c = 0.8                                  # "kadai" = any kind of shop
@@ -173,13 +265,63 @@ class Gazetteer:
                 continue
             if area_centre and haversine(area_centre, (p["lat"], p["lon"])) > area_radius:
                 continue
-            if m.name:
-                sim = name_similarity(m.name, p)
-            else:
-                sim = 0.6                # caller only said "petrol bunk": every bunk equally likely
+            sim = name_similarity(m.name, p) if m.name else 0.6
             out.append((c * sim, p))
         out.sort(key=lambda x: -x[0])
         return out[:k]
+
+    def candidates_for(self, m: Mention, area_centre=None, area_radius=3000, k=12):
+        if len(self.pois) <= 3000:
+            out = self._score_pool(m, self.pois, area_centre, area_radius, k)
+            if m.name and self._tier2 is not None and area_centre is not None:
+                has_match = any(name_similarity(m.name, p) >= WEAK_MATCH for _, p in out)
+                if not has_match:
+                    out2 = self._tier2.candidates_for(m, area_centre, area_radius, k)
+                    # tier 2 (full-city, unchecked) only on a STRONG name match: a speech-to-text-garbled name
+                    # must not find some other shop there (Chennai wrong-when-confident 0.5% -> 1.8% otherwise)
+                    strong = [(sc, p) for sc, p in out2 if name_similarity(m.name, p) >= TIER2_MATCH]
+                    if strong:
+                        return strong
+            return out
+
+        pool: list[dict] = []
+        seen_ids: set[int] = set()
+        cats = {m.category} | {b for (a, b), sc in CAT_COMPAT.items() if a == m.category and sc > 0}
+        if m.category == "shop":
+            cats |= SHOP_KINDS
+
+        def add_poi(p: dict):
+            pid = id(p)
+            if pid not in seen_ids:
+                seen_ids.add(pid)
+                pool.append(p)
+
+        if m.name:
+            expanded = " ".join(ABBREV.get(w, w) for w in m.name.lower().split())
+            q = core_name(expanded) or expanded
+            for tok in q.split():
+                if len(tok) >= 3:
+                    for idx in self._tok_idx.get(tok, ())[:200]:
+                        add_poi(self.pois[idx])
+            pk = phonetic(q)
+            if len(pk) >= 3:
+                for idx in self._pkey_idx.get(pk[:3], ())[:200]:
+                    add_poi(self.pois[idx])
+
+        if area_centre and (not m.name or len(pool) < 50):
+            ci, cj = int(area_centre[0] * 100), int(area_centre[1] * 100)
+            step = max(1, int(area_radius / 1000) + 1)
+            for i in range(ci - step, ci + step + 1):
+                for j in range(cj - step, cj + step + 1):
+                    for p in self._grid.get((i, j), ()):
+                        if p["category"] in cats:
+                            add_poi(p)
+        elif not m.name and not area_centre:
+            for cat in cats:
+                for p in self._by_cat.get(cat, ())[:150]:
+                    add_poi(p)
+
+        return self._score_pool(m, pool, area_centre, area_radius, k)
 
 
 def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
@@ -196,12 +338,13 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
 
     cand_lists, far_named = [], []
     for m in mentions:
-        cl = gz.candidates_for(m, area_centre)
+        area_r = L.AREA_RADIUS_M.get(ex.area or "", 3000)
+        cl = gz.candidates_for(m, area_centre, area_radius=area_r)
         if not cl and area_centre:              # area guess may be wrong; retry without it
             cl = gz.candidates_for(m, None)
             # ...but a NAMED place we only have in another area ("Chennai Silks" said in Velachery, ours is in
             # Chromepet, 9 km away) is not this one: our map just lacks it. Never pin the far one.
-            if m.name and cl and all(haversine(area_centre, (p["lat"], p["lon"])) > 4000 for _, p in cl[:3]):
+            if m.name and cl and all(haversine(area_centre, (p["lat"], p["lon"])) > max(4000, area_r) for _, p in cl[:3]):
                 far_named.append(m.text)
                 cl = []
         if cl:

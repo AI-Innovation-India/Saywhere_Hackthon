@@ -11,10 +11,20 @@ from pathlib import Path
 # OSM tag -> SayWhere category
 CAT_MAP = {
     "fuel": "fuel", "school": "school", "college": "college", "hospital": "hospital",
-    "clinic": "clinic", "bank": "bank", "pharmacy": "pharmacy", "police": "police",
-    "post_office": "post_office", "bus_station": "bus_station", "bus_stop": "bus_stop",
-    "railway_station": "railway_station", "cinema": "cinema", "supermarket": "supermarket",
-    "bakery": "bakery", "marketplace": "market", "mall": "mall",
+    "clinic": "clinic", "bank": "bank", "atm": "bank", "pharmacy": "pharmacy", "chemist": "pharmacy",
+    "police": "police", "post_office": "post_office", "bus_station": "bus_station", "bus_stop": "bus_stop",
+    "railway_station": "railway_station", "station": "bus_station",
+    "cinema": "cinema", "supermarket": "supermarket", "convenience": "supermarket",
+    "grocery": "supermarket", "general": "supermarket", "department_store": "textile",
+    "bakery": "bakery", "pastry": "bakery", "confectionery": "bakery",
+    "marketplace": "market", "market": "market", "mall": "mall", "shopping_centre": "mall",
+    "clothes": "textile", "fabric": "textile", "saree": "textile", "boutique": "textile",
+    "fashion": "textile", "apparel": "textile", "tailor": "textile", "textile": "textile",
+    "jewelry": "jewellery", "jewellery": "jewellery",
+    "temple": "temple", "church": "church", "mosque": "mosque",
+    "restaurant": "restaurant", "fast_food": "restaurant", "cafe": "cafe",
+    "hotel": "hotel", "attraction": "attraction", "park": "park", "company": "office", "office": "office",
+    "shop": "shop",
 }
 
 # Tamil-script words -> romanised aliases, so spoken Tanglish can match Tamil OSM names
@@ -29,10 +39,31 @@ TA_ALIASES = {
 }
 
 
-def category_of(tag: str, religion: str) -> str:
+def category_of(tag: str, religion: str, name: str = "", brand: str = "") -> str:
     if tag == "place_of_worship":
         return {"christian": "church", "muslim": "mosque"}.get(religion, "temple")
-    return CAT_MAP.get(tag, tag)
+    text = f"{name} {brand}".lower()
+    if any(w in text for w in ("silks", "textiles", "textile", "sarees", "saree", "fabrics", "garments", "fashion", "boutique", "tailor")):
+        return "textile"
+    if any(w in text for w in ("jewellers", "jewellery", "jewels", "jewel", "swarna", "gold", "diamond", "alukkas", "thangamayil")):
+        return "jewellery"
+    if "mahal" in text and any(w in text for w in ("pothys", "jewel", "swarna", "gold")):
+        return "jewellery"
+    cat = CAT_MAP.get(tag, "shop")
+    if cat == "shop":
+        if any(w in text for w in ("temple", "kovil", "koil", "amman", "vinayagar", "pillaiyar", "murugan", "perumal", "shiva", "hanuman", "ganesha", "ayyappan", "கோவில்")):
+            return "temple"
+        if any(w in text for w in ("church", "chapel", "cathedral", "parish")):
+            return "church"
+        if any(w in text for w in ("mosque", "masjid", "dargah", "jumma")):
+            return "mosque"
+        if any(w in text for w in ("supermarket", "super market", "hypermarket", "mart")):
+            return "supermarket"
+        if any(w in text for w in ("bakery", "bakes", "sweets", "cakes")):
+            return "bakery"
+        if any(w in text for w in ("pharmacy", "medicals", "medical", "chemist")):
+            return "pharmacy"
+    return cat
 
 
 def roman_aliases(name: str) -> str:

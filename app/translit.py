@@ -192,7 +192,8 @@ LOANWORDS = {
     "adyar": ["அடையார்", "அடையாறு"], "t nagar": ["தி நகர்", "டி நகர்", "தியாகராய நகர்"],
     "pammal": ["பம்மல்"], "hasthinapuram": ["ஹஸ்தினாபுரம்", "அஸ்தினாபுரம்"],
     "vijayanagar": ["விஜயநகர்", "விஜய நகர்"], "airport": ["ஏர்போர்ட்"],
-    "phoenix": ["ஃபீனிக்ஸ்", "பீனிக்ஸ்"], "pothys": ["போத்தீஸ்"], "saravana stores": ["சரவணா ஸ்டோர்ஸ்"],
+    "phoenix": ["ஃபீனிக்ஸ்", "பீனிக்ஸ்"], "pothys swarna": ["போத்திஸ்வர்ண", "பூத்திஸ்வர்ண", "போத்தீஸ்வர்ண", "பூதீஸ்வர்ண"],
+    "pothys": ["போத்தீஸ்", "பூத்திஸ்", "புத்திஸ்", "பொத்திஸ்"], "saravana stores": ["சரவணா ஸ்டோர்ஸ்"],
 }
 # a Tamil word is only replaced when it is the whole word (or the word plus a case ending):
 # "தீ" (fire) inside "பூதீஸ்வர்ண" is NOT fire

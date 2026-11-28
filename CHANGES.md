@@ -78,3 +78,24 @@ Bengaluru confidently-wrong: 4.5% → 1.7%; Chennai 0.9% → 0.6%.
 - **Compact Lazy `RoadGraph` (`app/route.py`)**: Replaced string-keyed Python dicts/tuples with a Compressed Sparse Row (CSR) C-array graph (`array('f')` coordinates, `array('I')` / `array('B')` / `array('H')` edges), cutting memory with both cities loaded from `628.4 MB` down to `~306.6 MB` RSS (under Railway's `450 MB` limit). Loads one city lazily via `lexicon.city_of(lat, lon)` on first route request; keeps OSRM as fallback outside both cities.
 - **Viewport-Filtered `/api/road_grid` (`app/main.py`, `static/app.js`)**: `/api/road_grid?bbox=...` returns only road segments inside the current map view (capped at `3 MB`), and `static/app.js` refreshes it on `moveend` only at `zoom >= 14`.
 - **Tests (`tests/test_route.py`)**: Added Tambaram + Electronic City A\* routing tests and `/api/road_grid` bbox/size-cap test.
+
+---
+
+## 7. Full Chennai & Bengaluru Landmarks + Indexed Lazy Gazetteer
+- **Files**: `tools/fetch_city_places.py`, `tools/build_gazetteer.py`, `app/locate.py` (`Gazetteer`), `bench/run_benchmark.py`, `data/gazetteer_chennai.json.gz`, `data/gazetteer_bengaluru.json.gz`
+- **Tiled City Landmark Fetcher (`tools/fetch_city_places.py`)**: Downloads named OSM landmarks in `3×3` tiles for Chennai (`11,394` places → `0.24 MB` gzip) and Bengaluru (`32,892` places → `0.65 MB` gzip), preserving `data/gazetteer.json` unchanged (`2,923` places).
+- **Category Mapping (`tools/build_gazetteer.py`)**: Extended `CAT_MAP` for `atm`, `restaurant`, `fast_food`, `cafe`, `hotel`, `attraction`, `park`, `company`, `station`, defaulting unmapped tags to `"shop"`.
+- **Indexed Lazy `Gazetteer` (`app/locate.py`)**:
+  - `for_city()` lazily loads `data/gazetteer_{city}.json.gz`.
+  - Added spatial grid (`_grid`), category index (`_by_cat`), `O(1)` token index (`_tok_idx`), and phonetic-prefix index (`_pkey_idx`) so `candidates_for()` and `places_near()` avoid full-list scans; capped `names_for_extract()` to `900` entries for large city gazetteers.
+  - Measured `/api/turn` latency: Chennai `p50=103.4 ms / p95=134.6 ms`, Bengaluru `p50=165.5 ms / p95=245.7 ms`; RSS `194.8 MB` (Chennai roads + both gazetteers) and `306.7 MB` (both cities loaded).
+- **Benchmark Flag (`bench/run_benchmark.py`)**: Added `--gazetteer <file>` to run against `data/gazetteer.json` (`OLD Chennai: 90.3%`, `OLD Bengaluru: 81.3%`) or the full-city sets.
+
+---
+
+## 8. Two-Tier Gazetteer (`PLACES=tiered`), Category Refinement & Curated Merge
+- **Files**: `tools/build_gazetteer.py`, `tools/fetch_city_places.py`, `app/locate.py`, `requirements.txt`, `tests/test_human_calls.py`, `data/gazetteer_chennai.json.gz`, `data/gazetteer_bengaluru.json.gz`
+- **Category Mapping (`tools/build_gazetteer.py`, `tools/fetch_city_places.py`)**: Mapped OSM `shop=*` values (`clothes`/`fabric`/`saree`/`boutique`/`fashion` → `textile`, `jewelry` → `jewellery`, `supermarket`, `bakery`, `pharmacy`) plus name/brand rules (`silks`/`textiles`, `jewellers`/`swarna`/`gold`, `mahal`+`pothys`/`jewel`), dropping Chennai `shop` count from `3,294` to `3,092`.
+- **Curated Superset Merge**: Merged all `2,923` hand-checked rows from `data/gazetteer.json` into `data/gazetteer_chennai.json.gz` (`11,096` places, `0.23 MB`, `702/702` curated Chennai places present) and `data/gazetteer_bengaluru.json.gz` (`31,901` places, `0.63 MB`), deduplicating same name within `150 m`.
+- **Two-Tier `Gazetteer` (`app/locate.py`)**: Added `PLACES=tiered|curated|full` (default `tiered`). Tier 1 searches the hand-checked set; Tier 2 (`data/gazetteer_{city}.json.gz`) is queried only for named mentions with no Tier 1 match `>= WEAK_MATCH` within the named area (`area_centre`). Unnamed mentions never use Tier 2.
+- **Dependencies & Tests**: Added `tzdata>=2024.1` to `requirements.txt` (fixing Windows `ZoneInfo("Asia/Kolkata")` test) and updated the 4 specified tests in `tests/test_human_calls.py` (`144 passed, 1 failed` due to `app/translit.py` mapping `"போத்திஸ்வர்ண மஹால்"` to `"pothys kalyana mandapam"`).

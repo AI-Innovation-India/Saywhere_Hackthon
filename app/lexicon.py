@@ -117,7 +117,8 @@ STOPWORDS = set(
     "ennoda enga ange inge pakkam "
     # spoken fillers ("landmark vanthu pathinganna Velachery Chennai Silks", 28 Nov call)
     "pathinganna paathinganna pathingana paathingana pathinga vanthu vandhu landmark land lend mark "
-    "ana aana aanaa illaiya illaya intha indha antha andha angathan inga".split()
+    "ana aana aanaa illaiya illaya intha indha antha andha angathan inga "
+    "du tu".split()   # "நியர் டு" = "near to" (Sarvam): "du" is not part of a shop name
 )
 # words that are part of many names but never a landmark ON THEIR OWN ("Electronic City" -> "UB City").
 # Kept out of STOPWORDS so "UB City mall" still reads as one name.
@@ -128,6 +129,11 @@ ALONE_NEVER = set("city town layout phase sector stage nagar colony bangalore be
 # known locality names for the demo zone (spoken area hint -> centre)
 # ---- cities. Each call searches ONE city's landmarks: mixing cities made common names ("Indian Oil", "SBI",
 # "Palace") collide across 300 km. The default city is SAYWHERE_CITY; a caller naming a Bengaluru area switches.
+# Big areas: a place this far from the area centre still counts as "in" it (default 3 km search, 4 km max).
+# "Whitefield Phoenix Marketcity": the mall is 6.5 km from Whitefield's centre point
+AREA_RADIUS_M = {"whitefield": 7000, "electronic city": 5000, "hosur road": 6000, "sarjapur road": 6000,
+                 "kr puram": 5000, "yelahanka": 5000, "marathahalli": 4500, "bellandur": 4500}
+
 # how an area is SAID back (spelling variants share one name)
 AREA_DISPLAY = {"velacheri": "Velachery", "chrompet": "Chromepet", "vijaya nagar": "Vijayanagar",
                 "electronics city": "Electronic City", "e city": "Electronic City", "bangalore": "Bengaluru"}

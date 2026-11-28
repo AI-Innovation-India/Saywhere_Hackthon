@@ -106,8 +106,11 @@ def answer_disc(q: dict, truth, gz: Gazetteer) -> str:
     return "yes" if near else "no"
 
 
-def run(n: int, seed: int, noise: float, drop: float, out_csv: Path | None, city: str = "chennai"):
-    gz = Gazetteer(ROOT / "data" / "gazetteer.json")
+def run(n: int, seed: int, noise: float, drop: float, out_csv: Path | None, city: str = "chennai", gazetteer_path: Path | None = None) -> dict:
+    if gazetteer_path is not None:
+        gz = Gazetteer(gazetteer_path, lazy_cities=False)
+    else:
+        gz = Gazetteer(ROOT / "data" / "gazetteer.json")
     if city != "all":
         gz = gz.for_city(city)          # one city at a time, exactly as a live call searches
     names = gz.names_for_extract()
@@ -186,9 +189,11 @@ if __name__ == "__main__":
     ap.add_argument("--csv", default=str(ROOT / "bench" / "results.csv"))
     ap.add_argument("--city", default="chennai", choices=["chennai", "bengaluru", "all"],
                     help="which city's landmarks (a live call searches one city)")
+    ap.add_argument("--gazetteer", default="", help="optional path to a specific gazetteer JSON/JSON.GZ")
     ap.add_argument("--report", default="", help="also save the summary as JSON here")
     a = ap.parse_args()
-    rep = run(a.n, a.seed, a.noise, a.drop, Path(a.csv), a.city)
+    gz_path = Path(a.gazetteer) if a.gazetteer else None
+    rep = run(a.n, a.seed, a.noise, a.drop, Path(a.csv), a.city, gz_path)
     print(json.dumps(rep, indent=2))
     if a.report:
         Path(a.report).write_text(json.dumps(rep, indent=2), encoding="utf-8")
