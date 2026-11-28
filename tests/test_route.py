@@ -70,3 +70,23 @@ def test_peak_hour_is_slower_and_labelled(tmp_path, monkeypatch):
     off, peak = R.plan(NODES["A"], NODES["B"], hour=14), R.plan(NODES["A"], NODES["B"], hour=18)
     assert peak["safe"]["time_s"] > off["safe"]["time_s"]
     assert "SIMULATED" in peak["traffic_note"]
+
+
+def test_city_routes_tambaram_and_electronic_city():
+    if not (R.CITY_FILES["chennai"].exists() and R.CITY_FILES["bengaluru"].exists()):
+        pytest.skip("city road archives not present")
+    p_tam = R.plan((12.930, 80.120), (12.922, 80.110), hour=14)
+    assert p_tam["ok"] and p_tam[p_tam["chosen"]]["explored"] > 0
+    p_ec = R.plan((12.848, 77.660), (12.838, 77.674), hour=14)
+    assert p_ec["ok"] and p_ec[p_ec["chosen"]]["explored"] > 0
+
+
+def test_road_grid_bbox_and_cap():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    r = c.get("/api/road_grid?bbox=12.94,80.13,12.96,80.15")
+    assert r.status_code == 200
+    assert len(r.content) <= 3 * 1024 * 1024
+    segs = r.json()
+    assert len(segs) > 0

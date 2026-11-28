@@ -2,7 +2,7 @@
 // Speech: Sarvam via server if a key is set, else the browser's own speech engine.
 const $ = (id) => document.getElementById(id);
 let CFG = {}, SESSION = null, SNAP = null, speaking = false, curAudio = null, lastConf = null, replyTimes = [], T0 = 0, timer = null, busy = false, silenceTimer = null, nudged = false;
-let map, roughLayer, candLayer, pinLayer, poiLayer, ambLayer, liveLayer, hospLayer, incLayer, routeSearchLayer;
+let map, roughLayer, candLayer, pinLayer, poiLayer, roadGridLayer, ambLayer, liveLayer, hospLayer, incLayer, routeSearchLayer;
 
 const DEMOS = [
   ["Appa mayangi vizhundhutaru, Pillayar kovil pakkathula irukom", "Chromepet pakkam", "aama", "aama, moochu vidraru, pesuraru"],
@@ -27,11 +27,21 @@ async function init() {
     attribution: "© OpenStreetMap, © CARTO", maxZoom: 19 }).addTo(map);
   L.control.layers({ "Dark": dark, "Streets": streets, "Satellite": satellite }).addTo(map);
   roughLayer = L.layerGroup().addTo(map); candLayer = L.layerGroup().addTo(map);
-  pinLayer = L.layerGroup().addTo(map); poiLayer = L.layerGroup().addTo(map); routeSearchLayer = L.layerGroup().addTo(map); ambLayer = L.layerGroup().addTo(map);
+  pinLayer = L.layerGroup().addTo(map); roadGridLayer = L.layerGroup().addTo(map); poiLayer = L.layerGroup().addTo(map); routeSearchLayer = L.layerGroup().addTo(map); ambLayer = L.layerGroup().addTo(map);
   liveLayer = L.layerGroup().addTo(map); hospLayer = L.layerGroup().addTo(map); incLayer = L.layerGroup().addTo(map);
-  fetch("/api/road_grid").then(r => r.json()).then(lines => {
-    if (lines && lines.length) L.polyline(lines, { color: "#1e3a5f", weight: 1, opacity: 0.55, interactive: false }).addTo(map);
-  }).catch(() => {});
+  let gridReq = 0;
+  function refreshRoadGrid() {
+    if (map.getZoom() < 14) { roadGridLayer.clearLayers(); return; }
+    const b = map.getBounds(), token = ++gridReq;
+    const q = `${b.getSouth().toFixed(5)},${b.getWest().toFixed(5)},${b.getNorth().toFixed(5)},${b.getEast().toFixed(5)}`;
+    fetch("/api/road_grid?bbox=" + encodeURIComponent(q)).then(r => r.json()).then(lines => {
+      if (token !== gridReq) return;
+      roadGridLayer.clearLayers();
+      if (lines && lines.length) L.polyline(lines, { color: "#1e3a5f", weight: 1, opacity: 0.55, interactive: false }).addTo(roadGridLayer);
+    }).catch(() => {});
+  }
+  map.on("moveend", refreshRoadGrid);
+  refreshRoadGrid();
   const pois = await (await fetch("/api/pois")).json();
   pois.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 2, color: "#38bdf8", weight: 1, fillOpacity: .35, opacity: .45 })
     .bindTooltip(`${p.name || p.category} · ${p.category}`).addTo(poiLayer));

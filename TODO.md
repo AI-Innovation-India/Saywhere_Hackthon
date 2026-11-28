@@ -70,3 +70,10 @@ Call: *"I'm in Bangalore, Electronic City. So I saw…"* → SayWhere: *"near **
 ## E. Temporary debug logging (added 28 Nov) – REMOVE before final submit
 - [x] E1. Per-call log in `logs/<date>/<time>_<session>.log`: mic interim/final words, pauses, echo drops, Stop, errors, what was sent, how the AI normalised/understood it (mentions, top 3 places, confidence), what the AI said, which voice engine. Off with `SAYWHERE_DEBUG_LOG=0`.
 - [ ] E2. Remove before submit: delete `app/calllog.py`, the `calllog.log` lines + `/api/debuglog` in `app/main.py`, `dlog(...)` calls in `static/app.js`, the `logs` volume in `docker-compose.yml`. (`logs/` is gitignored.)
+
+## G. Call log 28 Nov 11:04 (Electronic City, voice, Sarvam) – findings
+- [x] G1. Full 11 s sentence captured, ended on pause (7 s cut fixed). Area read back, "yes" → operator. Correct flow.
+- [ ] G2. **Sarvam key is set but every reply was spoken by Edge, not Sarvam** → Sarvam TTS is failing silently. Logging added (`SARVAM_TTS_FAIL` / `SARVAM_TTS_SKIP`); next call shows why.
+- [ ] G3. Caller said two areas ("Electronic City, Whitefield", 15 km apart): we took one silently. Should ask "Electronic City or Whitefield?"
+- [ ] G4. Greeting was Tamil because server city = Chennai and dropdown = Auto; caller was in Bengaluru. Expected by design (greeting can't know the city before the caller speaks).
+- [ ] G5. Map: no A* outside our road data (Electronic City) → route came from public OSRM. Dark map tiles looked empty – check the "Streets" layer. A* for full Chennai + Bengaluru → Antigravity (prompt in chat, 28 Nov).

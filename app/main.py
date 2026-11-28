@@ -107,33 +107,46 @@ def pois():
     return [{k: p[k] for k in ("name", "category", "lat", "lon")} for p in GZ.pois]
 
 
-_ROAD_GRID_CACHE: list[list[list[float]]] | None = None
-
-
 @app.get("/api/road_grid")
-def road_grid():
-    """Return local OpenStreetMap road polylines so the street grid renders even offline."""
-    global _ROAD_GRID_CACHE
-    if _ROAD_GRID_CACHE is None:
-        import json
-        gr = routing.graph()
-        if gr is None or not routing.ROADS_FILE.exists():
-            _ROAD_GRID_CACHE = []
-        else:
-            lines = []
-            for rf in (routing.ROADS_FILE, routing.EXTRA_ROADS_FILE):
-                if not rf.exists():
+def road_grid(bbox: str | None = None):
+    """Return road segments inside the requested bbox (south,west,north,east), max 3 MB."""
+    if bbox:
+        try:
+            s, w, n, e = (float(x) for x in bbox.split(","))
+        except ValueError:
+            return []
+    else:
+        s, w, n, e = routing.BBOX
+    if s > n or w > e:
+        return []
+    gr = routing.graph_for((s + n) / 2, (w + e) / 2)
+    if gr is None:
+        return []
+    lats, lons = gr.lats, gr.lons
+    ci0, ci1 = int(s * 500) - 1, int(n * 500) + 1
+    cj0, cj1 = int(w * 500) - 1, int(e * 500) + 1
+    lines = []
+    seen_edges = set()
+    approx_bytes = 2
+    max_bytes = 3 * 1024 * 1024
+    for i in range(ci0, ci1 + 1):
+        for j in range(cj0, cj1 + 1):
+            for u in gr._grid.get(routing._grid_key(i, j), ()):
+                ulat, ulon = lats[u], lons[u]
+                if not (s <= ulat <= n and w <= ulon <= e):
                     continue
-                raw = json.loads(rf.read_text(encoding="utf-8"))
-                nodes = raw.get("nodes", {})
-                for w in raw.get("ways", []):
-                    if w.get("h") in routing.NOT_FOR_VEHICLES:
+                for e_idx in range(gr.head[u], gr.head[u + 1]):
+                    v = gr.edge_to[e_idx]
+                    edge = (u, v) if u < v else (v, u)
+                    if edge in seen_edges:
                         continue
-                    pts = [nodes[str(n)] for n in w.get("nd", []) if str(n) in nodes]
-                    if len(pts) >= 2:
-                        lines.append(pts)
-            _ROAD_GRID_CACHE = lines
-    return _ROAD_GRID_CACHE
+                    seen_edges.add(edge)
+                    seg = [[round(ulat, 5), round(ulon, 5)], [round(lats[v], 5), round(lons[v], 5)]]
+                    approx_bytes += 42
+                    if approx_bytes > max_bytes:
+                        return lines
+                    lines.append(seg)
+    return lines
 
 
 @app.post("/api/session")
@@ -203,6 +216,8 @@ def _warm_up():
     """Start the one-time downloads (highways/villages, hospitals) as soon as the server starts."""
     rural.get()
     incidents.hospitals()
+    import threading                                   # roads for the default city, in the background
+    threading.Thread(target=routing.warm_up, args=(os.getenv("SAYWHERE_CITY", "chennai"),), daemon=True).start()
 
 
 @app.get("/api/hospitals")
@@ -321,8 +336,12 @@ async def tts(t: TTSIn):
             audio = r.json()["audios"][0]
             calllog.log(t.sid or None, "TTS", engine="sarvam", lang=t.lang)
             return {"audio": audio, "mime": "audio/wav", "provider": "sarvam"}
-        except Exception:
-            pass
+        except Exception as e:   # TEMP: why Sarvam's voice was skipped (28 Nov: calls fell back to Edge)
+            calllog.log(t.sid or None, "SARVAM_TTS_FAIL", error=str(e)[:200],
+                        status=getattr(locals().get("r"), "status_code", None),
+                        body=(getattr(locals().get("r"), "text", "") or "")[:300])
+    elif key:
+        calllog.log(t.sid or None, "SARVAM_TTS_SKIP", reason="daily Sarvam budget reached")
     try:
         audio = await _edge_tts_audio(t.text, t.lang)
         calllog.log(t.sid or None, "TTS", engine="edge", lang=t.lang)

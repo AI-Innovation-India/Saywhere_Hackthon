@@ -69,3 +69,12 @@ Bengaluru confidently-wrong: 4.5% → 1.7%; Chennai 0.9% → 0.6%.
 - Tests: 66 (Round 1) → **132**, including the real Wispr transcripts, human-style calls, highway calls on
   real roads, crew questions, city switching.
 - Benchmark per city (`--city chennai|bengaluru`); results in the README.
+
+---
+
+## 6. Full Chennai & Bengaluru A\* Routing + Viewport Road Grid
+- **Files**: `tools/fetch_city_roads.py`, `app/route.py`, `app/main.py`, `static/app.js`, `tests/test_route.py`, `data/roads_chennai.json.gz`, `data/roads_bengaluru.json.gz`
+- **Tiled City Road Fetcher (`tools/fetch_city_roads.py`)**: Downloads drivable OSM roads in `3×3` tiles for all of Chennai (`443,947` nodes, `113,346` ways → `6.34 MB` gzip) and Bengaluru (`623,063` nodes, `181,556` ways → `9.20 MB` gzip), both well under `25 MB`.
+- **Compact Lazy `RoadGraph` (`app/route.py`)**: Replaced string-keyed Python dicts/tuples with a Compressed Sparse Row (CSR) C-array graph (`array('f')` coordinates, `array('I')` / `array('B')` / `array('H')` edges), cutting memory with both cities loaded from `628.4 MB` down to `~306.6 MB` RSS (under Railway's `450 MB` limit). Loads one city lazily via `lexicon.city_of(lat, lon)` on first route request; keeps OSRM as fallback outside both cities.
+- **Viewport-Filtered `/api/road_grid` (`app/main.py`, `static/app.js`)**: `/api/road_grid?bbox=...` returns only road segments inside the current map view (capped at `3 MB`), and `static/app.js` refreshes it on `moveend` only at `zoom >= 14`.
+- **Tests (`tests/test_route.py`)**: Added Tambaram + Electronic City A\* routing tests and `/api/road_grid` bbox/size-cap test.
