@@ -548,6 +548,24 @@ def _use_street(s: "Session", st: dict, result: dict, ex, reply) -> dict | None:
     return _out(s, reply("street_unknown", street=said))
 
 
+def _other_city_landmark(s: "Session", gz, low: str) -> None:
+    from . import lexicon as LX
+    generic = set(LX.GENERIC_NAME_WORDS) | set(LX.STOPWORDS) | {w for ws in LX.CATEGORY_WORDS.values() for p in ws
+                                                               for w in p.split()}
+    cur = {n for n, _ in gz.for_city(s.city).names_for_extract() if n}
+    for other in CITY_WORDS:
+        if other == s.city:
+            continue
+        for n, _ in gz.for_city(other).names_for_extract():
+            if not n or " " not in n or len(n) < 10 or n in cur or n not in low:
+                continue
+            if not [w for w in n.split() if w not in generic and w not in LX.AREAS and not w.isdigit()]:
+                continue                                  # "bus stand", "petrol bunk": not distinctive
+            if re.search(r"(?<![a-z])" + re.escape(n) + r"(?![a-z])", low):
+                s.city = other
+                return
+
+
 def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = None) -> dict:
     text = (text or "").strip()
     if text:
@@ -559,10 +577,18 @@ def handle_turn(s: Session, text: str, gz: Gazetteer, asr_conf: float | None = N
     text = caller_text(text)
     # one city at a time: a caller naming a Bengaluru area switches this call to Bengaluru's landmarks
     low = f" {text.lower()} "
+    switched = False
     for city, words in CITY_WORDS.items():
         if any(f" {w} " in low or f" {w}," in low or f" {w}." in low for w in words):
-            s.city = city
+            s.city, switched = city, True
             break
+    # ...or a distinctive landmark that only the other city has: "Sony World Signal" is Bengaluru even when
+    # speech-to-text turns "Koramangala" into "Swaramangala" (28 Nov 21:42 call)
+    if not switched and hasattr(gz, "for_city"):
+        try:
+            _other_city_landmark(s, gz, low)
+        except Exception:
+            pass
     if hasattr(gz, "for_city"):
         gz = gz.for_city(s.city)
 

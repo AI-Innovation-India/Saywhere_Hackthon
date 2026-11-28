@@ -338,3 +338,11 @@ def test_hindi_in_devanagari_finds_the_place():
         s, out = talk(said, "हाँ")
         assert out[0]["emergency"] == emg and out[0]["state"] == "confirm" and place in out[0]["say_en"], said
         assert out[1]["state"] == "confirmed"
+
+
+def test_landmark_only_in_the_other_city_switches_the_city_when_the_area_is_misheard():
+    # 28 Nov 21:42: "Koramangala" was heard as "Swaramangala"; Sony World Signal is only in Bengaluru
+    s, out = talk("There has been an accident near Sony World Signal, Swaramangala, opposite the petrol bunk.")
+    assert s.city == "bengaluru" and out[0]["state"] in ("disc", "confirm")
+    s, out = talk("accident near the petrol bunk, opposite the bus stand")      # generic: never switches
+    assert s.city == "chennai"

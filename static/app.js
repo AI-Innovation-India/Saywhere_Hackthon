@@ -693,8 +693,9 @@ function armSilence(ms = 8000) {
       const msg = pre + lastTurn.say, en = "Are you there? " + (lastTurn.say_en || lastTurn.say);
       addMsg("ai", msg); dlog("AI_SAYS_NUDGE", { text: msg }); await speak(msg, lastTurn.lang, en); listen(); return;
     }
-    const msg = { en: "Are you there? Say anything you can see.", ta: "இருக்கீங்களா? ஏதாவது தெரியுதா சொல்லுங்க.", hi: "क्या आप वहाँ हैं? जो दिख रहा है बताइए।" }[langKey()];
-    addMsg("ai", msg); dlog("AI_SAYS_NUDGE", { text: msg }); await speak(msg, langKey(), "Are you there? Say anything you can see."); listen();
+    const nl = (lastTurn && lastTurn.lang) || langKey();      // the caller's language, not the city's (21:43: Tamil to an English caller)
+    const msg = { en: "Are you there? Say anything you can see.", ta: "இருக்கீங்களா? ஏதாவது தெரியுதா சொல்லுங்க.", hi: "क्या आप वहाँ हैं? जो दिख रहा है बताइए।" }[nl] || "Are you there? Say anything you can see.";
+    addMsg("ai", msg); dlog("AI_SAYS_NUDGE", { text: msg }); await speak(msg, nl, "Are you there? Say anything you can see."); listen();
   }, ms);
 }
 
