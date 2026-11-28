@@ -600,7 +600,8 @@ async function recordForSarvam() {
     const r = await fetch("/api/stt", { method: "POST", body: fd });
     if (r.ok) {
       const j = await r.json();
-      if (j.lang && $("lang").value === "auto" && ["ta-IN", "hi-IN", "en-IN"].includes(j.lang)) $("lang").value = j.lang;
+      // Auto stays Auto: Sarvam detects the language on every turn. (28 Nov: locking the dropdown to the first
+      // language heard made the NEXT call's English / Hindi come out in Tamil letters)
       dlog("SARVAM_HEARD", { text: j.text, lang: j.lang });
       if (j.text && j.text.trim()) send(j.text); else restartListening();
     }
