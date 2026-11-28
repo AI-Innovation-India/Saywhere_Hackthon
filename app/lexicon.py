@@ -79,7 +79,7 @@ NO_WORDS = ["no", "nope", "illa", "illai", "ille", "illey", "nahi", "nahin", "na
 
 EMERGENCY_WORDS = {
     "road accident": ["accident", "vibathu", "crash", "hit", "bike fell", "விபத்து", "एक्सीडेंट"],
-    "chest pain / heart": ["chest pain", "nenju vali", "heart", "நெஞ்சு வலி", "सीने में दर्द", "सीने mein दर्द", "seene mein dard", "seene me dard", "chhati mein dard", "छाती mein दर्द", "छाती"],
+    "chest pain / heart": ["chest pain", "nenju vali", "heart", "நெஞ்சு வலி", "सीने में दर्द", "सीने mein दर्द", "सेने mein दर्द", "sene mein dard", "sine mein dard", "chest pen", "चेस्ट पेन", "dil mein dard", "दिल mein दर्द", "heart attack", "हार्ट अटैक", "seene mein dard", "seene me dard", "chhati mein dard", "छाती mein दर्द", "छाती"],
     "breathing problem": ["breathing", "moochu", "breath", "மூச்சு", "सांस"],
     "pregnancy / labour": ["karpini", "karppini", "garppini", "கற்பிணி", "கர்பிணி", "pregnant", "pregnancy", "pregnent", "piregnansi", "pregnansi", "piregnant", "pregnend",
                            "delivery", "labour", "labor", "prasavam", "pain started", "water broke", "garbini",
