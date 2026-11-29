@@ -346,3 +346,12 @@ def test_landmark_only_in_the_other_city_switches_the_city_when_the_area_is_mish
     assert s.city == "bengaluru" and out[0]["state"] in ("disc", "confirm")
     s, out = talk("accident near the petrol bunk, opposite the bus stand")      # generic: never switches
     assert s.city == "chennai"
+
+
+def test_old_mall_name_joined_words_and_duplicate_bus_stops():
+    # 29 Nov fresh-clone call (browser voice): "grandmall" = Grand Square; two map entries for one bus stop
+    assert "Grand Square" in talk("velachery grandmall near accident")[1][0]["say_en"]
+    r = talk("accident near Vijayanagar bus stop, Velachery")[1][0]
+    assert r["state"] == "confirm" and "Vijayanagar" in r["say_en"]
+    from app.translit import caller_text
+    assert caller_text("I am small") == "I am small"

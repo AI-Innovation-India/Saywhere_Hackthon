@@ -319,6 +319,8 @@ def _replace_word(t: str, ta: str, en: str) -> str:
     return re.sub(f"(?<![{_TA_CH}]){re.escape(ta)}{tail}(?![{_TA_CH}])", " " + en + " ", t)
 
 
+OLD_NAMES = {"grand mall": "grand square mall"}
+
 ABBREV = {"sbi": "state bank of india", "iob": "indian overseas bank", "kvb": "karur vysya bank",
           "cub": "city union bank", "tmb": "tamilnad mercantile bank", "boi": "bank of india",
           "bpcl": "bharat petroleum", "iocl": "indian oil", "ioc": "indian oil", "hpcl": "hindustan petroleum",
@@ -341,5 +343,10 @@ def caller_text(text: str) -> str:
         t = re.sub(r"[ \t]+", " ", t).strip()
     t = romanize(t)
     t = numbers_to_digits(t)
+    # speech-to-text joins words ("grandmall", "phoenixmall"): split the place kind back off
+    t = re.sub(r"\b([a-z]{4,})(mall|theatre|temple|hospital)\b", r"\1 \2", t, flags=re.I)
+    # places people still call by their old name ("Grand Mall" Velachery is now "Grand Square" on the map)
+    for old_name, new_name in OLD_NAMES.items():
+        t = re.sub(r"\b" + old_name + r"\b", new_name, t, flags=re.I)
     return after_correction(t)          # "SBI" etc. are matched by the map's own initials; spelling them out
                                         # made "india" match Indian Oil as a second landmark

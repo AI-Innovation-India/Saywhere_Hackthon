@@ -324,6 +324,19 @@ class Gazetteer:
         return self._score_pool(m, pool, area_centre, area_radius, k)
 
 
+def _same_place(r, m) -> bool:
+    """Two results within 80 m are one place. Up to 120 m only when they are duplicate map entries: the same
+    kinds of place, matched from the same words the caller said."""
+    d = haversine((r[1], r[2]), (m[1], m[2]))
+    if d <= 80:
+        return True
+    if d > 120:
+        return False
+    a = sorted((mm.text, p["category"]) for mm, _, p in r[3])
+    b = sorted((mm.text, p["category"]) for mm, _, p in m[3])
+    return a == b
+
+
 def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
     area_centre = L.AREAS.get(ex.area) if ex.area else None
     mentions = [m for m in ex.mentions if m.category]
@@ -395,12 +408,13 @@ def locate(ex: Extraction, gz: Gazetteer, max_combos: int = 20000) -> dict:
     if not results:
         return {"rough": rough, "candidates": [], "confidence": 0.0, "status": "no_match"}
     results.sort(key=lambda r: -r[0])
-    # merge results whose positions are within 80 m (same place, different duplicate POIs)
+    # merge results whose positions are within 120 m (same place, different duplicate POIs: "Velachery
+    # Vijayanagar Bus Terminus" and "Velachery Vijaya Nagar" bus stop, 90 m apart, split the confidence 41/41)
     merged = []
     for r in results:
         if len(merged) >= 6:
             break
-        if all(haversine((r[1], r[2]), (m[1], m[2])) > 80 for m in merged):
+        if all(not _same_place(r, m) for m in merged):
             merged.append(r)
 
     top = merged[0][0]
