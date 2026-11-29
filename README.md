@@ -11,6 +11,15 @@ All Round 2 changes are listed in [CHANGES.md](CHANGES.md).
 
 **Demo video (3 min, Tamil · English · Hindi calls):** https://youtu.be/KJkxCRQCyOs
 
+**Live link (until 2 Dec):** https://saywherehackthon-production.up.railway.app
+
+- Every call starts in **Chennai**. To try Bengaluru, say a Bengaluru area or "Bangalore" in your first sentence
+  ("accident near Forum Mall, Koramangala"); the call switches to Bengaluru's landmarks. Some names exist in both
+  cities (Vijayanagar), so without an area or city word you get the Chennai one.
+- Street-by-street routing is on for Chennai only on the live server (to fit its 1 GB memory). Bengaluru landmarks work.
+- Voice uses Sarvam with a small daily cap. If the cap is reached, the app switches to Chrome's built-in voice.
+  You can always type in the backup text box.
+
 ## Run it: one command, no keys needed
 ```
 docker compose up
